@@ -1,0 +1,91 @@
+rules_version = '2';
+// Reguły bezpieczeństwa Firestore dla Centrum RP.
+// Wgraj je w: Firebase Console → Firestore Database → Reguły (albo: firebase deploy --only firestore:rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed()   { return request.auth != null; }
+    function userDoc()  { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function role()     { return signed() && exists(userDoc()) ? get(userDoc()).data.role : 'gosc'; }
+    function isPrez()   { return role() == 'prezydent'; }
+    function isStaff()  { return role() in ['prezydent', 'marszalek']; }
+    function isPosel()  { return role() in ['prezydent', 'marszalek', 'posel']; }
+    function bootOwner(){ return get(/databases/$(database)/documents/meta/bootstrap).data.owner; }
+
+    // Pierwsza zarejestrowana osoba "zajmuje" ten dokument i zostaje Prezydentem.
+    match /meta/bootstrap {
+      allow read: if true;
+      allow create: if signed() && request.resource.data.owner == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Motyw ('90 / 2000) – zmienia tylko Prezydent.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isPrez();
+    }
+
+    // Profile graczy. Rolę zmienia tylko Prezydent.
+    match /users/{uid} {
+      allow read: if true;
+      allow create: if signed() && request.auth.uid == uid && (
+        request.resource.data.role == 'obywatel' ||
+        (request.resource.data.role == 'prezydent' && bootOwner() == uid));
+      allow update: if isPrez()
+        || (signed() && request.auth.uid == uid && request.resource.data.role == resource.data.role)
+        || (signed() && request.auth.uid == uid && request.resource.data.role == 'prezydent' && bootOwner() == uid);
+      allow delete: if isPrez();
+    }
+
+    // Kadencje: tworzy/usuwa Prezydent, skład władz edytuje Prezydent lub Marszałek.
+    match /terms/{id} {
+      allow read: if true;
+      allow create, delete: if isPrez();
+      allow update: if isStaff();
+    }
+
+    // Kluby: tworzą Prezydent, Marszałek, Poseł. Poseł zarządza tylko swoim klubem
+    // i nie może sam zmieniać liczby mandatów ani właściciela.
+    match /clubs/{id} {
+      allow read: if true;
+      allow create: if isStaff() || (isPosel()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.seatsSejm == 0 && request.resource.data.seatsSenat == 0);
+      allow update: if isStaff() || (isPosel()
+        && resource.data.owner == request.auth.uid
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.seatsSejm == resource.data.seatsSejm
+        && request.resource.data.seatsSenat == resource.data.seatsSenat);
+      allow delete: if isStaff() || (isPosel() && resource.data.owner == request.auth.uid);
+    }
+
+    // Posiedzenia i komisje: Prezydent i Marszałek.
+    match /sittings/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    match /committees/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    // Głosowania (plenarne i komisyjne).
+    function isChair(data) {
+      return signed() && data.get('kind', '') == 'committee'
+        && get(/databases/$(database)/documents/committees/$(data.committeeId)).data.get('chairUid', '') == request.auth.uid;
+    }
+    function ballotOnly() {
+      return signed() && resource.data.kind == 'committee' && resource.data.status == 'otwarte'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ballots'])
+        && request.resource.data.ballots.diff(resource.data.ballots).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.ballots[request.auth.uid] in ['za', 'przeciw', 'wstrz']
+        && request.auth.uid in get(/databases/$(database)/documents/committees/$(resource.data.committeeId)).data.members;
+    }
+    match /votes/{id} {
+      allow read: if true;
+      allow create: if isStaff() || isChair(request.resource.data);
+      allow update: if isStaff() || isChair(resource.data) || ballotOnly();
+      allow delete: if isStaff() || isChair(resource.data);
+    }
+  }
+}

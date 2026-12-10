@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centrum RP</title>
+<style>
+/* ================= MOTYWY ================= */
+:root{--r:0;--gap:16px}
+body[data-theme="y2000"]{
+  --bg:linear-gradient(180deg,#dce6f3 0%,#c5d4e8 100%) fixed;
+  --panel:#ffffff;--panel2:#f2f6fb;--ink:#1a2433;--muted:#5a6b82;--line:#b7c8de;
+  --accent:#0b4ea2;--accent-ink:#fff;--red:#c8102e;--ok:#1f8a3b;--warn:#c98a00;
+  --head:linear-gradient(180deg,#2b66c2 0%,#0b3d91 60%,#082f73 100%);--head-ink:#fff;
+  --nav:linear-gradient(180deg,#f8fbff,#d9e4f2);--nav-on:linear-gradient(180deg,#ffffff,#ffffff);
+  --font:Tahoma,Verdana,"Segoe UI",sans-serif;--font-h:Verdana,Tahoma,sans-serif;
+  --r:7px;--shadow:0 2px 6px rgba(20,40,80,.18);
+  --btn:linear-gradient(180deg,#ffffff 0%,#e4ecf7 50%,#d3e0f1 100%);--btn-line:#8aa6cc;
+  --btnp:linear-gradient(180deg,#4f8be0 0%,#1d5bbf 50%,#0f479f 100%);
+  --ph:linear-gradient(180deg,#eef4fc,#dbe6f4);
+}
+body[data-theme="y90"]{
+  --bg:#e6dfcb;--panel:#f6f1e2;--panel2:#ece5d1;--ink:#1c1912;--muted:#5e5644;--line:#8d846c;
+  --accent:#9e1020;--accent-ink:#fff;--red:#9e1020;--ok:#2f6b2a;--warn:#8a6a00;
+  --head:#f6f1e2;--head-ink:#1c1912;
+  --nav:#d8d0b9;--nav-on:#f6f1e2;
+  --font:Georgia,"Times New Roman",serif;--font-h:"Times New Roman",Times,serif;
+  --r:0;--shadow:none;
+  --btn:#e0d9c4;--btn-line:#6b634e;--btnp:#9e1020;--ph:#e0d9c4;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);min-height:100vh}
+a{color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-h);margin:0}
+body[data-theme="y90"] h2,body[data-theme="y90"] h3{text-transform:uppercase;letter-spacing:.06em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+
+/* NAGŁÓWEK */
+header.top{background:var(--head);color:var(--head-ink)}
+body[data-theme="y90"] header.top{border-bottom:6px double var(--accent)}
+body[data-theme="y90"] header.top::before{content:"";display:block;height:10px;background:linear-gradient(#fff 50%,var(--accent) 50%);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:260px}
+.brand svg{flex:none}
+.brand h1{font-size:26px;line-height:1.1}
+body[data-theme="y90"] .brand h1{font-size:30px;letter-spacing:.12em}
+body[data-theme="y2000"] .brand h1{text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.brand small{display:block;opacity:.8;font-size:12px}
+.topctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topctl select{max-width:240px}
+.userbox{display:flex;align-items:center;gap:8px;font-size:13px}
+.demo-bar{background:#fff3c4;color:#5a4500;border-bottom:1px solid #e2c75a;font-size:12.5px;padding:6px 0;text-align:center}
+
+/* NAWIGACJA */
+nav.tabs{background:var(--panel2);border-bottom:1px solid var(--line)}
+body[data-theme="y90"] nav.tabs{background:var(--bg)}
+nav.tabs .wrap{display:flex;gap:4px;flex-wrap:wrap;padding-top:8px}
+nav.tabs button{font:inherit;cursor:pointer;border:1px solid var(--line);border-bottom:none;background:var(--nav);color:var(--ink);padding:7px 14px;border-radius:var(--r) var(--r) 0 0;margin-bottom:-1px}
+nav.tabs button.on{background:var(--nav-on);font-weight:bold;position:relative;z-index:1;border-bottom:1px solid var(--nav-on)}
+body[data-theme="y2000"] nav.tabs button.on{color:var(--accent);box-shadow:0 -2px 0 #f5a623 inset}
+body[data-theme="y90"] nav.tabs button{font-variant:small-caps;letter-spacing:.04em}
+body[data-theme="y90"] nav.tabs button.on{border-top:3px solid var(--accent)}
+
+main{padding:var(--gap) 0 48px}
+.grid{display:grid;gap:var(--gap)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+
+/* PANELE */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:var(--gap);overflow:hidden}
+body[data-theme="y90"] .panel{border:1px solid var(--line);outline:1px solid var(--line);outline-offset:2px;margin:3px 3px calc(var(--gap) + 3px)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 14px;background:var(--ph);border-bottom:1px solid var(--line)}
+.ph h2{font-size:16px}.ph h3{font-size:14px}
+body[data-theme="y2000"] .ph h2,body[data-theme="y2000"] .ph h3{color:#0b3d91}
+.pb{padding:14px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.empty{padding:22px;text-align:center;color:var(--muted);font-style:italic}
+
+/* PRZYCISKI, FORMULARZE */
+.btn{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--btn-line);background:var(--btn);color:var(--ink);padding:5px 12px;border-radius:var(--r);white-space:nowrap}
+.btn:hover{filter:brightness(1.05)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--btnp);color:#fff;border-color:#0a3a82}
+body[data-theme="y90"] .btn{border:2px solid;border-color:#fff #6b634e #6b634e #fff}
+body[data-theme="y90"] .btn.primary{border-color:#d55 #5a0810 #5a0810 #d55}
+.btn.small{padding:2px 8px;font-size:12px}
+.btn.ghost{background:transparent;border-color:transparent}
+body[data-theme="y90"] .btn.ghost{border-color:transparent}
+.btn.danger{color:var(--red)}
+.btn.za{background:#1f8a3b;color:#fff;border-color:#155f28}
+.btn.prz{background:#c8102e;color:#fff;border-color:#8b0b20}
+.btn.wst{background:#d79a00;color:#fff;border-color:#8a6300}
+.btn.sel{outline:3px solid var(--ink);outline-offset:1px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--btn-line);border-radius:var(--r);background:#fff;color:#111;width:100%}
+textarea{min-height:70px;resize:vertical}
+label.f{display:block;margin-bottom:10px}
+label.f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+fieldset{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin:0 0 12px}
+legend{font-weight:bold;padding:0 6px;font-size:13px}
+.rows .row{display:grid;grid-template-columns:repeat(var(--cols,3),1fr) auto;gap:6px;margin-bottom:6px}
+
+/* TABELE */
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-size:12px;color:var(--muted);font-weight:normal;background:var(--panel2)}
+body[data-theme="y90"] .tbl th{text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--panel2)}
+.num{text-align:right!important;font-variant-numeric:tabular-nums}
+
+/* ODZNAKI */
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);white-space:nowrap;vertical-align:middle}
+body[data-theme="y90"] .badge{border-radius:0}
+.b-ok{background:#dff3e3;border-color:#1f8a3b;color:#14622a}
+.b-no{background:#fbe0e4;border-color:#c8102e;color:#8b0b20}
+.b-q{background:#fff1cf;border-color:#c98a00;color:#6c4a00}
+.b-live{background:#c8102e;border-color:#c8102e;color:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.55}}
+.role-prezydent{background:#c8102e;color:#fff;border-color:#8b0b20}
+.role-marszalek{background:#0b4ea2;color:#fff;border-color:#082f73}
+.role-posel{background:#e8eef8;color:#0b3d91}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:5px;border:1px solid rgba(0,0,0,.25)}
+
+/* KARTY */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;position:relative}
+.office .lab{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.office .who{font-size:18px;font-family:var(--font-h);font-weight:bold;margin:2px 0}
+.office .pl{font-size:12px;color:var(--muted)}
+body[data-theme="y2000"] .office{border-top:4px solid var(--accent)}
+body[data-theme="y2000"] .office.pr{border-top-color:var(--red)}
+body[data-theme="y90"] .office{border-left:5px solid var(--accent)}
+.club{border-top:6px solid var(--c,#888)}
+.club h3{font-size:15px;text-transform:none!important;letter-spacing:0!important}
+.club .seats{display:flex;gap:14px;margin:6px 0;font-size:13px}
+.club .seats b{font-size:20px;font-family:var(--font-h)}
+.members{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px}
+.members li{padding:2px 0;border-top:1px dotted var(--line)}
+.hero{padding:18px 20px}
+.hero h2{font-size:22px}
+body[data-theme="y90"] .hero{text-align:center;border-bottom:3px double var(--line)}
+body[data-theme="y2000"] .hero{background:linear-gradient(90deg,#fff 0%,#eef4fc 100%)}
+
+/* HEMICYKL */
+.hemi{display:flex;flex-direction:column;align-items:center}
+.hemi svg{width:100%;max-width:460px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12.5px;margin-top:6px}
+
+/* GŁOSOWANIA */
+.vcard{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;background:var(--panel)}
+.vcard .vh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start}
+.vcard h4{font-size:14px}
+.tbar{display:flex;height:12px;border-radius:3px;overflow:hidden;background:#ddd;margin:8px 0 4px;border:1px solid rgba(0,0,0,.15)}
+.tbar i{display:block;height:100%}
+.tz{background:#1f8a3b}.tp{background:#c8102e}.tw{background:#d79a00}.ta{background:#c9c9c9}
+.tline{font-size:12px;color:var(--muted)}
+.tline b{color:var(--ink)}
+
+/* TABLICA '90 */
+.board{margin:0 auto}
+.b90{background:#0d1a10;color:#ffb21c;font-family:"Courier New",Courier,monospace;border:10px solid #3b3326;outline:2px solid #1b160f;padding:18px 22px;max-width:640px;box-shadow:inset 0 0 40px rgba(0,0,0,.9)}
+.b90 .t{text-align:center;color:#ffcf6b;letter-spacing:.18em;font-size:13px;text-shadow:0 0 6px #ff9d00}
+.b90 .ti{text-align:center;color:#fff1c9;margin:10px 0 14px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 4px #ffb21c}
+.b90 .r{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #3d4a2c;padding:5px 0;font-size:16px;letter-spacing:.1em}
+.b90 .led{font-size:34px;font-weight:bold;letter-spacing:.12em;color:#ff3b1f;text-shadow:0 0 8px #ff2a00,0 0 2px #ff9;white-space:pre}
+.b90 .r.za .led{color:#5dff4a;text-shadow:0 0 8px #2bd11b}
+.b90 .res{margin-top:12px;text-align:center;font-size:22px;letter-spacing:.2em;padding:8px;border:2px solid #ffb21c;text-shadow:0 0 8px #ff9d00}
+.b90 .res.no{color:#ff3b1f;border-color:#ff3b1f}
+.b90 .res.live{animation:blink 1s infinite}
+.b90 .meta{display:flex;justify-content:space-between;font-size:11px;color:#a98a3d;margin-top:8px}
+
+/* TABLICA 2000 */
+.b2k{background:linear-gradient(180deg,#0c2f6b,#071d45);color:#fff;border-radius:10px;padding:16px 18px;max-width:820px;border:2px solid #5c8ad6;box-shadow:0 4px 18px rgba(0,0,0,.35);font-family:Tahoma,Verdana,sans-serif}
+.b2k .t{display:flex;justify-content:space-between;font-size:12px;color:#9fbef0;text-transform:uppercase;letter-spacing:.08em}
+.b2k .ti{font-size:18px;font-weight:bold;margin:6px 0 12px}
+.b2k .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.b2k .tile{border-radius:8px;padding:8px 10px;text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.b2k .tile b{display:block;font-size:34px;line-height:1.1;font-family:Verdana,sans-serif}
+.b2k .tile span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.b2k .tile.z{background:linear-gradient(180deg,#2fae55,#167a35)}
+.b2k .tile.p{background:linear-gradient(180deg,#e2384f,#9a0c22)}
+.b2k .tile.w{background:linear-gradient(180deg,#f0b630,#b47c00)}
+.b2k .tbar{height:18px;margin:12px 0 4px;border-color:rgba(255,255,255,.3)}
+.b2k table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+.b2k th,.b2k td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.12);text-align:right}
+.b2k th:first-child,.b2k td:first-child{text-align:left}
+.b2k th{color:#9fbef0;font-weight:normal;font-size:11px;text-transform:uppercase}
+.b2k .res{margin-top:12px;padding:10px;border-radius:8px;text-align:center;font-size:20px;font-weight:bold;letter-spacing:.05em;background:linear-gradient(180deg,#2fae55,#167a35)}
+.b2k .res.no{background:linear-gradient(180deg,#e2384f,#9a0c22)}
+.b2k .res.q{background:linear-gradient(180deg,#f0b630,#b47c00)}
+.b2k .res.live{background:#334c7a;animation:blink 1.2s infinite}
+.b2k .sub{font-size:12px;color:#c4d6f5;margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+
+/* MODAL, TOAST */
+#modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto}
+#modal[hidden]{display:none}
+.mbg{position:fixed;inset:0;background:rgba(10,20,40,.55)}
+.mbox{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:560px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.mbox.wide{max-width:900px}
+.mhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--ph);border-bottom:1px solid var(--line)}
+body[data-theme="y2000"] .mhead{background:var(--head);color:#fff}
+.mhead .x{font-size:22px;line-height:1;background:none;border:none;cursor:pointer;color:inherit}
+.mbody{padding:14px}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel2)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center}
+#toast div{background:#1a2433;color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+#toast div.err{background:#9a0c22}
+.split{display:flex;gap:6px;align-items:center}
+.ctab{display:flex;gap:4px;margin-bottom:12px}
+.theme-pick{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.theme-pick button{cursor:pointer;border:3px solid transparent;padding:0;border-radius:8px;overflow:hidden;background:none;text-align:left;font:inherit}
+.theme-pick button.on{border-color:#f5a623}
+.theme-pick .pv{height:90px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
+.theme-pick .pv90{background:#0d1a10;color:#ffb21c;font-family:"Courier New",monospace;text-shadow:0 0 8px #ff9d00}
+.theme-pick .pv2k{background:linear-gradient(180deg,#2b66c2,#0b3d91);color:#fff;font-family:Tahoma,sans-serif}
+.theme-pick .cap{padding:8px 10px;background:var(--panel2);font-size:13px}
+.entry td input{width:70px;text-align:right}
+.entry .left{font-weight:bold}
+.entry .bad{color:var(--red);font-weight:bold}
+@media (max-width:640px){.b2k .tiles{grid-template-columns:repeat(2,1fr)}.rows .row{grid-template-columns:1fr 1fr auto}}
+</style>
+</head>
+<body data-theme="y2000">
+<div id="demoBar"></div>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <svg width="46" height="54" viewBox="0 0 46 54" aria-hidden="true"><path d="M2 2h42v28c0 12-10 19-21 22C12 49 2 42 2 30z" fill="#c8102e" stroke="#fff" stroke-width="2"/><text x="23" y="33" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="18" fill="#fff">RP</text><path d="M14 12l3 4 3-4 3 4 3-4 3 4 3-4v4H14z" fill="#f4c542"/></svg>
+    <div><h1 id="brandTitle">Centrum RP</h1><small id="brandSub">Rzeczpospolita Polska</small></div>
+  </div>
+  <div class="topctl">
+    <label class="split small">Kadencja: <select id="termSel"></select></label>
+    <div class="userbox" id="userBox"></div>
+  </div>
+</div></header>
+<nav class="tabs"><div class="wrap" id="tabs"></div></nav>
+<main><div class="wrap" id="view"><div class="empty">Ładowanie…</div></div></main>
+<div id="modal" hidden></div>
+<div id="toast"></div>
+<datalist id="dl-users"></datalist>
+
+<script type="module">
+/* =====================================================================
+   KONFIGURACJA FIREBASE
+   Wklej tu dane z: Firebase Console → Ustawienia projektu → Twoje aplikacje → Web.
+   Dopóki apiKey zaczyna się od "TWOJ", strona działa w TRYBIE DEMO
+   (dane zapisywane tylko w przeglądarce – localStorage).
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "TWOJ_API_KEY",
+  authDomain: "TWOJ_PROJEKT.firebaseapp.com",
+  projectId: "TWOJ_PROJEKT",
+  storageBucket: "TWOJ_PROJEKT.appspot.com",
+  messagingSenderId: "000000000000",
+  appId: "TWOJ_APP_ID"
+};
+const DEMO = !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('TWOJ');
+const COLS = ['users','terms','clubs','sittings','votes','committees','settings'];
+
+/* ============================ NARZĘDZIA ============================ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => { if (!d) return '—'; const x = new Date(d); return isNaN(x) ? esc(d) : x.toLocaleDateString('pl-PL'); };
+const fmtTime = d => d ? new Date(d).toLocaleString('pl-PL', {dateStyle:'short', timeStyle:'short'}) : '';
+const num = v => Math.max(0, parseInt(v, 10) || 0);
+function toast(msg, type = '') { const d = document.createElement('div'); d.className = type; d.textContent = msg; $('#toast').append(d); setTimeout(() => d.remove(), 3200); }
+function errMsg(e) {
+  const c = e?.code || '';
+  const m = {
+    'auth/invalid-credential':'Nieprawidłowy e-mail lub hasło.','auth/wrong-password':'Nieprawidłowe hasło.','auth/user-not-found':'Nie ma takiego konta.',
+    'auth/email-already-in-use':'Ten e-mail jest już zarejestrowany.','auth/weak-password':'Hasło musi mieć co najmniej 6 znaków.',
+    'auth/invalid-email':'Nieprawidłowy adres e-mail.','permission-denied':'Brak uprawnień do tej operacji.','auth/too-many-requests':'Zbyt wiele prób – spróbuj później.'
+  };
+  return m[c] || e?.message || String(e);
+}
+function setPath(obj, path, val) { const k = path.split('.'); let o = obj; k.slice(0, -1).forEach(p => { if (!o[p] || typeof o[p] !== 'object') o[p] = {}; o = o[p]; }); o[k.at(-1)] = val; }
+
+/* ============================ BACKEND: FIREBASE ============================ */
+async function firebaseBackend() {
+  const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [{ initializeApp }, A, F] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
+  const app = initializeApp(firebaseConfig), auth = A.getAuth(app), fs = F.getFirestore(app);
+  const api = {
+    mode: 'firebase', registering: false,
+    watch: (col, cb) => F.onSnapshot(F.collection(fs, col), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => { console.error(col, e); toast('Błąd odczytu: ' + col, 'err'); }),
+    add: (col, data) => F.addDoc(F.collection(fs, col), data).then(r => r.id),
+    set: (col, id, data, merge = true) => F.setDoc(F.doc(fs, col, id), data, { merge }),
+    update: (col, id, data) => F.updateDoc(F.doc(fs, col, id), data),
+    remove: (col, id) => F.deleteDoc(F.doc(fs, col, id)),
+    get: async (col, id) => { const s = await F.getDoc(F.doc(fs, col, id)); return s.exists() ? { id: s.id, ...s.data() } : null; },
+    onAuth: cb => A.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, email: u.email } : null)),
+    login: (e, p) => A.signInWithEmailAndPassword(auth, e, p),
+    async register(e, p, profile) {
+      api.registering = true;
+      try {
+        const cred = await A.createUserWithEmailAndPassword(auth, e, p); const uid = cred.user.uid;
+        let role = 'obywatel';
+        // Pierwsza osoba, która zdoła utworzyć meta/bootstrap, zostaje Prezydentem (administratorem).
+        try { await F.setDoc(F.doc(fs, 'meta', 'bootstrap'), { owner: uid, at: Date.now() }); role = 'prezydent'; } catch (_) {}
+        await F.setDoc(F.doc(fs, 'users', uid), { ...profile, role, createdAt: Date.now() });
+      } finally { api.registering = false; }
+    },
+    logout: () => A.signOut(auth)
+  };
+  return api;
+}
+
+/* ============================ BACKEND: DEMO (localStorage) ============================ */
+function demoBackend() {
+  const KEY = 'centrumRP_demo_v1', SKEY = 'centrumRP_demo_session';
+  let data;
+  const load = () => { try { data = JSON.parse(localStorage.getItem(KEY)); } catch { data = null; } data = data || { cols: {}, auth: {} }; [...COLS, 'meta'].forEach(c => data.cols[c] = data.cols[c] || {}); };
+  load();
+  const subs = {}; let authCb = null;
+  const list = col => Object.entries(data.cols[col] || {}).map(([id, v]) => ({ id, ...structuredClone(v) }));
+  const save = col => { localStorage.setItem(KEY, JSON.stringify(data)); (subs[col] || []).forEach(cb => cb(list(col))); };
+  const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  const session = () => { const uid = sessionStorage.getItem(SKEY); if (!uid) return null; const e = Object.entries(data.auth).find(([, a]) => a.uid === uid); return e ? { uid, email: e[0] } : null; };
+  window.addEventListener('storage', e => { if (e.key !== KEY) return; load(); COLS.forEach(c => (subs[c] || []).forEach(cb => cb(list(c)))); });
+  const api = {
+    mode: 'demo', registering: false,
+    watch(col, cb) { (subs[col] = subs[col] || []).push(cb); setTimeout(() => cb(list(col))); },
+    async add(col, d) { const id = newId(); data.cols[col][id] = structuredClone(d); save(col); return id; },
+    async set(col, id, d, merge = true) { data.cols[col][id] = merge ? { ...(data.cols[col][id] || {}), ...structuredClone(d) } : structuredClone(d); save(col); },
+    async update(col, id, d) { const o = data.cols[col][id]; if (!o) throw new Error('Brak dokumentu'); Object.entries(d).forEach(([k, v]) => setPath(o, k, structuredClone(v))); save(col); },
+    async remove(col, id) { delete data.cols[col][id]; save(col); },
+    async get(col, id) { const o = data.cols[col][id]; return o ? { id, ...structuredClone(o) } : null; },
+    onAuth(cb) { authCb = cb; setTimeout(() => cb(session())); },
+    async login(e, p) { const a = data.auth[e.toLowerCase()]; if (!a || a.pass !== p) throw { code: 'auth/invalid-credential' }; sessionStorage.setItem(SKEY, a.uid); authCb(session()); },
+    async register(e, p, profile) {
+      e = e.toLowerCase(); if (data.auth[e]) throw { code: 'auth/email-already-in-use' }; if (p.length < 6) throw { code: 'auth/weak-password' };
+      const uid = newId(); const first = !data.cols.meta.bootstrap; if (first) data.cols.meta.bootstrap = { owner: uid };
+      data.auth[e] = { pass: p, uid }; data.cols.users[uid] = { ...profile, role: first ? 'prezydent' : 'obywatel', createdAt: Date.now() };
+      save('users'); sessionStorage.setItem(SKEY, uid); authCb(session());
+    },
+    async logout() { sessionStorage.removeItem(SKEY); authCb(null); },
+    reset() { localStorage.removeItem(KEY); sessionStorage.removeItem(SKEY); location.reload(); },
+    seed() { localStorage.setItem(KEY, JSON.stringify(demoSeed())); sessionStorage.removeItem(SKEY); location.reload(); },
+    accounts: () => Object.entries(data.auth).map(([email, a]) => ({ email, pass: a.pass, ...(data.cols.users[a.uid] || {}) }))
+  };
+  return api;
+}
+
+function demoSeed() {
+  const now = Date.now(), T = 't1';
+  const users = {
+    uP: { nick: 'Admin', postac: 'Tadeusz Nowak', role: 'prezydent', createdAt: now },
+    uM: { nick: 'Kasia', postac: 'Halina Zielińska', role: 'marszalek', createdAt: now },
+    uS: { nick: 'Bartek', postac: 'Marek Wójcik', role: 'posel', createdAt: now },
+    uS2: { nick: 'Ola', postac: 'Ewa Kamińska', role: 'posel', createdAt: now },
+    uO: { nick: 'Widz', postac: '', role: 'obywatel', createdAt: now }
+  };
+  const auth = { 'prezydent@demo.pl': { pass: 'demo123', uid: 'uP' }, 'marszalek@demo.pl': { pass: 'demo123', uid: 'uM' }, 'posel@demo.pl': { pass: 'demo123', uid: 'uS' }, 'posel2@demo.pl': { pass: 'demo123', uid: 'uS2' }, 'obywatel@demo.pl': { pass: 'demo123', uid: 'uO' } };
+  const clubs = {
+    cRO: { termId: T, name: 'Klub Parlamentarny Ruch Odnowy', short: 'RO', type: 'klub', color: '#1f5fbf', seatsSejm: 170, seatsSenat: 45, owner: 'uS', leader: { postac: 'Marek Wójcik', gracz: 'Bartek' }, members: [{ postac: 'Jan Lis', gracz: 'Bartek', funkcja: 'wiceprzewodniczący' }, { postac: 'Anna Sowa', gracz: 'Bartek', funkcja: 'sekretarz' }], createdAt: now },
+    cLP: { termId: T, name: 'Klub Lewicy Pracy', short: 'LP', type: 'klub', color: '#c8102e', seatsSejm: 150, seatsSenat: 20, owner: 'uS2', leader: { postac: 'Ewa Kamińska', gracz: 'Ola' }, members: [{ postac: 'Piotr Gajda', gracz: 'Ola', funkcja: 'rzecznik' }], createdAt: now },
+    cSW: { termId: T, name: 'Klub Stronnictwa Wiejskiego', short: 'SW', type: 'klub', color: '#2f8a3a', seatsSejm: 80, seatsSenat: 15, owner: 'uM', leader: { postac: 'Józef Kurek', gracz: 'Kasia' }, members: [], createdAt: now },
+    cBO: { termId: T, name: 'Koło Bloku Obywatelskiego', short: 'BO', type: 'koło', color: '#e08a00', seatsSejm: 45, seatsSenat: 12, owner: 'uP', leader: { postac: 'Irena Mazur', gracz: 'Admin' }, members: [], createdAt: now }
+  };
+  const terms = { [T]: { number: 1, name: 'I kadencja Sejmu RP', from: '1991-11-25', to: '1993-05-31', sejmSeats: 460, senatSeats: 100, active: true, createdAt: now,
+    offices: { prezydent: { postac: 'Tadeusz Nowak', gracz: 'Admin' }, marszalekSejmu: { postac: 'Halina Zielińska', gracz: 'Kasia', club: 'cSW' }, marszalekSenatu: { postac: 'Stefan Baran', gracz: 'Bartek', club: 'cRO' },
+      wicemarszalkowie: [{ postac: 'Jan Lis', gracz: 'Bartek', club: 'cRO' }, { postac: 'Piotr Gajda', gracz: 'Ola', club: 'cLP' }],
+      premier: { postac: 'Marek Wójcik', gracz: 'Bartek', club: 'cRO' },
+      rzad: [{ stanowisko: 'Minister Finansów', postac: 'Anna Sowa', gracz: 'Bartek', club: 'cRO' }, { stanowisko: 'Minister Spraw Zagranicznych', postac: 'Irena Mazur', gracz: 'Admin', club: 'cBO' }, { stanowisko: 'Minister Rolnictwa', postac: 'Józef Kurek', gracz: 'Kasia', club: 'cSW' }] } } };
+  const sittings = { s1: { termId: T, number: 1, chamber: 'sejm', title: '1. posiedzenie Sejmu RP', date: '1991-11-25', status: 'trwa', createdAt: now,
+    quorum: { present: { cRO: 168, cLP: 147, cSW: 78, cBO: 44, _niez: 12 }, total: 449, required: 230, ok: true, at: now } } };
+  const votes = {
+    v1: { kind: 'plenary', termId: T, sittingId: 's1', chamber: 'sejm', number: 1, title: 'Wybór Marszałka Sejmu', desc: 'Kandydatka: Halina Zielińska', majority: 'bezwzgl', status: 'zamknięte', createdAt: now - 3600e3, closedAt: now - 3500e3,
+      results: { cRO: { za: 160, przeciw: 2, wstrz: 3 }, cLP: { za: 10, przeciw: 130, wstrz: 5 }, cSW: { za: 76, przeciw: 0, wstrz: 1 }, cBO: { za: 40, przeciw: 0, wstrz: 2 }, _niez: { za: 5, przeciw: 5, wstrz: 2 } } },
+    v2: { kind: 'plenary', termId: T, sittingId: 's1', chamber: 'sejm', number: 2, title: 'Projekt ustawy o samorządzie gminnym – III czytanie', desc: '', majority: 'zwykla', status: 'otwarte', createdAt: now, results: {} },
+    cv1: { kind: 'committee', termId: T, committeeId: 'k1', number: 1, title: 'Przyjęcie sprawozdania o projekcie ustawy o samorządzie gminnym', majority: 'zwykla', status: 'otwarte', createdAt: now, ballots: { uS: 'za', uM: 'za' } }
+  };
+  const committees = { k1: { termId: T, name: 'Komisja Ustawodawcza', short: 'USTAW', chamber: 'sejm', chairUid: 'uS', members: ['uP', 'uM', 'uS', 'uS2'], desc: 'Prace nad projektami ustaw ustrojowych.', createdAt: now } };
+  return { cols: { users, terms, clubs, sittings, votes, committees, settings: { global: { theme: 'y90' } }, meta: { bootstrap: { owner: 'uP' } } }, auth };
+}
+
+/* ============================ STAN APLIKACJI ============================ */
+const ROLES = { prezydent: 'Prezydent', marszalek: 'Marszałek', posel: 'Poseł', obywatel: 'Obywatel' };
+const CH = { sejm: 'Sejm', senat: 'Senat' };
+const MAJ = {
+  zwykla: 'Zwykła większość głosów',
+  bezwzgl: 'Bezwzględna większość głosów',
+  ustawowa: 'Bezwzględna większość ustawowej liczby członków',
+  trzy5: 'Większość 3/5 głosów',
+  dwie3: 'Większość 2/3 głosów'
+};
+const S = { user: null, me: null, d: Object.fromEntries(COLS.map(c => [c, []])), tab: (location.hash.slice(1) || 'centrum'), termId: localStorage.getItem('crp_term'), sittingId: null, committeeId: null };
+
+const uid = () => S.user?.uid;
+const role = () => S.me?.role || (S.user ? 'obywatel' : 'gosc');
+const isPrez = () => role() === 'prezydent';
+const isStaff = () => ['prezydent', 'marszalek'].includes(role());
+const isPosel = () => ['prezydent', 'marszalek', 'posel'].includes(role());
+const canClub = c => isStaff() || (isPosel() && c.owner === uid());
+const userById = id => S.d.users.find(u => u.id === id);
+const clubById = id => S.d.clubs.find(c => c.id === id);
+const theme = () => S.d.settings.find(s => s.id === 'global')?.theme || 'y2000';
+const terms = () => [...S.d.terms].sort((a, b) => (a.number || 0) - (b.number || 0));
+const curTerm = () => { const t = terms(); return t.find(x => x.id === S.termId) || t.find(x => x.active) || t.at(-1) || null; };
+const tclubs = (t = curTerm()) => t ? S.d.clubs.filter(c => c.termId === t.id).sort((a, b) => (b.seatsSejm || 0) - (a.seatsSejm || 0) || (b.seatsSenat || 0) - (a.seatsSenat || 0)) : [];
+const seatsOf = (c, ch) => num(ch === 'senat' ? c.seatsSenat : c.seatsSejm);
+const chamberTotal = (t, ch) => num(ch === 'senat' ? t?.senatSeats : t?.sejmSeats) || (ch === 'senat' ? 100 : 460);
+function groups(t, ch) {
+  const g = tclubs(t).filter(c => seatsOf(c, ch) > 0).map(c => ({ id: c.id, name: c.name, short: c.short || c.name, color: c.color || '#888', seats: seatsOf(c, ch) }));
+  const left = chamberTotal(t, ch) - g.reduce((a, c) => a + c.seats, 0);
+  if (left > 0) g.push({ id: '_niez', name: 'Posłowie niezrzeszeni', short: 'niez.', color: '#a5a5a5', seats: left });
+  return g;
+}
+
+/* ============================ LOGIKA GŁOSOWAŃ ============================ */
+function tally(v) {
+  const t = { za: 0, przeciw: 0, wstrz: 0 };
+  if (v.kind === 'committee') {
+    const com = S.d.committees.find(c => c.id === v.committeeId); const m = com?.members || [];
+    Object.entries(v.ballots || {}).forEach(([u, b]) => { if (m.includes(u) && t[b] != null) t[b]++; });
+    t.seats = m.length; t.quorum = Math.ceil(m.length / 3);
+  } else {
+    Object.values(v.results || {}).forEach(r => { t.za += num(r.za); t.przeciw += num(r.przeciw); t.wstrz += num(r.wstrz); });
+    t.seats = chamberTotal(S.d.terms.find(x => x.id === v.termId), v.chamber); t.quorum = Math.ceil(t.seats / 2);
+  }
+  t.voting = t.za + t.przeciw + t.wstrz; t.absent = Math.max(0, t.seats - t.voting);
+  return t;
+}
+function required(v, t) {
+  switch (v.majority) {
+    case 'bezwzgl': return Math.floor(t.voting / 2) + 1;
+    case 'ustawowa': return Math.floor(t.seats / 2) + 1;
+    case 'trzy5': return Math.ceil(t.voting * 3 / 5);
+    case 'dwie3': return Math.ceil(t.voting * 2 / 3);
+    default: return t.przeciw + 1;
+  }
+}
+function outcome(v) {
+  const t = tally(v), req = required(v, t);
+  if (v.status !== 'zamknięte') return { code: 'live', label: 'Głosowanie trwa', t, req };
+  if (t.voting < t.quorum) return { code: 'q', label: 'Brak kworum', t, req };
+  const ok = t.za > 0 && t.za >= req;
+  return { code: ok ? 'ok' : 'no', label: ok ? 'Przyjęto' : 'Odrzucono', t, req };
+}
+const outBadge = v => { const o = outcome(v); return `<span class="badge ${{ ok: 'b-ok', no: 'b-no', q: 'b-q', live: 'b-live' }[o.code]}">${o.label}</span>`; };
+function tbar(t) {
+  const s = t.seats || 1, p = n => (100 * n / s).toFixed(2) + '%';
+  return `<div class="tbar"><i class="tz" style="width:${p(t.za)}"></i><i class="tp" style="width:${p(t.przeciw)}"></i><i class="tw" style="width:${p(t.wstrz)}"></i><i class="ta" style="width:${p(t.absent)}"></i></div>
+  <div class="tline">Za: <b>${t.za}</b> · Przeciw: <b>${t.przeciw}</b> · Wstrz.: <b>${t.wstrz}</b> · Nie głos.: <b>${t.absent}</b> · Głosowało: <b>${t.voting}</b>/${t.seats}</div>`;
+}
+const voteWhere = v => v.kind === 'committee' ? (S.d.committees.find(c => c.id === v.committeeId)?.name || 'Komisja') : (CH[v.chamber] || 'Sejm');
+
+/* ---------- TABLICE WYNIKÓW (motyw '90 i 2000) ---------- */
+function boardHead(v) {
+  if (v.kind === 'committee') return 'KOMISJA · ' + (S.d.committees.find(c => c.id === v.committeeId)?.name || '').toUpperCase();
+  return (v.chamber === 'senat' ? 'SENAT' : 'SEJM') + ' RZECZYPOSPOLITEJ POLSKIEJ';
+}
+function board90(v) {
+  const o = outcome(v), t = o.t, pad = n => String(n).padStart(3, ' ');
+  const r = (l, n, c = '') => `<div class="r ${c}"><span>${l}</span><b class="led">${pad(n)}</b></div>`;
+  const resTxt = { ok: 'WNIOSEK PRZYJĘTY', no: 'WNIOSEK ODRZUCONY', q: 'BRAK KWORUM', live: 'GŁOSOWANIE TRWA' }[o.code];
+  return `<div class="board b90">
+    <div class="t">${esc(boardHead(v))}</div>
+    <div class="ti">GŁOSOWANIE NR ${esc(v.number || '')} — ${esc(v.title)}</div>
+    ${r('GŁOSOWAŁO', t.voting)}${r('ZA', t.za, 'za')}${r('PRZECIW', t.przeciw)}${r('WSTRZYMAŁO SIĘ', t.wstrz)}${r('NIE GŁOSOWAŁO', t.absent)}${r('WIĘKSZOŚĆ', o.req)}
+    <div class="res ${o.code === 'ok' ? '' : o.code === 'live' ? 'live' : 'no'}">${resTxt}</div>
+    <div class="meta"><span>${esc(MAJ[v.majority] || '').toUpperCase()}</span><span>${v.closedAt ? fmtTime(v.closedAt) : ''}</span></div>
+  </div>`;
+}
+function board2000(v) {
+  const o = outcome(v), t = o.t;
+  let rows = '';
+  if (v.kind === 'committee') {
+    const com = S.d.committees.find(c => c.id === v.committeeId);
+    rows = (com?.members || []).map(u => { const us = userById(u), b = (v.ballots || {})[u]; return `<tr><td>${esc(us?.postac || us?.nick || '?')} <span style="opacity:.6">(${esc(us?.nick || '')})</span></td><td colspan="4">${b ? { za: '✔ ZA', przeciw: '✖ PRZECIW', wstrz: '● WSTRZ.' }[b] : '— nie głosował(a)'}</td></tr>`; }).join('');
+    rows = `<table><tr><th>Członek komisji</th><th colspan="4">Głos</th></tr>${rows}</table>`;
+  } else {
+    const term = S.d.terms.find(x => x.id === v.termId);
+    rows = groups(term, v.chamber).map(g => { const r = (v.results || {})[g.id] || {}; const z = num(r.za), p = num(r.przeciw), w = num(r.wstrz); return `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)} <span style="opacity:.6">(${g.seats})</span></td><td>${z}</td><td>${p}</td><td>${w}</td><td>${Math.max(0, g.seats - z - p - w)}</td></tr>`; }).join('');
+    rows = `<table><tr><th>Klub / koło</th><th>Za</th><th>Przeciw</th><th>Wstrz.</th><th>Nie głos.</th></tr>${rows}</table>`;
+  }
+  const s = t.seats || 1, p = n => (100 * n / s).toFixed(2) + '%';
+  return `<div class="board b2k">
+    <div class="t"><span>${esc(boardHead(v))}</span><span>Głosowanie nr ${esc(v.number || '')}</span></div>
+    <div class="ti">${esc(v.title)}</div>
+    <div class="tiles"><div class="tile z"><b>${t.za}</b><span>Za</span></div><div class="tile p"><b>${t.przeciw}</b><span>Przeciw</span></div><div class="tile w"><b>${t.wstrz}</b><span>Wstrzymało się</span></div><div class="tile"><b>${t.absent}</b><span>Nie głosowało</span></div></div>
+    <div class="tbar"><i class="tz" style="width:${p(t.za)}"></i><i class="tp" style="width:${p(t.przeciw)}"></i><i class="tw" style="width:${p(t.wstrz)}"></i><i class="ta" style="width:${p(t.absent)}"></i></div>
+    <div class="sub"><span>Głosowało: <b>${t.voting}</b> / ${t.seats} · Kworum: ${t.quorum}</span><span>${esc(MAJ[v.majority] || '')} · wymagane: <b>${o.req}</b></span></div>
+    ${rows}
+    <div class="res ${o.code === 'ok' ? '' : o.code}">${o.code === 'live' ? 'GŁOSOWANIE TRWA' : o.label.toUpperCase()}</div>
+  </div>`;
+}
+const board = v => theme() === 'y90' ? board90(v) : board2000(v);
+
+/* ---------- HEMICYKL ---------- */
+function hemicycle(gs, total, label) {
+  if (!total) return '';
+  const rows = Math.max(2, Math.round(Math.sqrt(total / 4.6))), r0 = 0.36;
+  const radii = [...Array(rows)].map((_, i) => r0 + (1 - r0) * i / (rows - 1));
+  const sumR = radii.reduce((a, b) => a + b, 0);
+  const cnt = radii.map(r => Math.floor(total * r / sumR)); let diff = total - cnt.reduce((a, b) => a + b, 0);
+  for (let i = rows - 1; diff > 0; i = (i - 1 + rows) % rows) { cnt[i]++; diff--; }
+  const seats = [];
+  radii.forEach((r, i) => { const n = cnt[i]; for (let j = 0; j < n; j++) { const a = n === 1 ? Math.PI / 2 : Math.PI * (1 - j / (n - 1)); seats.push({ a, x: Math.cos(a) * r, y: Math.sin(a) * r }); } });
+  seats.sort((p, q) => q.a - p.a);
+  const colors = []; gs.forEach(g => { for (let k = 0; k < g.seats; k++) colors.push(g.color); });
+  const dr = (1 - r0) / (rows - 1) * 0.36;
+  const dots = seats.map((s, i) => `<circle cx="${s.x.toFixed(4)}" cy="${(-s.y).toFixed(4)}" r="${dr.toFixed(4)}" fill="${esc(colors[i] || '#ddd')}"/>`).join('');
+  return `<div class="hemi"><svg viewBox="-1.06 -1.06 2.12 1.14" role="img" aria-label="${esc(label)}">${dots}<text x="0" y="-0.06" text-anchor="middle" font-size="0.2" font-weight="bold" fill="currentColor">${total}</text><text x="0" y="0.04" text-anchor="middle" font-size="0.08" fill="currentColor" opacity=".7">${esc(label)}</text></svg>
+  <div class="legend">${gs.map(g => `<span><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)} <b>${g.seats}</b></span>`).join('')}</div></div>`;
+}
+
+/* ============================ RENDEROWANIE ============================ */
+const TABS = [
+  ['centrum', 'Centrum'], ['posiedzenia', 'Posiedzenia'], ['komisje', 'Prace komisyjne'], ['glosowania', 'Wyniki głosowań'],
+  ['kluby', 'Kluby i koła'], ['kadencje', 'Kadencje'], ['admin', 'Administracja', () => isPrez()]
+];
+function render() {
+  document.body.dataset.theme = theme();
+  const y90 = theme() === 'y90';
+  $('#brandTitle').textContent = y90 ? 'CENTRUM RP' : 'Centrum RP';
+  $('#brandSub').textContent = y90 ? 'Biuletyn Informacyjny Rzeczypospolitej Polskiej' : 'Serwis internetowy Rzeczypospolitej Polskiej';
+  $('#demoBar').innerHTML = DEMO ? `<div class="demo-bar">TRYB DEMO – dane są zapisywane tylko w tej przeglądarce. Uzupełnij <code>firebaseConfig</code> w index.html, aby połączyć z Firebase.</div>` : '';
+  const t = curTerm();
+  $('#termSel').innerHTML = terms().length ? terms().map(x => `<option value="${x.id}" ${x.id === t?.id ? 'selected' : ''}>${esc(x.name)}${x.active ? ' ★' : ''}</option>`).join('') : '<option>— brak kadencji —</option>';
+  $('#userBox').innerHTML = S.user
+    ? `<span><b>${esc(S.me?.nick || S.user.email)}</b> <span class="badge role-${role()}">${ROLES[role()] || ''}</span></span><button class="btn small" data-act="profile">Profil</button><button class="btn small" data-act="logout">Wyloguj</button>`
+    : `<button class="btn primary" data-act="login">Zaloguj / Załóż konto</button>`;
+  const vis = TABS.filter(x => !x[2] || x[2]());
+  if (!vis.find(x => x[0] === S.tab)) S.tab = 'centrum';
+  $('#tabs').innerHTML = vis.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-id="${k}">${l}</button>`).join('');
+  $('#dl-users').innerHTML = S.d.users.map(u => `<option value="${esc(u.nick)}">`).join('');
+  const V = { centrum: viewCentrum, posiedzenia: viewSittings, komisje: viewCommittees, glosowania: viewVotes, kluby: viewClubs, kadencje: viewTerms, admin: viewAdmin }[S.tab];
+  $('#view').innerHTML = V();
+}
+const noTerm = () => `<section class="panel"><div class="empty">Nie utworzono jeszcze żadnej kadencji.${isPrez() ? `<br><br><button class="btn primary" data-act="newTerm">+ Utwórz pierwszą kadencję</button>` : ' Kadencję tworzy Prezydent.'}</div></section>`;
+const person = (o, withClub = true) => {
+  if (!o || (!o.postac && !o.gracz)) return '<span class="muted">— nie obsadzono —</span>';
+  const c = withClub && o.club ? clubById(o.club) : null;
+  return `${esc(o.postac || '—')}${o.gracz ? ` <span class="muted small">(gra: ${esc(o.gracz)})</span>` : ''}${c ? ` <span class="badge"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.short)}</span>` : ''}`;
+};
+
+/* ---------- CENTRUM ---------- */
+function viewCentrum() {
+  const t = curTerm(); if (!t) return noTerm();
+  const of = t.offices || {};
+  const office = (lab, o, cls = '') => `<div class="card office ${cls}"><div class="lab">${lab}</div><div class="who">${esc(o?.postac || '—')}</div><div class="pl">${o?.gracz ? 'Gracz: ' + esc(o.gracz) : 'nie obsadzono'}${o?.club && clubById(o.club) ? ' · ' + esc(clubById(o.club).short) : ''}</div></div>`;
+  const cl = tclubs(t);
+  const recent = S.d.votes.filter(v => v.termId === t.id && v.status === 'zamknięte').sort((a, b) => (b.closedAt || 0) - (a.closedAt || 0)).slice(0, 6);
+  const live = S.d.votes.filter(v => v.termId === t.id && v.status === 'otwarte');
+  const players = [...S.d.users].sort((a, b) => Object.keys(ROLES).indexOf(a.role) - Object.keys(ROLES).indexOf(b.role));
+  return `
+  <section class="panel"><div class="hero"><h2>Rzeczpospolita Polska · ${esc(t.name)}</h2>
+    <div class="muted">${fmtDate(t.from)} – ${t.to ? fmtDate(t.to) : 'obecnie'} · Sejm: ${chamberTotal(t, 'sejm')} posłów · Senat: ${chamberTotal(t, 'senat')} senatorów</div></div>
+    <div class="pb grid g4">
+      ${office('Prezydent Rzeczypospolitej Polskiej', of.prezydent, 'pr')}
+      ${office('Marszałek Sejmu', of.marszalekSejmu)}
+      ${office('Marszałek Senatu', of.marszalekSenatu)}
+      ${office('Prezes Rady Ministrów', of.premier)}
+    </div>
+  </section>
+  ${live.length ? `<section class="panel"><div class="ph"><h2>Trwające głosowania</h2></div><div class="pb">${live.map(v => `<div class="vcard"><div class="vh"><h4>${esc(v.title)}</h4><span>${esc(voteWhere(v))} ${outBadge(v)}</span></div></div>`).join('')}</div></section>` : ''}
+  <div class="grid g2">
+    <section class="panel"><div class="ph"><h2>Prezydium Sejmu</h2></div><div class="pb">
+      <table class="tbl"><tr><th>Funkcja</th><th>Postać</th></tr>
+      <tr><td>Marszałek Sejmu</td><td>${person(of.marszalekSejmu)}</td></tr>
+      ${(of.wicemarszalkowie || []).map(w => `<tr><td>Wicemarszałek Sejmu</td><td>${person(w)}</td></tr>`).join('') || '<tr><td>Wicemarszałkowie</td><td class="muted">— brak —</td></tr>'}
+      </table></div></section>
+    <section class="panel"><div class="ph"><h2>Rada Ministrów</h2></div><div class="pb">
+      <table class="tbl"><tr><th>Urząd</th><th>Postać</th></tr>
+      <tr><td><b>Prezes Rady Ministrów</b></td><td>${person(of.premier)}</td></tr>
+      ${(of.rzad || []).map(m => `<tr><td>${esc(m.stanowisko)}</td><td>${person(m)}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">Skład rządu nie został jeszcze uzupełniony.</td></tr>'}
+      </table></div></section>
+  </div>
+  <div class="grid g2">
+    <section class="panel"><div class="ph"><h2>Sejm – podział mandatów</h2></div><div class="pb">${hemicycle(groups(t, 'sejm'), chamberTotal(t, 'sejm'), 'posłów')}</div></section>
+    <section class="panel"><div class="ph"><h2>Senat – podział mandatów</h2></div><div class="pb">${hemicycle(groups(t, 'senat'), chamberTotal(t, 'senat'), 'senatorów')}</div></section>
+  </div>
+  <section class="panel"><div class="ph"><h2>Kluby i koła – kto kim gra</h2><button class="btn small" data-act="tab" data-id="kluby">Wszystkie kluby →</button></div>
+    <div class="pb">${cl.length ? `<table class="tbl"><tr><th>Klub / koło</th><th class="num">Sejm</th><th class="num">Senat</th><th>Przewodniczący</th><th>Klubem gra</th><th>Postacie</th></tr>
+    ${cl.map(c => `<tr><td><span class="dot" style="background:${esc(c.color)}"></span><b>${esc(c.short)}</b> ${esc(c.name)}</td><td class="num">${seatsOf(c, 'sejm')}</td><td class="num">${seatsOf(c, 'senat')}</td><td>${person(c.leader, false)}</td><td>${esc(userById(c.owner)?.nick || '—')}</td><td class="small">${(c.members || []).map(m => esc(m.postac) + (m.gracz ? ` <span class="muted">(${esc(m.gracz)})</span>` : '')).join(', ') || '—'}</td></tr>`).join('')}</table>` : '<div class="empty">Brak klubów w tej kadencji.</div>'}</div></section>
+  <div class="grid g2">
+    <section class="panel"><div class="ph"><h2>Ostatnie wyniki głosowań</h2><button class="btn small" data-act="tab" data-id="glosowania">Archiwum →</button></div><div class="pb">
+      ${recent.length ? recent.map(v => `<div class="vcard"><div class="vh"><h4>${esc(v.title)}</h4><span>${outBadge(v)}</span></div>${tbar(tally(v))}<div class="btns" style="margin-top:6px"><span class="muted small">${esc(voteWhere(v))} · ${fmtTime(v.closedAt)}</span><button class="btn small" data-act="board" data-id="${v.id}">Tablica wyników</button></div></div>`).join('') : '<div class="empty">Brak zakończonych głosowań.</div>'}
+    </div></section>
+    <section class="panel"><div class="ph"><h2>Gracze i postacie</h2></div><div class="pb">
+      ${players.length ? `<table class="tbl"><tr><th>Gracz</th><th>Postać</th><th>Profil</th></tr>${players.map(u => `<tr><td>${esc(u.nick)}</td><td>${esc(u.postac || '—')}</td><td><span class="badge role-${u.role}">${ROLES[u.role] || u.role}</span></td></tr>`).join('')}</table>` : '<div class="empty">Brak graczy.</div>'}
+    </div></section>
+  </div>`;
+}
+
+/* ---------- POSIEDZENIA ---------- */
+function viewSittings() {
+  const t = curTerm(); if (!t) return noTerm();
+  if (S.sittingId) { const s = S.d.sittings.find(x => x.id === S.sittingId); if (s) return viewSitting(s, t); S.sittingId = null; }
+  const list = S.d.sittings.filter(s => s.termId === t.id).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.number || 0) - (a.number || 0));
+  const stB = s => `<span class="badge ${s.status === 'trwa' ? 'b-live' : s.status === 'zakończone' ? '' : 'b-q'}">${esc(s.status || 'zaplanowane')}</span>`;
+  return `<section class="panel"><div class="ph"><h2>Posiedzenia – ${esc(t.name)}</h2>${isStaff() ? `<button class="btn primary" data-act="newSitting">+ Nowe posiedzenie</button>` : ''}</div>
+  ${list.length ? `<table class="tbl"><tr><th>Nr</th><th>Izba</th><th>Posiedzenie</th><th>Data</th><th>Status</th><th class="num">Głosowań</th></tr>
+  ${list.map(s => `<tr class="click" data-act="openSitting" data-id="${s.id}"><td>${esc(s.number)}</td><td>${CH[s.chamber]}</td><td><b>${esc(s.title)}</b></td><td>${fmtDate(s.date)}</td><td>${stB(s)}</td><td class="num">${S.d.votes.filter(v => v.sittingId === s.id).length}</td></tr>`).join('')}</table>` : '<div class="empty">Brak posiedzeń w tej kadencji.</div>'}</section>`;
+}
+function viewSitting(s, t) {
+  const st = isStaff();
+  const vs = S.d.votes.filter(v => v.sittingId === s.id).sort((a, b) => (a.number || 0) - (b.number || 0));
+  const q = s.quorum;
+  const lastClosed = [...vs].reverse().find(v => v.status === 'zamknięte');
+  const shown = vs.find(v => v.status === 'otwarte') || lastClosed;
+  return `<div class="btns" style="margin-bottom:10px"><button class="btn" data-act="closeSitting">← Lista posiedzeń</button></div>
+  <section class="panel"><div class="ph"><h2>${esc(s.title)}</h2><span><span class="badge">${CH[s.chamber]}</span> <span class="badge ${s.status === 'trwa' ? 'b-live' : ''}">${esc(s.status)}</span></span></div>
+    <div class="pb"><div class="muted">Posiedzenie nr ${esc(s.number)} · ${fmtDate(s.date)} · ${esc(t.name)}</div>
+    ${s.agenda ? `<p style="white-space:pre-wrap">${esc(s.agenda)}</p>` : ''}
+    ${st ? `<div class="btns" style="margin-top:10px">
+      ${s.status !== 'trwa' ? `<button class="btn primary" data-act="sitStatus" data-v="trwa">▶ Otwórz posiedzenie</button>` : `<button class="btn" data-act="sitStatus" data-v="zakończone">■ Zamknij posiedzenie</button>`}
+      <button class="btn" data-act="quorum">Sprawdź kworum</button>
+      <button class="btn" data-act="newVote">+ Nowe głosowanie</button>
+      <button class="btn" data-act="editSitting">Edytuj</button>
+      <button class="btn danger" data-act="delSitting">Usuń</button></div>` : ''}
+    </div></section>
+  <div class="grid g2">
+    <section class="panel"><div class="ph"><h3>Kworum</h3></div><div class="pb">
+      ${q ? `<p style="font-size:18px;margin:0 0 6px">${q.ok ? '<span class="badge b-ok">Kworum jest</span>' : '<span class="badge b-no">Brak kworum</span>'} &nbsp;Obecnych: <b>${q.total}</b> / ${chamberTotal(t, s.chamber)} (wymagane ${q.required})</p>
+        <table class="tbl">${groups(t, s.chamber).map(g => `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</td><td class="num">${num(q.present?.[g.id])} / ${g.seats}</td></tr>`).join('')}</table>
+        <div class="muted small" style="margin-top:6px">Sprawdzono: ${fmtTime(q.at)}</div>` : '<div class="empty">Kworum nie było jeszcze sprawdzane.</div>'}
+    </div></section>
+    <section class="panel"><div class="ph"><h3>Tablica wyników</h3>${shown ? `<button class="btn small" data-act="dlBoard" data-id="${shown.id}">⬇ Pobierz PNG</button>` : ''}</div><div class="pb">${shown ? board(shown) : '<div class="empty">Brak głosowań.</div>'}</div></section>
+  </div>
+  <section class="panel"><div class="ph"><h3>Głosowania na posiedzeniu</h3></div><div class="pb">
+    ${vs.length ? vs.map(v => voteCard(v, st)).join('') : '<div class="empty">Nie przeprowadzono jeszcze głosowań.</div>'}
+  </div></section>`;
+}
+function voteCard(v, manage) {
+  const t = tally(v);
+  return `<div class="vcard"><div class="vh"><div><h4>Nr ${esc(v.number)}. ${esc(v.title)}</h4><div class="muted small">${esc(MAJ[v.majority])}${v.desc ? ' · ' + esc(v.desc) : ''}</div></div><span>${outBadge(v)}</span></div>
+  ${tbar(t)}
+  <div class="btns" style="margin-top:6px">
+    <button class="btn small" data-act="board" data-id="${v.id}">Tablica wyników</button>
+    <button class="btn small" data-act="dlBoard" data-id="${v.id}">⬇ PNG</button>
+    ${manage ? `${v.kind !== 'committee' ? `<button class="btn small primary" data-act="enterResults" data-id="${v.id}">Wprowadź głosy klubów</button>` : ''}
+      ${v.status === 'otwarte' ? `<button class="btn small" data-act="voteStatus" data-id="${v.id}" data-v="zamknięte">Zamknij głosowanie</button>` : `<button class="btn small" data-act="voteStatus" data-id="${v.id}" data-v="otwarte">Otwórz ponownie</button>`}
+      <button class="btn small" data-act="editVote" data-id="${v.id}">Edytuj</button>
+      <button class="btn small danger" data-act="delVote" data-id="${v.id}">Usuń</button>` : ''}
+  </div></div>`;
+}
+
+/* ---------- KOMISJE ---------- */
+const canCom = c => isStaff() || (c && c.chairUid && c.chairUid === uid());
+function viewCommittees() {
+  const t = curTerm(); if (!t) return noTerm();
+  if (S.committeeId) { const c = S.d.committees.find(x => x.id === S.committeeId); if (c) return viewCommittee(c, t); S.committeeId = null; }
+  const list = S.d.committees.filter(c => c.termId === t.id).sort((a, b) => a.name.localeCompare(b.name, 'pl'));
+  return `<section class="panel"><div class="ph"><h2>Prace komisyjne – ${esc(t.name)}</h2>${isStaff() ? `<button class="btn primary" data-act="newCommittee">+ Nowa komisja</button>` : ''}</div>
+  ${list.length ? `<table class="tbl"><tr><th>Komisja</th><th>Izba</th><th>Przewodniczący</th><th class="num">Członków</th><th class="num">Otwarte głosowania</th></tr>
+  ${list.map(c => `<tr class="click" data-act="openCommittee" data-id="${c.id}"><td><b>${esc(c.name)}</b> <span class="muted small">${esc(c.short || '')}</span></td><td>${CH[c.chamber] || 'Sejm'}</td><td>${esc(userById(c.chairUid)?.postac || userById(c.chairUid)?.nick || '—')}</td><td class="num">${(c.members || []).length}</td><td class="num">${S.d.votes.filter(v => v.committeeId === c.id && v.status === 'otwarte').length}</td></tr>`).join('')}</table>` : '<div class="empty">Brak komisji.</div>'}</section>`;
+}
+function viewCommittee(c, t) {
+  const mg = canCom(c), member = (c.members || []).includes(uid());
+  const vs = S.d.votes.filter(v => v.committeeId === c.id).sort((a, b) => (b.number || 0) - (a.number || 0));
+  return `<div class="btns" style="margin-bottom:10px"><button class="btn" data-act="closeCommittee">← Lista komisji</button></div>
+  <section class="panel"><div class="ph"><h2>${esc(c.name)}</h2><span class="badge">${CH[c.chamber] || 'Sejm'}</span></div><div class="pb">
+    ${c.desc ? `<p style="margin-top:0">${esc(c.desc)}</p>` : ''}
+    ${member ? '<p><span class="badge b-ok">Jesteś członkiem tej komisji – możesz głosować.</span></p>' : S.user ? '<p class="muted small">Nie jesteś członkiem tej komisji – możesz tylko przeglądać wyniki.</p>' : ''}
+    ${mg ? `<div class="btns"><button class="btn primary" data-act="newCVote">+ Nowe głosowanie w komisji</button>${isStaff() ? `<button class="btn" data-act="editCommittee">Edytuj skład</button><button class="btn danger" data-act="delCommittee">Usuń komisję</button>` : ''}</div>` : ''}
+  </div></section>
+  <div class="grid g2">
+    <section class="panel"><div class="ph"><h3>Skład komisji</h3></div><div class="pb"><table class="tbl"><tr><th>Postać</th><th>Gracz</th><th>Funkcja</th></tr>
+      ${(c.members || []).map(u => { const us = userById(u); return `<tr><td>${esc(us?.postac || '—')}</td><td>${esc(us?.nick || '(konto usunięte)')}</td><td>${u === c.chairUid ? '<b>przewodniczący</b>' : 'członek'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="muted">Brak członków.</td></tr>'}</table></div></section>
+    <section class="panel"><div class="ph"><h3>Głosowania komisji</h3></div><div class="pb">
+      ${vs.length ? vs.map(v => { const my = (v.ballots || {})[uid()]; return `<div class="vcard"><div class="vh"><div><h4>Nr ${esc(v.number)}. ${esc(v.title)}</h4><div class="muted small">${esc(MAJ[v.majority])} · kworum: 1/3 członków</div></div>${outBadge(v)}</div>${tbar(tally(v))}
+        ${member && v.status === 'otwarte' ? `<div class="btns" style="margin-top:8px"><b class="small">Twój głos:</b>
+          <button class="btn small za ${my === 'za' ? 'sel' : ''}" data-act="ballot" data-id="${v.id}" data-v="za">ZA</button>
+          <button class="btn small prz ${my === 'przeciw' ? 'sel' : ''}" data-act="ballot" data-id="${v.id}" data-v="przeciw">PRZECIW</button>
+          <button class="btn small wst ${my === 'wstrz' ? 'sel' : ''}" data-act="ballot" data-id="${v.id}" data-v="wstrz">WSTRZYMUJĘ SIĘ</button></div>` : ''}
+        <div class="btns" style="margin-top:6px"><button class="btn small" data-act="board" data-id="${v.id}">Tablica / imienne</button><button class="btn small" data-act="dlBoard" data-id="${v.id}">⬇ PNG</button>
+        ${mg ? `${v.status === 'otwarte' ? `<button class="btn small" data-act="voteStatus" data-id="${v.id}" data-v="zamknięte">Zamknij</button>` : `<button class="btn small" data-act="voteStatus" data-id="${v.id}" data-v="otwarte">Otwórz ponownie</button>`}<button class="btn small danger" data-act="delVote" data-id="${v.id}">Usuń</button>` : ''}</div></div>`; }).join('') : '<div class="empty">Brak głosowań.</div>'}
+    </div></section>
+  </div>`;
+}
+
+/* ---------- ARCHIWUM GŁOSOWAŃ ---------- */
+S.vf = { where: 'all', q: '' };
+function viewVotes() {
+  const t = curTerm(); if (!t) return noTerm();
+  let vs = S.d.votes.filter(v => v.termId === t.id);
+  if (S.vf.where === 'sejm' || S.vf.where === 'senat') vs = vs.filter(v => v.kind !== 'committee' && v.chamber === S.vf.where);
+  if (S.vf.where === 'kom') vs = vs.filter(v => v.kind === 'committee');
+  if (S.vf.q) vs = vs.filter(v => (v.title + ' ' + (v.desc || '')).toLowerCase().includes(S.vf.q.toLowerCase()));
+  vs.sort((a, b) => (b.closedAt || b.createdAt || 0) - (a.closedAt || a.createdAt || 0));
+  const f = (k, l) => `<button class="btn small ${S.vf.where === k ? 'primary' : ''}" data-act="vfilter" data-v="${k}">${l}</button>`;
+  return `<section class="panel"><div class="ph"><h2>Wyniki głosowań – ${esc(t.name)}</h2>
+    <div class="btns">${f('all', 'Wszystkie')}${f('sejm', 'Sejm')}${f('senat', 'Senat')}${f('kom', 'Komisje')}<input id="vq" placeholder="Szukaj…" value="${esc(S.vf.q)}" style="width:180px"></div></div>
+  ${vs.length ? `<table class="tbl"><tr><th>Data</th><th>Gdzie</th><th>Nr</th><th>Przedmiot głosowania</th><th class="num">Za</th><th class="num">Przeciw</th><th class="num">Wstrz.</th><th>Wynik</th></tr>
+  ${vs.map(v => { const tt = tally(v); return `<tr class="click" data-act="board" data-id="${v.id}"><td>${fmtTime(v.closedAt || v.createdAt)}</td><td>${esc(voteWhere(v))}</td><td>${esc(v.number)}</td><td><b>${esc(v.title)}</b><div class="muted small">${esc(MAJ[v.majority])}</div></td><td class="num">${tt.za}</td><td class="num">${tt.przeciw}</td><td class="num">${tt.wstrz}</td><td>${outBadge(v)}</td></tr>`; }).join('')}</table>` : '<div class="empty">Brak głosowań spełniających kryteria.</div>'}</section>`;
+}
+
+/* ---------- KLUBY ---------- */
+function viewClubs() {
+  const t = curTerm(); if (!t) return noTerm();
+  const cl = tclubs(t);
+  return `<section class="panel"><div class="ph"><h2>Kluby i koła parlamentarne – ${esc(t.name)}</h2>${isPosel() ? `<button class="btn primary" data-act="newClub">+ Utwórz klub / koło</button>` : ''}</div>
+  <div class="pb">${cl.length ? `<div class="grid g3">${cl.map(c => `<div class="card club" style="--c:${esc(c.color)}">
+    <h3>${esc(c.name)}</h3><div class="muted small">${esc(c.short)} · ${esc(c.type || 'klub')} · klubem gra: <b>${esc(userById(c.owner)?.nick || '—')}</b></div>
+    <div class="seats"><span><b>${seatsOf(c, 'sejm')}</b> posłów</span><span><b>${seatsOf(c, 'senat')}</b> senatorów</span></div>
+    <div class="small">Przewodniczący: ${person(c.leader, false)}</div>
+    <ul class="members">${(c.members || []).map(m => `<li>${esc(m.postac)}${m.funkcja ? ` – <i>${esc(m.funkcja)}</i>` : ''}${m.gracz ? ` <span class="muted">(${esc(m.gracz)})</span>` : ''}</li>`).join('')}</ul>
+    ${canClub(c) ? `<div class="btns" style="margin-top:10px"><button class="btn small" data-act="editClub" data-id="${c.id}">Zarządzaj</button><button class="btn small danger" data-act="delClub" data-id="${c.id}">Rozwiąż</button></div>` : ''}
+  </div>`).join('')}</div>` : '<div class="empty">Brak klubów w tej kadencji.</div>'}
+  ${isPosel() && !isStaff() ? '<p class="muted small">Jako Poseł możesz zarządzać tylko klubami, które sam(a) utworzyłeś(-aś). Liczbę mandatów ustala Prezydent lub Marszałek.</p>' : ''}</div></section>`;
+}
+
+/* ---------- KADENCJE ---------- */
+function viewTerms() {
+  const ts = terms().reverse();
+  return `<section class="panel"><div class="ph"><h2>Kadencje</h2>${isPrez() ? `<button class="btn primary" data-act="newTerm">+ Nowa kadencja</button>` : ''}</div>
+  ${ts.length ? `<table class="tbl"><tr><th>Nr</th><th>Nazwa</th><th>Okres</th><th class="num">Sejm</th><th class="num">Senat</th><th>Status</th><th></th></tr>
+  ${ts.map(t => `<tr><td>${esc(t.number)}</td><td><b>${esc(t.name)}</b></td><td>${fmtDate(t.from)} – ${t.to ? fmtDate(t.to) : '…'}</td><td class="num">${chamberTotal(t, 'sejm')}</td><td class="num">${chamberTotal(t, 'senat')}</td><td>${t.active ? '<span class="badge b-ok">bieżąca</span>' : ''}</td>
+  <td><div class="btns"><button class="btn small" data-act="pickTerm" data-id="${t.id}">Pokaż</button>${isStaff() ? `<button class="btn small" data-act="offices" data-id="${t.id}">Skład władz</button>` : ''}${isPrez() ? `<button class="btn small" data-act="editTerm" data-id="${t.id}">Edytuj</button>${!t.active ? `<button class="btn small" data-act="activeTerm" data-id="${t.id}">Ustaw jako bieżącą</button>` : ''}<button class="btn small danger" data-act="delTerm" data-id="${t.id}">Usuń</button>` : ''}</div></td></tr>`).join('')}</table>` : '<div class="empty">Brak kadencji.</div>'}</section>`;
+}
+
+/* ---------- ADMINISTRACJA ---------- */
+function viewAdmin() {
+  const th = theme();
+  return `<section class="panel"><div class="ph"><h2>Motyw serwisu</h2></div><div class="pb">
+    <div class="theme-pick">
+      <button class="${th === 'y90' ? 'on' : ''}" data-act="setTheme" data-v="y90"><div class="pv pv90">LATA '90</div><div class="cap"><b>Motyw '90</b> – papier, szeryfy, tablica świetlna LED</div></button>
+      <button class="${th === 'y2000' ? 'on' : ''}" data-act="setTheme" data-v="y2000"><div class="pv pv2k">Lata 2000</div><div class="cap"><b>Motyw 2000</b> – gradienty, Tahoma, tablica z podziałem na kluby</div></button>
+    </div><p class="muted small">Motyw zmienia się u wszystkich użytkowników.</p></div></section>
+  <section class="panel"><div class="ph"><h2>Użytkownicy i role</h2></div>
+  <table class="tbl"><tr><th>Gracz</th><th>Postać</th><th>Rola</th><th></th></tr>
+  ${S.d.users.map(u => `<tr><td>${esc(u.nick)}${u.id === uid() ? ' <span class="muted small">(Ty)</span>' : ''}</td><td>${esc(u.postac || '—')}</td>
+  <td><select data-role="${u.id}" ${u.id === uid() ? 'disabled' : ''}>${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+  <td><button class="btn small" data-act="editUser" data-id="${u.id}">Edytuj</button></td></tr>`).join('')}</table>
+  <div class="pb muted small">Prezydent = administrator. Marszałek zarządza posiedzeniami, głosowaniami i komisjami. Poseł tworzy kluby i zarządza swoimi. Obywatel przegląda wyniki.</div></section>
+  ${DEMO ? `<section class="panel"><div class="ph"><h2>Tryb demo</h2></div><div class="pb btns"><button class="btn" data-act="seed">Wczytaj przykładowe dane</button><button class="btn danger" data-act="reset">Wyczyść wszystkie dane</button></div></section>` : ''}`;
+}
+
+/* ============================ MODALE ============================ */
+function openModal({ title, body, submit = 'Zapisz', onSubmit, onMount, wide }) {
+  const root = $('#modal');
+  root.innerHTML = `<div class="mbg" data-close></div><form class="mbox ${wide ? 'wide' : ''}" novalidate><div class="mhead"><h3>${esc(title)}</h3><button type="button" class="x" data-close aria-label="Zamknij">×</button></div><div class="mbody">${body}</div>${onSubmit ? `<div class="mfoot"><button type="button" class="btn" data-close>Anuluj</button><button class="btn primary" type="submit">${esc(submit)}</button></div>` : ''}</form>`;
+  root.hidden = false;
+  const form = root.querySelector('form');
+  root.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+  form.onsubmit = async e => {
+    e.preventDefault(); const btn = form.querySelector('[type=submit]'); btn.disabled = true;
+    try { const r = await onSubmit(form); if (r !== false) closeModal(); } catch (err) { console.error(err); toast(errMsg(err), 'err'); } finally { btn.disabled = false; }
+  };
+  onMount && onMount(form);
+  return form;
+}
+function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; }
+const fv = (f, n) => (f.elements[n]?.value ?? '').trim();
+const field = (label, name, val = '', attrs = '') => `<label class="f"><span>${label}</span><input name="${name}" value="${esc(val)}" ${attrs}></label>`;
+const selectF = (label, name, opts, val, attrs = '') => `<label class="f"><span>${label}</span><select name="${name}" ${attrs}>${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(val ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+function rowsEditor(name, cols, rows = []) {
+  return `<div class="rows" data-rows="${name}" data-cols="${esc(JSON.stringify(cols))}" style="--cols:${cols.length}">${rows.map(r => rowHtml(cols, r)).join('')}</div><button type="button" class="btn small" data-act="addRow" data-target="${name}">+ Dodaj</button>`;
+}
+function rowHtml(cols, r = {}) {
+  return `<div class="row">${cols.map(c => c.options
+    ? `<select data-k="${c.k}"><option value="">${esc(c.label)}</option>${c.options.map(([v, l]) => `<option value="${esc(v)}" ${r[c.k] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
+    : `<input data-k="${c.k}" placeholder="${esc(c.label)}" value="${esc(r[c.k] || '')}" ${c.list ? 'list="dl-users"' : ''}>`).join('')}<button type="button" class="btn small" data-act="delRow" title="Usuń">✕</button></div>`;
+}
+const readRows = (f, name) => [...f.querySelectorAll(`[data-rows="${name}"] .row`)].map(row => Object.fromEntries([...row.querySelectorAll('[data-k]')].map(i => [i.dataset.k, i.value.trim()]))).filter(o => Object.values(o).some(Boolean));
+const clubOpts = t => tclubs(t).map(c => [c.id, c.short || c.name]);
+
+/* ---------- logowanie / profil ---------- */
+function loginModal(mode = 'login') {
+  const demoAcc = DEMO && DB.accounts ? DB.accounts() : [];
+  openModal({
+    title: mode === 'login' ? 'Logowanie' : 'Rejestracja',
+    submit: mode === 'login' ? 'Zaloguj' : 'Załóż konto',
+    body: `<div class="ctab"><button type="button" class="btn ${mode === 'login' ? 'primary' : ''}" data-act="loginMode" data-v="login">Mam konto</button><button type="button" class="btn ${mode === 'reg' ? 'primary' : ''}" data-act="loginMode" data-v="reg">Nowe konto</button></div>
+      ${field('E-mail', 'email', '', 'type="email" autocomplete="username" required')}
+      ${field('Hasło', 'pass', '', 'type="password" autocomplete="current-password" required')}
+      ${mode === 'reg' ? field('Nick gracza', 'nick', '', 'required') + field('Postać (imię i nazwisko w grze)', 'postac') + '<p class="muted small">Pierwsze konto w systemie otrzymuje rolę <b>Prezydent</b> (administrator). Kolejne – rolę Obywatel; role nadaje Prezydent.</p>' : ''}
+      ${DEMO && mode === 'login' ? `<fieldset><legend>Konta demo</legend>${demoAcc.length ? demoAcc.map(a => `<button type="button" class="btn small" style="margin:2px" data-act="demoLogin" data-v="${esc(a.email)}" data-p="${esc(a.pass)}">${esc(a.nick)} · ${ROLES[a.role]}</button>`).join('') : '<span class="muted small">Brak kont. Kliknij „Wczytaj przykładowe dane” albo załóż konto.</span>'}<div style="margin-top:6px"><button type="button" class="btn small" data-act="seed">Wczytaj przykładowe dane</button></div></fieldset>` : ''}`,
+    async onSubmit(f) {
+      const e = fv(f, 'email'), p = f.elements.pass.value;
+      if (!e || !p) { toast('Podaj e-mail i hasło.', 'err'); return false; }
+      if (mode === 'login') await DB.login(e, p);
+      else { const nick = fv(f, 'nick'); if (!nick) { toast('Podaj nick.', 'err'); return false; } await DB.register(e, p, { nick, postac: fv(f, 'postac') }); }
+      toast('Zalogowano.');
+    }
+  });
+}
+function userModal(u) {
+  const self = u.id === uid();
+  openModal({
+    title: self ? 'Mój profil' : 'Edycja użytkownika',
+    body: field('Nick gracza', 'nick', u.nick) + field('Postać (imię i nazwisko w grze)', 'postac', u.postac) + `<p class="muted small">Rola: <b>${ROLES[u.role]}</b>${self ? ' (zmienia ją Prezydent)' : ''}</p>`,
+    async onSubmit(f) { await DB.update('users', u.id, { nick: fv(f, 'nick') || u.nick, postac: fv(f, 'postac') }); toast('Zapisano.'); }
+  });
+}
+
+/* ---------- kadencje ---------- */
+function termModal(t) {
+  openModal({
+    title: t ? 'Edycja kadencji' : 'Nowa kadencja',
+    body: `<div class="frow">${field('Numer', 'number', t?.number ?? (terms().length + 1), 'type="number" min="1"')}${field('Nazwa', 'name', t?.name ?? `${roman(terms().length + 1)} kadencja Sejmu RP`)}</div>
+      <div class="frow">${field('Od', 'from', t?.from, 'type="date"')}${field('Do', 'to', t?.to, 'type="date"')}</div>
+      <div class="frow">${field('Liczba posłów', 'sejmSeats', t?.sejmSeats ?? 460, 'type="number" min="1"')}${field('Liczba senatorów', 'senatSeats', t?.senatSeats ?? 100, 'type="number" min="1"')}</div>
+      ${!t ? '<label class="f"><input type="checkbox" name="active" checked style="width:auto"> Ustaw jako bieżącą kadencję</label>' : ''}`,
+    async onSubmit(f) {
+      const d = { number: num(fv(f, 'number')), name: fv(f, 'name') || 'Kadencja', from: fv(f, 'from'), to: fv(f, 'to'), sejmSeats: num(fv(f, 'sejmSeats')) || 460, senatSeats: num(fv(f, 'senatSeats')) || 100 };
+      if (t) await DB.update('terms', t.id, d);
+      else {
+        const active = f.elements.active.checked;
+        if (active) for (const x of S.d.terms.filter(x => x.active)) await DB.update('terms', x.id, { active: false });
+        const id = await DB.add('terms', { ...d, active, offices: {}, createdAt: Date.now() });
+        S.termId = id; localStorage.setItem('crp_term', id);
+      }
+      toast('Zapisano kadencję.');
+    }
+  });
+}
+const roman = n => { const m = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let r = ''; for (const [v, s] of m) while (n >= v) { r += s; n -= v; } return r; };
+function officesModal(t) {
+  const of = t.offices || {}, co = clubOpts(t);
+  const one = (lab, k, withClub = true) => `<fieldset><legend>${lab}</legend><div class="frow">${field('Postać', k + '_postac', of[k]?.postac)}${field('Gracz', k + '_gracz', of[k]?.gracz, 'list="dl-users"')}${withClub ? selectF('Klub', k + '_club', [['', '—'], ...co], of[k]?.club) : ''}</div></fieldset>`;
+  const pc = [{ k: 'postac', label: 'Postać' }, { k: 'gracz', label: 'Gracz', list: true }, { k: 'club', label: '— klub —', options: co }];
+  openModal({
+    title: 'Skład władz – ' + t.name, wide: true,
+    body: one('Prezydent Rzeczypospolitej Polskiej', 'prezydent', false) + one('Marszałek Sejmu', 'marszalekSejmu') +
+      `<fieldset><legend>Wicemarszałkowie Sejmu</legend>${rowsEditor('wice', pc, of.wicemarszalkowie || [])}</fieldset>` +
+      one('Marszałek Senatu', 'marszalekSenatu') + one('Prezes Rady Ministrów', 'premier') +
+      `<fieldset><legend>Rada Ministrów</legend>${rowsEditor('rzad', [{ k: 'stanowisko', label: 'Urząd (np. Minister Finansów)' }, ...pc], of.rzad || [])}</fieldset>`,
+    async onSubmit(f) {
+      const g = k => ({ postac: fv(f, k + '_postac'), gracz: fv(f, k + '_gracz'), club: fv(f, k + '_club') });
+      await DB.update('terms', t.id, { offices: { prezydent: g('prezydent'), marszalekSejmu: g('marszalekSejmu'), marszalekSenatu: g('marszalekSenatu'), premier: g('premier'), wicemarszalkowie: readRows(f, 'wice'), rzad: readRows(f, 'rzad') } });
+      toast('Zapisano skład władz.');
+    }
+  });
+}
+
+/* ---------- kluby ---------- */
+function clubModal(c) {
+  const t = curTerm(), st = isStaff();
+  openModal({
+    title: c ? 'Zarządzanie klubem' : 'Nowy klub / koło', wide: true,
+    body: `<div class="frow">${field('Pełna nazwa', 'name', c?.name, 'required')}${field('Skrót', 'short', c?.short)}${selectF('Rodzaj', 'type', [['klub', 'Klub parlamentarny'], ['koło', 'Koło poselskie']], c?.type)}<label class="f"><span>Kolor</span><input type="color" name="color" value="${esc(c?.color || '#1f5fbf')}" style="height:32px;padding:2px"></label></div>
+      <div class="frow">${field('Mandaty w Sejmie', 'seatsSejm', c?.seatsSejm ?? 0, `type="number" min="0" ${st ? '' : 'disabled'}`)}${field('Mandaty w Senacie', 'seatsSenat', c?.seatsSenat ?? 0, `type="number" min="0" ${st ? '' : 'disabled'}`)}
+      ${st ? selectF('Klubem gra (zarządca)', 'owner', S.d.users.filter(u => u.role !== 'obywatel').map(u => [u.id, u.nick]), c?.owner || uid()) : ''}</div>
+      ${!st ? '<p class="muted small">Liczbę mandatów ustala Prezydent lub Marszałek.</p>' : ''}
+      <fieldset><legend>Przewodniczący klubu</legend><div class="frow">${field('Postać', 'l_postac', c?.leader?.postac)}${field('Gracz', 'l_gracz', c?.leader?.gracz, 'list="dl-users"')}</div></fieldset>
+      <fieldset><legend>Postacie w klubie</legend>${rowsEditor('members', [{ k: 'postac', label: 'Postać' }, { k: 'gracz', label: 'Gracz', list: true }, { k: 'funkcja', label: 'Funkcja (opcjonalnie)' }], c?.members || [])}</fieldset>`,
+    async onSubmit(f) {
+      const d = { name: fv(f, 'name'), short: fv(f, 'short') || fv(f, 'name').slice(0, 6), type: fv(f, 'type'), color: fv(f, 'color'), leader: { postac: fv(f, 'l_postac'), gracz: fv(f, 'l_gracz') }, members: readRows(f, 'members') };
+      if (!d.name) { toast('Podaj nazwę klubu.', 'err'); return false; }
+      if (st) { d.seatsSejm = num(fv(f, 'seatsSejm')); d.seatsSenat = num(fv(f, 'seatsSenat')); d.owner = fv(f, 'owner') || uid(); }
+      if (c) await DB.update('clubs', c.id, d);
+      else await DB.add('clubs', { seatsSejm: 0, seatsSenat: 0, ...d, owner: d.owner || uid(), termId: t.id, createdAt: Date.now() });
+      toast('Zapisano klub.');
+    }
+  });
+}
+
+/* ---------- posiedzenia / głosowania ---------- */
+function sittingModal(s) {
+  const t = curTerm(), n = Math.max(0, ...S.d.sittings.filter(x => x.termId === t.id).map(x => num(x.number))) + 1;
+  openModal({
+    title: s ? 'Edycja posiedzenia' : 'Nowe posiedzenie',
+    body: `<div class="frow">${selectF('Izba', 'chamber', [['sejm', 'Sejm'], ['senat', 'Senat']], s?.chamber)}${field('Numer', 'number', s?.number ?? n, 'type="number" min="1"')}${field('Data', 'date', s?.date ?? new Date().toISOString().slice(0, 10), 'type="date"')}</div>
+      ${field('Tytuł', 'title', s?.title ?? '')}<label class="f"><span>Porządek obrad (opcjonalnie)</span><textarea name="agenda">${esc(s?.agenda || '')}</textarea></label>`,
+    async onSubmit(f) {
+      const ch = fv(f, 'chamber'), nr = num(fv(f, 'number'));
+      const d = { chamber: ch, number: nr, date: fv(f, 'date'), title: fv(f, 'title') || `${nr}. posiedzenie ${ch === 'senat' ? 'Senatu' : 'Sejmu'} RP`, agenda: fv(f, 'agenda') };
+      if (s) await DB.update('sittings', s.id, d);
+      else { const id = await DB.add('sittings', { ...d, termId: t.id, status: 'zaplanowane', createdAt: Date.now() }); S.sittingId = id; }
+      toast('Zapisano posiedzenie.');
+    }
+  });
+}
+function quorumModal(s) {
+  const t = curTerm(), gs = groups(t, s.chamber), total = chamberTotal(t, s.chamber), req = Math.ceil(total / 2), prev = s.quorum?.present || {};
+  openModal({
+    title: 'Sprawdzenie kworum – ' + CH[s.chamber],
+    body: `<p class="muted small">Wpisz, ilu ${s.chamber === 'senat' ? 'senatorów' : 'posłów'} z każdego klubu jest obecnych. Kworum: co najmniej połowa ustawowej liczby (${req} z ${total}).</p>
+    <table class="tbl entry"><tr><th>Klub / koło</th><th class="num">Mandaty</th><th class="num">Obecni</th></tr>
+    ${gs.map(g => `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</td><td class="num">${g.seats}</td><td class="num"><input type="number" min="0" max="${g.seats}" name="p_${g.id}" value="${prev[g.id] ?? g.seats}"></td></tr>`).join('')}
+    <tr><td colspan="2"><b>Razem obecnych</b></td><td class="num"><b id="qsum">0</b></td></tr></table><p id="qres" style="font-size:16px"></p>`,
+    submit: 'Zapisz wynik kworum',
+    onMount(f) {
+      const upd = () => { let s2 = 0; gs.forEach(g => s2 += Math.min(g.seats, num(f.elements['p_' + g.id].value))); $('#qsum').textContent = s2; $('#qres').innerHTML = s2 >= req ? '<span class="badge b-ok">KWORUM JEST</span>' : `<span class="badge b-no">BRAK KWORUM</span> brakuje ${req - s2}`; };
+      f.addEventListener('input', upd); upd();
+    },
+    async onSubmit(f) {
+      const present = {}; let total2 = 0; gs.forEach(g => { const v = Math.min(g.seats, num(f.elements['p_' + g.id].value)); present[g.id] = v; total2 += v; });
+      await DB.update('sittings', s.id, { quorum: { present, total: total2, required: req, ok: total2 >= req, at: Date.now() } });
+      toast(total2 >= req ? 'Kworum jest.' : 'Brak kworum!');
+    }
+  });
+}
+function voteModal(ctx, v) {
+  // ctx: {kind:'plenary', sitting} albo {kind:'committee', committee}
+  const t = curTerm();
+  const same = S.d.votes.filter(x => ctx.kind === 'committee' ? x.committeeId === ctx.committee?.id : x.sittingId === ctx.sitting?.id);
+  const n = Math.max(0, ...same.map(x => num(x.number))) + 1;
+  openModal({
+    title: v ? 'Edycja głosowania' : 'Nowe głosowanie',
+    body: `${field('Przedmiot głosowania', 'title', v?.title, 'required')}${field('Opis / uwagi (opcjonalnie)', 'desc', v?.desc)}
+      <div class="frow">${field('Numer', 'number', v?.number ?? n, 'type="number" min="1"')}${selectF('Wymagana większość', 'majority', Object.entries(MAJ), v?.majority || 'zwykla')}</div>`,
+    async onSubmit(f) {
+      const d = { title: fv(f, 'title'), desc: fv(f, 'desc'), number: num(fv(f, 'number')), majority: fv(f, 'majority') };
+      if (!d.title) { toast('Podaj przedmiot głosowania.', 'err'); return false; }
+      if (v) await DB.update('votes', v.id, d);
+      else if (ctx.kind === 'committee') await DB.add('votes', { ...d, kind: 'committee', termId: t.id, committeeId: ctx.committee.id, chamber: ctx.committee.chamber || 'sejm', status: 'otwarte', ballots: {}, createdAt: Date.now() });
+      else await DB.add('votes', { ...d, kind: 'plenary', termId: t.id, sittingId: ctx.sitting.id, chamber: ctx.sitting.chamber, status: 'otwarte', results: {}, createdAt: Date.now() });
+      toast('Zapisano głosowanie.');
+    }
+  });
+}
+function resultsModal(v) {
+  const t = S.d.terms.find(x => x.id === v.termId), gs = groups(t, v.chamber), R = v.results || {};
+  const inp = (g, k) => `<input type="number" min="0" max="${g.seats}" name="${k}_${g.id}" value="${num(R[g.id]?.[k])}">`;
+  openModal({
+    title: 'Głosy klubów – ' + v.title, wide: true, submit: 'Zapisz wyniki',
+    body: `<p class="muted small">Zaznacz, ilu ${v.chamber === 'senat' ? 'senatorów' : 'posłów'} z danego obozu głosowało za, przeciw lub wstrzymało się. Pozostali liczą się jako „nie głosował”.</p>
+    <table class="tbl entry"><tr><th>Klub / koło</th><th class="num">Mandaty</th><th class="num">Za</th><th class="num">Przeciw</th><th class="num">Wstrz.</th><th class="num">Nie głos.</th><th>Szybko</th></tr>
+    ${gs.map(g => `<tr data-g="${g.id}" data-s="${g.seats}"><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)}</td><td class="num">${g.seats}</td><td class="num">${inp(g, 'za')}</td><td class="num">${inp(g, 'przeciw')}</td><td class="num">${inp(g, 'wstrz')}</td><td class="num left">0</td>
+    <td><div class="btns"><button type="button" class="btn small za" data-act="allTo" data-v="za">Za</button><button type="button" class="btn small prz" data-act="allTo" data-v="przeciw">Prz.</button><button type="button" class="btn small wst" data-act="allTo" data-v="wstrz">Wst.</button><button type="button" class="btn small" data-act="allTo" data-v="">0</button></div></td></tr>`).join('')}
+    <tr><td colspan="2"><b>Razem</b></td><td class="num"><b id="sz">0</b></td><td class="num"><b id="sp">0</b></td><td class="num"><b id="sw">0</b></td><td class="num"><b id="sa">0</b></td><td></td></tr></table>
+    <div id="rprev" style="margin-top:10px"></div>`,
+    onMount(f) {
+      const upd = () => {
+        let z = 0, p = 0, w = 0, a = 0;
+        f.querySelectorAll('tr[data-g]').forEach(tr => { const id = tr.dataset.g, s = +tr.dataset.s; const vz = num(f.elements['za_' + id].value), vp = num(f.elements['przeciw_' + id].value), vw = num(f.elements['wstrz_' + id].value); const left = s - vz - vp - vw; const c = tr.querySelector('.left'); c.textContent = left; c.className = 'num left' + (left < 0 ? ' bad' : ''); z += vz; p += vp; w += vw; a += Math.max(0, left); });
+        $('#sz').textContent = z; $('#sp').textContent = p; $('#sw').textContent = w; $('#sa').textContent = a;
+        const tmp = { ...v, status: 'zamknięte', results: readRes(f) }; const o = outcome(tmp);
+        $('#rprev').innerHTML = `Podgląd wyniku: <span class="badge ${{ ok: 'b-ok', no: 'b-no', q: 'b-q' }[o.code]}">${o.label}</span> <span class="muted small">(wymagane ${o.req} głosów za, kworum ${o.t.quorum})</span>`;
+      };
+      f._upd = upd; f.addEventListener('input', upd); upd();
+    },
+    async onSubmit(f) {
+      const bad = [...f.querySelectorAll('.left.bad')]; if (bad.length) { toast('Suma głosów w klubie przekracza liczbę mandatów.', 'err'); return false; }
+      await DB.update('votes', v.id, { results: readRes(f) }); toast('Zapisano głosy.');
+    }
+  });
+  function readRes(f) { const r = {}; gs.forEach(g => r[g.id] = { za: num(f.elements['za_' + g.id].value), przeciw: num(f.elements['przeciw_' + g.id].value), wstrz: num(f.elements['wstrz_' + g.id].value) }); return r; }
+}
+function committeeModal(c) {
+  const t = curTerm();
+  const us = [...S.d.users].sort((a, b) => (a.role === 'obywatel') - (b.role === 'obywatel') || a.nick.localeCompare(b.nick, 'pl'));
+  openModal({
+    title: c ? 'Edycja komisji' : 'Nowa komisja', wide: true,
+    body: `<div class="frow">${field('Nazwa', 'name', c?.name, 'required')}${field('Skrót', 'short', c?.short)}${selectF('Izba', 'chamber', [['sejm', 'Sejm'], ['senat', 'Senat']], c?.chamber)}</div>
+    ${field('Opis (opcjonalnie)', 'desc', c?.desc)}
+    <fieldset><legend>Członkowie (gracze, którzy mogą głosować)</legend><div class="grid g3" style="gap:4px">${us.map(u => `<label class="small"><input type="checkbox" name="m" value="${u.id}" ${(c?.members || []).includes(u.id) ? 'checked' : ''} style="width:auto"> ${esc(u.nick)} <span class="muted">${esc(u.postac || '')}</span></label>`).join('')}</div></fieldset>
+    ${selectF('Przewodniczący (może prowadzić głosowania komisji)', 'chairUid', [['', '—'], ...us.map(u => [u.id, u.nick + (u.postac ? ' – ' + u.postac : '')])], c?.chairUid)}`,
+    async onSubmit(f) {
+      const members = [...f.querySelectorAll('input[name=m]:checked')].map(i => i.value);
+      const d = { name: fv(f, 'name'), short: fv(f, 'short'), chamber: fv(f, 'chamber'), desc: fv(f, 'desc'), members, chairUid: fv(f, 'chairUid') };
+      if (!d.name) { toast('Podaj nazwę komisji.', 'err'); return false; }
+      if (d.chairUid && !members.includes(d.chairUid)) d.members.push(d.chairUid);
+      if (c) await DB.update('committees', c.id, d); else { const id = await DB.add('committees', { ...d, termId: t.id, createdAt: Date.now() }); S.committeeId = id; }
+      toast('Zapisano komisję.');
+    }
+  });
+}
+
+/* ============================ AKCJE ============================ */
+const need = (ok, msg = 'Brak uprawnień.') => { if (!ok) { toast(msg, 'err'); return false; } return true; };
+const confirmDo = async (q, fn, okMsg) => { if (!confirm(q)) return; try { await fn(); okMsg && toast(okMsg); } catch (e) { toast(errMsg(e), 'err'); } };
+const curSitting = () => S.d.sittings.find(x => x.id === S.sittingId);
+const curCommittee = () => S.d.committees.find(x => x.id === S.committeeId);
+const voteBy = id => S.d.votes.find(v => v.id === id);
+const ACT = {
+  tab: d => { S.tab = d.id; S.sittingId = S.committeeId = null; location.hash = d.id; render(); scrollTo(0, 0); },
+  login: () => loginModal('login'),
+  loginMode: d => loginModal(d.v),
+  demoLogin: async (d, el) => { try { await DB.login(d.v, el.dataset.p); closeModal(); toast('Zalogowano.'); } catch (e) { toast(errMsg(e), 'err'); } },
+  logout: async () => { await DB.logout(); toast('Wylogowano.'); },
+  profile: () => S.me && userModal(S.me),
+  seed: () => confirm('Zastąpić wszystkie dane demo przykładowymi?') && DB.seed(),
+  reset: () => confirm('Usunąć WSZYSTKIE dane demo?') && DB.reset(),
+  setTheme: d => need(isPrez()) && DB.set('settings', 'global', { theme: d.v }).then(() => toast('Zmieniono motyw.')).catch(e => toast(errMsg(e), 'err')),
+  editUser: d => need(isPrez()) && userModal(userById(d.id)),
+  // kadencje
+  newTerm: () => need(isPrez()) && termModal(),
+  editTerm: d => need(isPrez()) && termModal(S.d.terms.find(t => t.id === d.id)),
+  pickTerm: d => { S.termId = d.id; localStorage.setItem('crp_term', d.id); ACT.tab({ id: 'centrum' }); },
+  activeTerm: async d => { if (!need(isPrez())) return; for (const t of S.d.terms) if (t.active !== (t.id === d.id)) await DB.update('terms', t.id, { active: t.id === d.id }); toast('Ustawiono bieżącą kadencję.'); },
+  delTerm: d => need(isPrez()) && confirmDo('Usunąć kadencję? (kluby, posiedzenia i głosowania pozostaną w bazie)', () => DB.remove('terms', d.id), 'Usunięto.'),
+  offices: d => need(isStaff()) && officesModal(S.d.terms.find(t => t.id === d.id)),
+  // kluby
+  newClub: () => need(isPosel()) && (curTerm() ? clubModal() : toast('Najpierw utwórz kadencję.', 'err')),
+  editClub: d => { const c = clubById(d.id); need(c && canClub(c)) && clubModal(c); },
+  delClub: d => { const c = clubById(d.id); need(c && canClub(c)) && confirmDo(`Rozwiązać ${c.name}?`, () => DB.remove('clubs', c.id), 'Klub rozwiązany.'); },
+  // posiedzenia
+  newSitting: () => need(isStaff()) && sittingModal(),
+  openSitting: d => { S.sittingId = d.id; render(); scrollTo(0, 0); },
+  closeSitting: () => { S.sittingId = null; render(); },
+  editSitting: () => need(isStaff()) && sittingModal(curSitting()),
+  delSitting: () => need(isStaff()) && confirmDo('Usunąć posiedzenie wraz z jego głosowaniami?', async () => { const s = curSitting(); for (const v of S.d.votes.filter(v => v.sittingId === s.id)) await DB.remove('votes', v.id); await DB.remove('sittings', s.id); S.sittingId = null; }, 'Usunięto posiedzenie.'),
+  sitStatus: d => need(isStaff()) && DB.update('sittings', S.sittingId, { status: d.v }).catch(e => toast(errMsg(e), 'err')),
+  quorum: () => need(isStaff()) && quorumModal(curSitting()),
+  newVote: () => need(isStaff()) && voteModal({ kind: 'plenary', sitting: curSitting() }),
+  editVote: d => need(isStaff()) && voteModal({ kind: 'plenary', sitting: curSitting() }, voteBy(d.id)),
+  enterResults: d => need(isStaff()) && resultsModal(voteBy(d.id)),
+  allTo: (d, el) => { const tr = el.closest('tr'), f = el.closest('form'), id = tr.dataset.g, s = +tr.dataset.s; ['za', 'przeciw', 'wstrz'].forEach(k => f.elements[k + '_' + id].value = (k === d.v ? s : 0)); f._upd && f._upd(); },
+  voteStatus: async d => {
+    const v = voteBy(d.id); const com = v.committeeId && S.d.committees.find(c => c.id === v.committeeId);
+    if (!need(v.kind === 'committee' ? canCom(com) : isStaff())) return;
+    try { await DB.update('votes', v.id, d.v === 'zamknięte' ? { status: 'zamknięte', closedAt: Date.now() } : { status: 'otwarte' }); if (d.v === 'zamknięte') showBoard(v.id); } catch (e) { toast(errMsg(e), 'err'); }
+  },
+  delVote: d => { const v = voteBy(d.id); const com = v.committeeId && S.d.committees.find(c => c.id === v.committeeId); need(v.kind === 'committee' ? canCom(com) : isStaff()) && confirmDo('Usunąć głosowanie?', () => DB.remove('votes', v.id), 'Usunięto.'); },
+  board: d => showBoard(d.id),
+  dlBoard: (d, el) => downloadBoard(d.id, el),
+  vfilter: d => { S.vf.where = d.v; render(); },
+  // komisje
+  newCommittee: () => need(isStaff()) && committeeModal(),
+  openCommittee: d => { S.committeeId = d.id; render(); scrollTo(0, 0); },
+  closeCommittee: () => { S.committeeId = null; render(); },
+  editCommittee: () => need(isStaff()) && committeeModal(curCommittee()),
+  delCommittee: () => need(isStaff()) && confirmDo('Usunąć komisję wraz z jej głosowaniami?', async () => { const c = curCommittee(); for (const v of S.d.votes.filter(v => v.committeeId === c.id)) await DB.remove('votes', v.id); await DB.remove('committees', c.id); S.committeeId = null; }, 'Usunięto komisję.'),
+  newCVote: () => need(canCom(curCommittee())) && voteModal({ kind: 'committee', committee: curCommittee() }),
+  ballot: async d => { if (!need(S.user, 'Zaloguj się, aby głosować.')) return; try { await DB.update('votes', d.id, { ['ballots.' + uid()]: d.v }); toast('Oddano głos.'); } catch (e) { toast(errMsg(e), 'err'); } },
+  // edytor wierszy
+  addRow: (d, el) => { const box = el.previousElementSibling; box.insertAdjacentHTML('beforeend', rowHtml(JSON.parse(box.dataset.cols))); },
+  delRow: (d, el) => el.closest('.row').remove()
+};
+function showBoard(id) {
+  const v = voteBy(id); if (!v) return;
+  openModal({ title: `Wynik głosowania – ${voteWhere(v)}`, wide: true, body: board(v) + `<div class="btns" style="margin-top:10px;justify-content:space-between"><span class="muted small">${esc(MAJ[v.majority])}${v.desc ? ' · ' + esc(v.desc) : ''}</span><button type="button" class="btn primary" data-act="dlBoard" data-id="${v.id}">⬇ Pobierz tablicę (PNG)</button></div>` });
+}
+/* ---------- POBIERANIE TABLICY JAKO PNG ---------- */
+let h2cPromise;
+const loadH2C = () => h2cPromise ||= new Promise((res, rej) => {
+  if (window.html2canvas) return res(window.html2canvas);
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  s.onload = () => res(window.html2canvas); s.onerror = () => { h2cPromise = null; rej(new Error('Nie udało się wczytać biblioteki html2canvas.')); };
+  document.head.append(s);
+});
+const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+async function downloadBoard(id, btn) {
+  const v = voteBy(id); if (!v) return;
+  if (btn) { btn.disabled = true; btn.dataset.txt = btn.textContent; btn.textContent = 'Generowanie…'; }
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + (theme() === 'y90' ? 680 : 860) + 'px;padding:20px;background:' + (theme() === 'y90' ? '#e6dfcb' : '#dce6f3');
+  box.innerHTML = board(v);
+  box.querySelectorAll('.live').forEach(e => e.classList.remove('live'));   // bez migania na obrazku
+  document.body.append(box);
+  try {
+    const h2c = await loadH2C();
+    await document.fonts?.ready;
+    const canvas = await h2c(box, { scale: 2, backgroundColor: null, logging: false });
+    const a = document.createElement('a');
+    a.download = `glosowanie-${v.number || ''}-${slug(v.title) || 'wynik'}.png`;
+    a.href = canvas.toDataURL('image/png'); document.body.append(a); a.click(); a.remove();
+    toast('Pobrano tablicę wyników.');
+  } catch (e) { console.error(e); toast(errMsg(e), 'err'); }
+  finally { box.remove(); if (btn) { btn.disabled = false; btn.textContent = btn.dataset.txt; } }
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const fn = ACT[el.dataset.act]; if (!fn) return;
+  e.preventDefault(); fn(el.dataset, el);
+});
+document.addEventListener('change', async e => {
+  if (e.target.id === 'termSel') { S.termId = e.target.value; localStorage.setItem('crp_term', S.termId); S.sittingId = S.committeeId = null; render(); }
+  if (e.target.dataset.role) { if (!need(isPrez())) return; try { await DB.update('users', e.target.dataset.role, { role: e.target.value }); toast('Zmieniono rolę.'); } catch (err) { toast(errMsg(err), 'err'); render(); } }
+});
+document.addEventListener('input', e => { if (e.target.id === 'vq') { S.vf.q = e.target.value; clearTimeout(S._qt); S._qt = setTimeout(() => { render(); const i = $('#vq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== S.tab) { S.tab = h; S.sittingId = S.committeeId = null; render(); } });
+
+/* ============================ START ============================ */
+let DB;
+try { DB = DEMO ? demoBackend() : await firebaseBackend(); }
+catch (e) { console.error(e); $('#view').innerHTML = `<section class="panel"><div class="empty">Nie udało się połączyć z Firebase: ${esc(e.message)}</div></section>`; throw e; }
+let rq = 0; const schedule = () => { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; S.me = S.user ? userById(S.user.uid) || null : null; render(); }); };
+COLS.forEach(c => DB.watch(c, rows => { S.d[c] = rows; schedule(); }));
+DB.onAuth(async u => {
+  S.user = u;
+  if (u && DB.mode === 'firebase') {
+    // Konto bez profilu (np. przerwana rejestracja) → tworzymy profil Obywatela
+    setTimeout(async () => { if (DB.registering) return; try { if (!(await DB.get('users', u.uid))) await DB.set('users', u.uid, { nick: (u.email || 'gracz').split('@')[0], postac: '', role: 'obywatel', createdAt: Date.now() }, false); } catch (e) { console.warn(e); } }, 1500);
+  }
+  schedule();
+});
+</script>
+</body>
+</html>
