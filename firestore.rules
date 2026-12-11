@@ -69,6 +69,16 @@ service cloud.firestore {
       allow write: if isStaff();
     }
 
+    // PKW: obwieszczenia wyborcze i mapy okręgów – publikuje tylko Prezydent.
+    match /elections/{id} {
+      allow read: if true;
+      allow write: if isPrez();
+    }
+    match /districtMaps/{id} {
+      allow read: if true;
+      allow write: if isPrez();
+    }
+
     // Głosowania (plenarne i komisyjne).
     function isChair(data) {
       return signed() && data.get('kind', '') == 'committee'
