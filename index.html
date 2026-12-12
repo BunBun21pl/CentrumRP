@@ -367,8 +367,14 @@ function demoSeed() {
   const terms = { [T]: { number: 1, name: 'I kadencja Sejmu RP', from: '1991-11-25', to: '1993-05-31', sejmSeats: 460, senatSeats: 100, active: true, createdAt: now,
     offices: { prezydent: { postac: 'Tadeusz Nowak', gracz: 'Admin' }, marszalekSejmu: { postac: 'Halina Zielińska', gracz: 'Kasia', club: 'cSW' }, marszalekSenatu: { postac: 'Stefan Baran', gracz: 'Bartek', club: 'cRO' },
       wicemarszalkowie: [{ postac: 'Jan Lis', gracz: 'Bartek', club: 'cRO' }, { postac: 'Piotr Gajda', gracz: 'Ola', club: 'cLP' }],
-      premier: { postac: 'Marek Wójcik', gracz: 'Bartek', club: 'cRO' },
-      rzad: [{ stanowisko: 'Minister Finansów', postac: 'Anna Sowa', gracz: 'Bartek', club: 'cRO' }, { stanowisko: 'Minister Spraw Zagranicznych', postac: 'Irena Mazur', gracz: 'Admin', club: 'cBO' }, { stanowisko: 'Minister Rolnictwa', postac: 'Józef Kurek', gracz: 'Kasia', club: 'cSW' }] } } };
+    },
+    governments: [
+      { id: 'g1', name: 'Rząd Marka Wójcika', premier: { postac: 'Marek Wójcik', gracz: 'Bartek', club: 'cRO' }, from: '1991-12-05', to: '1992-06-05',
+        members: [{ stanowisko: 'Minister Finansów', postac: 'Anna Sowa', gracz: 'Bartek', club: 'cRO', from: '1991-12-05', to: '1992-06-05' }, { stanowisko: 'Minister Spraw Zagranicznych', postac: 'Irena Mazur', gracz: 'Admin', club: 'cBO', from: '1991-12-05', to: '1992-06-05' }] },
+      { id: 'g2', name: 'Rząd Józefa Kurka', premier: { postac: 'Józef Kurek', gracz: 'Kasia', club: 'cSW' }, from: '1992-06-05', to: '',
+        members: [{ stanowisko: 'Minister Finansów', postac: 'Jan Lis', gracz: 'Bartek', club: 'cRO', from: '1992-06-05', to: '1992-11-20' }, { stanowisko: 'Minister Finansów', postac: 'Piotr Gajda', gracz: 'Ola', club: 'cLP', from: '1992-11-20', to: '' },
+          { stanowisko: 'Minister Spraw Zagranicznych', postac: 'Irena Mazur', gracz: 'Admin', club: 'cBO', from: '1992-06-05', to: '' }, { stanowisko: 'Minister Rolnictwa', postac: 'Stefan Baran', gracz: 'Bartek', club: 'cRO', from: '1992-06-05', to: '' }] }
+    ] } };
   const sittings = { s1: { termId: T, number: 1, chamber: 'sejm', title: '1. posiedzenie Sejmu RP', date: '1991-11-25', status: 'trwa', createdAt: now,
     quorum: { present: { cRO: 168, cLP: 147, cSW: 78, cBO: 44, _niez: 12 }, total: 449, required: 230, ok: true, at: now } } };
   const votes = {
@@ -567,7 +573,7 @@ function viewCentrum() {
       ${office('Prezydent Rzeczypospolitej Polskiej', of.prezydent, 'pr')}
       ${office('Marszałek Sejmu', of.marszalekSejmu)}
       ${office('Marszałek Senatu', of.marszalekSenatu)}
-      ${office('Prezes Rady Ministrów', of.premier)}
+      ${office('Prezes Rady Ministrów', curGov(t)?.premier)}
     </div>
   </section>
   ${live.length ? `<section class="panel"><div class="ph"><h2>Trwające głosowania</h2></div><div class="pb">${live.map(v => `<div class="vcard"><div class="vh"><h4>${esc(v.title)}</h4><span>${esc(voteWhere(v))} ${outBadge(v)}</span></div></div>`).join('')}</div></section>` : ''}
@@ -577,11 +583,7 @@ function viewCentrum() {
       <tr><td>Marszałek Sejmu</td><td>${person(of.marszalekSejmu)}</td></tr>
       ${(of.wicemarszalkowie || []).map(w => `<tr><td>Wicemarszałek Sejmu</td><td>${person(w)}</td></tr>`).join('') || '<tr><td>Wicemarszałkowie</td><td class="muted">— brak —</td></tr>'}
       </table></div></section>
-    <section class="panel"><div class="ph"><h2>Rada Ministrów</h2></div><div class="pb">
-      <table class="tbl"><tr><th>Urząd</th><th>Postać</th></tr>
-      <tr><td><b>Prezes Rady Ministrów</b></td><td>${person(of.premier)}</td></tr>
-      ${(of.rzad || []).map(m => `<tr><td>${esc(m.stanowisko)}</td><td>${person(m)}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">Skład rządu nie został jeszcze uzupełniony.</td></tr>'}
-      </table></div></section>
+    ${govPanel(t)}
   </div>
   <div class="grid g2">
     <section class="panel"><div class="ph"><h2>Sejm – podział mandatów</h2></div><div class="pb">${hemicycle(groups(t, 'sejm'), chamberTotal(t, 'sejm'), 'posłów')}</div></section>
@@ -763,7 +765,7 @@ const fv = (f, n) => (f.elements[n]?.value ?? '').trim();
 const field = (label, name, val = '', attrs = '') => `<label class="f"><span>${label}</span><input name="${name}" value="${esc(val)}" ${attrs}></label>`;
 const selectF = (label, name, opts, val, attrs = '') => `<label class="f"><span>${label}</span><select name="${name}" ${attrs}>${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(val ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
 function rowsEditor(name, cols, rows = []) {
-  return `<div class="rows" data-rows="${name}" data-cols="${esc(JSON.stringify(cols))}" style="--tpl:${cols.map(c => c.type === 'color' ? '46px' : c.type === 'number' ? 'minmax(70px,.7fr)' : 'minmax(110px,1.6fr)').join(' ')} auto">${rows.map(r => rowHtml(cols, r)).join('')}</div><button type="button" class="btn small" data-act="addRow" data-target="${name}">+ Dodaj</button>`;
+  return `<div class="rows" data-rows="${name}" data-cols="${esc(JSON.stringify(cols))}" style="--tpl:${cols.map(c => c.type === 'color' ? '46px' : c.type === 'number' ? 'minmax(70px,.7fr)' : c.type === 'date' ? 'minmax(130px,.9fr)' : 'minmax(110px,1.6fr)').join(' ')} auto">${rows.map(r => rowHtml(cols, r)).join('')}</div><button type="button" class="btn small" data-act="addRow" data-target="${name}">+ Dodaj</button>`;
 }
 function rowHtml(cols, r = {}) {
   return `<div class="row">${cols.map(c => c.options
@@ -832,12 +834,99 @@ function officesModal(t) {
     title: 'Skład władz – ' + t.name, wide: true,
     body: one('Prezydent Rzeczypospolitej Polskiej', 'prezydent', false) + one('Marszałek Sejmu', 'marszalekSejmu') +
       `<fieldset><legend>Wicemarszałkowie Sejmu</legend>${rowsEditor('wice', pc, of.wicemarszalkowie || [])}</fieldset>` +
-      one('Marszałek Senatu', 'marszalekSenatu') + one('Prezes Rady Ministrów', 'premier') +
-      `<fieldset><legend>Rada Ministrów</legend>${rowsEditor('rzad', [{ k: 'stanowisko', label: 'Urząd (np. Minister Finansów)' }, ...pc], of.rzad || [])}</fieldset>`,
+      one('Marszałek Senatu', 'marszalekSenatu') +
+      `<p class="small muted">Premiera i ministrów zmieniasz w Centrum → panel „Rada Ministrów” (nowy rząd, zmiana ministra, historia).</p>`,
     async onSubmit(f) {
       const g = k => ({ postac: fv(f, k + '_postac'), gracz: fv(f, k + '_gracz'), club: fv(f, k + '_club') });
-      await DB.update('terms', t.id, { offices: { prezydent: g('prezydent'), marszalekSejmu: g('marszalekSejmu'), marszalekSenatu: g('marszalekSenatu'), premier: g('premier'), wicemarszalkowie: readRows(f, 'wice'), rzad: readRows(f, 'rzad') } });
+      await DB.update('terms', t.id, { offices: { ...of, prezydent: g('prezydent'), marszalekSejmu: g('marszalekSejmu'), marszalekSenatu: g('marszalekSenatu'), wicemarszalkowie: readRows(f, 'wice') } });
       toast('Zapisano skład władz.');
+    }
+  });
+}
+
+
+/* ---------- RADA MINISTRÓW: historia rządów i ministrów ---------- */
+const today = () => new Date().toISOString().slice(0, 10);
+// Rządy kadencji: [{id, name, premier:{postac,gracz,club}, from, to, members:[{stanowisko,postac,gracz,club,from,to}]}]
+// Rząd bez daty "to" jest obecny; minister z datą "to" jest byłym członkiem.
+function govs(t) {
+  if (Array.isArray(t?.governments)) return t.governments;
+  const of = t?.offices || {};   // zgodność ze starszym zapisem (offices.premier / offices.rzad)
+  if (of.premier?.postac || (of.rzad || []).length) return [{ id: 'g0', name: '', premier: of.premier || {}, from: t.from || '', to: '', members: (of.rzad || []).map(m => ({ ...m, from: t.from || '', to: '' })) }];
+  return [];
+}
+const curGov = t => [...govs(t)].reverse().find(g => !g.to) || null;
+const govName = g => g.name || (g.premier?.postac ? `Rada Ministrów – premier ${g.premier.postac}` : 'Rada Ministrów');
+const period = (a, b) => `${a ? fmtDate(a) : '…'} – ${b ? fmtDate(b) : 'obecnie'}`;
+const byOffice = ms => [...ms].sort((a, b) => String(a.stanowisko).localeCompare(String(b.stanowisko), 'pl') || String(a.from || '').localeCompare(String(b.from || '')));
+const saveGovs = (t, list) => DB.update('terms', t.id, { governments: list });
+const govCols = t => [{ k: 'stanowisko', label: 'Urząd (np. Minister Finansów)' }, { k: 'postac', label: 'Postać' }, { k: 'gracz', label: 'Gracz', list: true }, { k: 'club', label: '— klub —', options: clubOpts(t) }];
+function govPanel(t) {
+  const all = govs(t), g = curGov(t), st = isStaff();
+  const cur = g ? g.members.filter(m => !m.to) : [], former = g ? g.members.filter(m => m.to) : [];
+  const past = all.filter(x => x.id !== g?.id).reverse();
+  return `<section class="panel"><div class="ph"><h2>Rada Ministrów</h2>${st ? `<div class="btns">${g ? `<button class="btn small" data-act="govChange">Zmiana ministra</button><button class="btn small" data-act="govEdit" data-id="${esc(g.id)}">Edytuj</button>` : ''}<button class="btn small primary" data-act="govNew">+ Nowa Rada Ministrów</button></div>` : ''}</div><div class="pb">
+    ${g ? `<div style="margin-bottom:6px"><b>${esc(govName(g))}</b> <span class="small muted">· ${period(g.from, '')}</span></div>
+    <table class="tbl"><tr><th>Urząd</th><th>Postać</th><th>Od</th></tr>
+    <tr><td><b>Prezes Rady Ministrów</b></td><td>${person(g.premier)}</td><td class="small">${fmtDate(g.from)}</td></tr>
+    ${cur.map(m => `<tr><td>${esc(m.stanowisko)}</td><td>${person(m)}</td><td class="small">${fmtDate(m.from || g.from)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Brak ministrów.</td></tr>'}</table>
+    ${former.length ? `<details style="margin-top:8px" open><summary class="small"><b>Byli członkowie tej Rady Ministrów (${former.length})</b></summary><table class="tbl small"><tr><th>Urząd</th><th>Postać</th><th>Okres</th></tr>${byOffice(former).map(m => `<tr><td>${esc(m.stanowisko)}</td><td>${person(m)}</td><td>${period(m.from || g.from, m.to)}</td></tr>`).join('')}</table></details>` : ''}`
+    : '<div class="empty">Nie powołano jeszcze Rady Ministrów.</div>'}
+    ${past.length ? `<details style="margin-top:10px"><summary class="small"><b>Poprzednie rządy w tej kadencji (${past.length})</b></summary>${past.map(x => `<div class="card" style="margin-top:8px"><div class="btns" style="justify-content:space-between"><span><b>${esc(govName(x))}</b> <span class="small muted">${period(x.from, x.to)}</span></span>${st ? `<span class="btns"><button class="btn small" data-act="govEdit" data-id="${esc(x.id)}">Edytuj</button><button class="btn small danger" data-act="govDel" data-id="${esc(x.id)}">Usuń</button></span>` : ''}</div>
+      <table class="tbl small" style="margin-top:6px"><tr><td><b>Prezes Rady Ministrów</b></td><td>${person(x.premier)}</td><td>${period(x.from, x.to)}</td></tr>${byOffice(x.members).map(m => `<tr><td>${esc(m.stanowisko)}</td><td>${person(m)}</td><td>${period(m.from || x.from, m.to || x.to)}</td></tr>`).join('')}</table></div>`).join('')}</details>` : ''}
+  </div></section>`;
+}
+function govNewModal(t) {
+  const g = curGov(t), co = clubOpts(t);
+  openModal({
+    title: 'Nowa Rada Ministrów', wide: true, submit: 'Powołaj rząd',
+    body: `${g ? `<p class="small">Obecny rząd (<b>${esc(govName(g))}</b>) zostanie zakończony z dniem powołania nowego i trafi do historii kadencji razem ze swoimi ministrami.</p>` : ''}
+    <div class="frow">${field('Nazwa rządu (opcjonalnie, np. „Rząd Jana Kowalskiego”)', 'name', '')}${field('Data powołania', 'from', today(), 'type="date"')}</div>
+    <fieldset><legend>Prezes Rady Ministrów</legend><div class="frow">${field('Postać', 'p_postac', '', 'required')}${field('Gracz', 'p_gracz', '', 'list="dl-users"')}${selectF('Klub', 'p_club', [['', '—'], ...co], '')}</div></fieldset>
+    <fieldset><legend>Ministrowie</legend>${g ? `<div style="margin-bottom:8px"><button type="button" class="btn small" data-act="govCopy">Przepisz ministrów z obecnego rządu</button></div>` : ''}${rowsEditor('mem', govCols(t), [{}])}</fieldset>`,
+    async onSubmit(f) {
+      const pp = fv(f, 'p_postac'), d = fv(f, 'from') || today();
+      if (!pp) { toast('Podaj premiera.', 'err'); return false; }
+      const list = govs(t).map(x => x.id === g?.id ? { ...x, to: d, members: x.members.map(m => m.to ? m : { ...m, to: d }) } : x);
+      list.push({ id: pid(), name: fv(f, 'name'), premier: { postac: pp, gracz: fv(f, 'p_gracz'), club: fv(f, 'p_club') }, from: d, to: '', members: readRows(f, 'mem').map(m => ({ ...m, from: d, to: '' })) });
+      await saveGovs(t, list); toast('Powołano nową Radę Ministrów.');
+    }
+  });
+}
+function govChangeModal(t) {
+  const g = curGov(t); if (!g) return;
+  const co = clubOpts(t), cur = g.members.map((m, i) => [i, m]).filter(([, m]) => !m.to);
+  openModal({
+    title: 'Zmiana w Radzie Ministrów', submit: 'Zapisz zmianę',
+    body: `${selectF('Kogo dotyczy zmiana?', 'idx', [['', '— nowy urząd (bez odwołania nikogo) —'], ...cur.map(([i, m]) => [i, `${m.stanowisko}: ${m.postac}`])], '')}
+    ${field('Urząd (wypełnij dla nowego urzędu albo zmiany nazwy)', 'stanowisko', '')}
+    <fieldset><legend>Nowy minister</legend><div class="frow">${field('Postać', 'postac')}${field('Gracz', 'gracz', '', 'list="dl-users"')}${selectF('Klub', 'club', [['', '—'], ...co], '')}</div></fieldset>
+    ${field('Data zmiany', 'date', today(), 'type="date"')}
+    <p class="small muted">Odwołany minister zostaje w historii jako były członek tej Rady Ministrów. Aby tylko odwołać ministra bez następcy, zostaw pole „Postać” puste.</p>`,
+    async onSubmit(f) {
+      const idx = fv(f, 'idx'), postac = fv(f, 'postac'), d = fv(f, 'date') || today(), members = structuredClone(g.members);
+      const old = idx !== '' ? members[+idx] : null, stan = fv(f, 'stanowisko') || old?.stanowisko;
+      if (!old && !postac) { toast('Wybierz ministra do odwołania albo wpisz nowego ministra.', 'err'); return false; }
+      if (postac && !stan) { toast('Podaj nazwę urzędu.', 'err'); return false; }
+      if (old) old.to = d;
+      if (postac) members.push({ stanowisko: stan, postac, gracz: fv(f, 'gracz'), club: fv(f, 'club'), from: d, to: '' });
+      await saveGovs(t, govs(t).map(x => x.id === g.id ? { ...x, members } : x));
+      toast(old && postac ? `${old.postac} → ${postac}` : old ? `Odwołano: ${old.postac}` : `Powołano: ${postac}`);
+    }
+  });
+}
+function govEditModal(t, id) {
+  const g = govs(t).find(x => x.id === id); if (!g) return;
+  const co = clubOpts(t);
+  openModal({
+    title: 'Edycja: ' + govName(g), wide: true,
+    body: `<div class="frow">${field('Nazwa rządu', 'name', g.name)}${field('Od', 'from', g.from, 'type="date"')}${field('Do (puste = obecny rząd)', 'to', g.to, 'type="date"')}</div>
+    <fieldset><legend>Prezes Rady Ministrów</legend><div class="frow">${field('Postać', 'p_postac', g.premier?.postac)}${field('Gracz', 'p_gracz', g.premier?.gracz, 'list="dl-users"')}${selectF('Klub', 'p_club', [['', '—'], ...co], g.premier?.club)}</div></fieldset>
+    <fieldset><legend>Ministrowie – data „do” oznacza byłego członka</legend>${rowsEditor('mem', [...govCols(t), { k: 'from', label: 'Od', type: 'date' }, { k: 'to', label: 'Do', type: 'date' }], g.members)}</fieldset>
+    <p class="small muted">To pełna edycja do poprawiania pomyłek. Na co dzień używaj przycisków „Zmiana ministra” i „Nowa Rada Ministrów”, które same zapisują historię.</p>`,
+    async onSubmit(f) {
+      const upd = { ...g, name: fv(f, 'name'), from: fv(f, 'from'), to: fv(f, 'to'), premier: { postac: fv(f, 'p_postac'), gracz: fv(f, 'p_gracz'), club: fv(f, 'p_club') }, members: readRows(f, 'mem') };
+      await saveGovs(t, govs(t).map(x => x.id === g.id ? upd : x)); toast('Zapisano rząd.');
     }
   });
 }
@@ -1339,6 +1428,11 @@ const ACT = {
   activeTerm: async d => { if (!need(isPrez())) return; for (const t of S.d.terms) if (t.active !== (t.id === d.id)) await DB.update('terms', t.id, { active: t.id === d.id }); toast('Ustawiono bieżącą kadencję.'); },
   delTerm: d => need(isPrez()) && confirmDo('Usunąć kadencję? (kluby, posiedzenia i głosowania pozostaną w bazie)', () => DB.remove('terms', d.id), 'Usunięto.'),
   offices: d => need(isStaff()) && officesModal(S.d.terms.find(t => t.id === d.id)),
+  govNew: () => need(isStaff()) && govNewModal(curTerm()),
+  govChange: () => need(isStaff()) && govChangeModal(curTerm()),
+  govEdit: d => need(isStaff()) && govEditModal(curTerm(), d.id),
+  govDel: d => { const t = curTerm(); need(isStaff()) && confirmDo('Usunąć ten rząd z historii kadencji?', () => saveGovs(t, govs(t).filter(x => x.id !== d.id)), 'Usunięto rząd z historii.'); },
+  govCopy: (d, el) => { const f = el.closest('form'), t = curTerm(), g = curGov(t), box = f.querySelector('[data-rows="mem"]'); box.innerHTML = (g?.members || []).filter(m => !m.to).map(m => rowHtml(govCols(t), m)).join(''); },
   // kluby
   newClub: () => need(isPosel()) && (curTerm() ? clubModal() : toast('Najpierw utwórz kadencję.', 'err')),
   editClub: d => { const c = clubById(d.id); need(c && canClub(c)) && clubModal(c); },
