@@ -9,7 +9,7 @@ window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyAjxMYDuReJcNGa97Y6Henrgomjoj-dQUo",
   authDomain: "centrum-rp-82720.firebaseapp.com",
   projectId: "centrum-rp-82720",
-  storageBucket: "centrum-rp-82720.appspot.com",
+  storageBucket: "centrum-rp-82720.firebasestorage.app",
   messagingSenderId: "413196533562",
   appId: "1:413196533562:web:b1583083378c3ca2e85a03"
 };
