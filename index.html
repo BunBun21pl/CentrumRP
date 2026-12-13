@@ -220,6 +220,48 @@ body[data-theme="y2000"] .mhead{background:var(--head);color:#fff}
 .entry td input{width:70px;text-align:right}
 .entry .left{font-weight:bold}
 .entry .bad{color:var(--red);font-weight:bold}
+/* WIECZÓR WYBORCZY – 2000 */
+.tv2k{background:linear-gradient(180deg,#0b2a5e,#061a3d);color:#fff;border-radius:10px;padding:14px 16px 18px;font-family:Tahoma,Verdana,sans-serif;border:2px solid #4f7fd0;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.tvh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:8px}
+.tvh .live{background:#d0021b;padding:2px 8px;border-radius:4px;font-weight:bold;font-size:12px;animation:blink 1.4s infinite}
+.tvh .clk{margin-left:auto;font-size:26px;font-weight:bold;font-family:Verdana,sans-serif;background:rgba(0,0,0,.35);padding:2px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.25)}
+.tvphase{margin:12px 0;font-size:21px;font-weight:bold;background:linear-gradient(90deg,#f5a623,#f7d36b);color:#1a1a1a;display:inline-block;padding:4px 14px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tvbig{font-size:28px;font-weight:bold;text-align:center;padding:50px 10px}.tvbig span{font-size:16px;font-weight:normal;opacity:.8}
+.tvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+.tvcard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:10px 12px;color:#fff}
+.tvcard h3{color:#cfe0ff!important;font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.hb{display:grid;grid-template-columns:110px 1fr 72px;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.hb .bar{height:22px;background:rgba(255,255,255,.08);border-radius:3px;position:relative;overflow:hidden}
+.hb .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;box-shadow:inset 0 -7px 10px rgba(0,0,0,.28),inset 0 3px 4px rgba(255,255,255,.25);transition:width .8s}
+.hb .bar .thr{position:absolute;top:-2px;bottom:-2px;border-left:2px dashed rgba(255,255,255,.65)}
+.hb b{text-align:right;font-size:17px}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px}
+.dtile{background:rgba(255,255,255,.08);border-left:5px solid #555;padding:3px 6px 4px;font-size:11px;line-height:1.35}
+.dtile .pc{height:4px;background:rgba(255,255,255,.15);margin-top:3px}.dtile .pc i{display:block;height:100%;background:#f5a623}
+#ticker{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#c8102e;color:#fff;font:bold 15px Tahoma,sans-serif;overflow:hidden;white-space:nowrap;height:32px;line-height:32px;display:none;box-shadow:0 -2px 8px rgba(0,0,0,.3)}
+#ticker.on{display:block}
+body.ticker-on main{padding-bottom:70px}
+#ticker .lab{position:absolute;left:0;top:0;bottom:0;background:#fff;color:#c8102e;padding:0 14px;z-index:1;letter-spacing:.1em}
+#ticker .run{display:inline-block;padding-left:100%;animation:tick linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+/* WIECZÓR WYBORCZY – '90 (plansza telewizyjna) */
+.tv90{background:#0a1f8f;background-image:repeating-linear-gradient(rgba(0,0,0,.13) 0 1px,transparent 1px 3px);color:#fff;font-family:"Courier New",Courier,monospace;padding:18px 24px 22px;border:14px solid #1e1e1e;border-radius:22px;box-shadow:inset 0 0 70px rgba(0,0,0,.65),0 0 0 3px #555;max-width:1000px;margin:0 auto;text-shadow:0 0 3px rgba(255,255,255,.45)}
+.t90h{display:flex;justify-content:space-between;gap:10px;color:#ffff55;font-weight:bold;font-size:18px;letter-spacing:.08em}
+.t90t{text-align:center;background:#ffff55;color:#0a1f8f;font-weight:bold;font-size:22px;letter-spacing:.15em;margin:12px 0;padding:4px;text-shadow:none}
+.tv90 .r{display:flex;gap:12px;align-items:center;font-size:18px;font-weight:bold;white-space:pre;line-height:1.35}
+.tv90 .blk{letter-spacing:-1px;text-shadow:none}
+.t90sec{color:#55ffff;font-weight:bold;margin:16px 0 6px;letter-spacing:.1em;border-bottom:2px solid #55ffff}
+.t90cols{columns:2;column-gap:30px;font-size:14px;white-space:pre;font-weight:bold}
+.t90big{text-align:center;font-size:30px;font-weight:bold;color:#ffff55;padding:40px 0 14px;letter-spacing:.12em}
+.t90kom{border:2px solid #ffff55;padding:6px 10px;margin-top:16px;color:#ffff55;font-weight:bold}
+#broadcast:fullscreen{overflow:auto;background:#000;padding:20px}
+#broadcast:fullscreen .tv90,#broadcast:fullscreen .tv2k{min-height:calc(100vh - 40px)}
+@media (max-width:640px){.t90cols{columns:1}.hb{grid-template-columns:70px 1fr 60px}}
+/* MAPA KAFELKOWA SENATU */
+.stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:4px}
+.stile{background:var(--panel2);border:1px solid var(--line);padding:3px 6px 5px;font-size:11px;line-height:1.25}
+.stile .sn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.sq{display:inline-block;width:16px;height:16px;margin-right:3px;border:1px solid rgba(0,0,0,.25)}
 /* OBWIESZCZENIE PKW */
 .obw{background:#fffdf7;color:#141414;font-family:Georgia,"Times New Roman",serif;max-width:860px;margin:0 auto;padding:30px 40px;border:1px solid #c9c2ae;box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:14px;line-height:1.55}
 .obw .oh{text-align:center;border-bottom:2px solid #141414;padding-bottom:12px;margin-bottom:14px}
@@ -255,6 +297,7 @@ body[data-theme="y2000"] .mhead{background:var(--head);color:#fff}
 <main><div class="wrap" id="view"><div class="empty">Ładowanie…</div></div></main>
 <div id="modal" hidden></div>
 <div id="toast"></div>
+<div id="ticker"></div>
 <datalist id="dl-users"></datalist>
 
 <script src="firebase-config.js"></script>
@@ -530,7 +573,7 @@ function hemicycle(gs, total, label) {
 /* ============================ RENDEROWANIE ============================ */
 const TABS = [
   ['centrum', 'Centrum'], ['posiedzenia', 'Posiedzenia'], ['komisje', 'Prace komisyjne'], ['glosowania', 'Wyniki głosowań'],
-  ['kluby', 'Kluby i koła'], ['pkw', 'PKW'], ['kadencje', 'Kadencje'], ['admin', 'Administracja', () => isPrez()]
+  ['kluby', 'Kluby i koła'], ['pkw', 'PKW'], ['wieczor', 'Wieczór wyborczy', () => isPrez() || nightOn()], ['kadencje', 'Kadencje'], ['admin', 'Administracja', () => isPrez()]
 ];
 function render() {
   document.body.dataset.theme = theme();
@@ -545,10 +588,11 @@ function render() {
     : `<button class="btn primary" data-act="login">Zaloguj / Załóż konto</button>`;
   const vis = TABS.filter(x => !x[2] || x[2]());
   if (!vis.find(x => x[0] === S.tab)) S.tab = 'centrum';
-  $('#tabs').innerHTML = vis.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-id="${k}">${l}</button>`).join('');
+  $('#tabs').innerHTML = vis.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-id="${k}">${k === 'wieczor' && nightOn() ? '<span style="color:#d0021b">●</span> ' : ''}${l}</button>`).join('');
   $('#dl-users').innerHTML = S.d.users.map(u => `<option value="${esc(u.nick)}">`).join('');
-  const V = { centrum: viewCentrum, posiedzenia: viewSittings, komisje: viewCommittees, glosowania: viewVotes, kluby: viewClubs, pkw: viewPKW, kadencje: viewTerms, admin: viewAdmin }[S.tab];
+  const V = { centrum: viewCentrum, posiedzenia: viewSittings, komisje: viewCommittees, glosowania: viewVotes, kluby: viewClubs, pkw: viewPKW, wieczor: viewNight, kadencje: viewTerms, admin: viewAdmin }[S.tab];
   $('#view').innerHTML = V();
+  renderTicker(); syncNightTimer();
 }
 const noTerm = () => `<section class="panel"><div class="empty">Nie utworzono jeszcze żadnej kadencji.${isPrez() ? `<br><br><button class="btn primary" data-act="newTerm">+ Utwórz pierwszą kadencję</button>` : ' Kadencję tworzy Prezydent.'}</div></section>`;
 const person = (o, withClub = true) => {
@@ -765,12 +809,12 @@ const fv = (f, n) => (f.elements[n]?.value ?? '').trim();
 const field = (label, name, val = '', attrs = '') => `<label class="f"><span>${label}</span><input name="${name}" value="${esc(val)}" ${attrs}></label>`;
 const selectF = (label, name, opts, val, attrs = '') => `<label class="f"><span>${label}</span><select name="${name}" ${attrs}>${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(val ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
 function rowsEditor(name, cols, rows = []) {
-  return `<div class="rows" data-rows="${name}" data-cols="${esc(JSON.stringify(cols))}" style="--tpl:${cols.map(c => c.type === 'color' ? '46px' : c.type === 'number' ? 'minmax(70px,.7fr)' : c.type === 'date' ? 'minmax(130px,.9fr)' : 'minmax(110px,1.6fr)').join(' ')} auto">${rows.map(r => rowHtml(cols, r)).join('')}</div><button type="button" class="btn small" data-act="addRow" data-target="${name}">+ Dodaj</button>`;
+  return `<div class="rows" data-rows="${name}" data-cols="${esc(JSON.stringify(cols))}" style="--tpl:${cols.map(c => c.type === 'color' ? '46px' : c.type === 'number' ? 'minmax(70px,.7fr)' : c.type === 'signed' ? 'minmax(58px,.5fr)' : c.type === 'date' ? 'minmax(130px,.9fr)' : 'minmax(110px,1.6fr)').join(' ')} auto">${rows.map(r => rowHtml(cols, r)).join('')}</div><button type="button" class="btn small" data-act="addRow" data-target="${name}">+ Dodaj</button>`;
 }
 function rowHtml(cols, r = {}) {
   return `<div class="row">${cols.map(c => c.options
     ? `<select data-k="${c.k}"><option value="">${esc(c.label)}</option>${c.options.map(([v, l]) => `<option value="${esc(v)}" ${r[c.k] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
-    : `<input data-k="${c.k}" type="${c.type || 'text'}" ${c.type === 'number' ? 'step="any" min="0"' : ''} title="${esc(c.label)}" placeholder="${esc(c.label)}" value="${esc(c.type === 'color' ? (r[c.k] || '#888888') : (r[c.k] ?? ''))}" ${c.list ? 'list="dl-users"' : ''} ${c.type === 'color' ? 'style="height:30px;padding:1px"' : ''}>`).join('')}<button type="button" class="btn small" data-act="delRow" title="Usuń">✕</button></div>`;
+    : `<input data-k="${c.k}" type="${c.type === 'signed' ? 'number' : c.type || 'text'}" ${c.type === 'number' ? 'step="any" min="0"' : c.type === 'signed' ? 'step="any" min="-10" max="10"' : ''} title="${esc(c.label)}" placeholder="${esc(c.label)}" value="${esc(c.type === 'color' ? (r[c.k] || '#888888') : (r[c.k] ?? ''))}" ${c.list ? 'list="dl-users"' : ''} ${c.type === 'color' ? 'style="height:30px;padding:1px"' : ''}>`).join('')}<button type="button" class="btn small" data-act="delRow" title="Usuń">✕</button></div>`;
 }
 const readRows = (f, name) => [...f.querySelectorAll(`[data-rows="${name}"] .row`)].map(row => { const o = {}; let any = false; row.querySelectorAll('[data-k]').forEach(i => { o[i.dataset.k] = i.value.trim(); if (i.type !== 'color' && i.value.trim()) any = true; }); return any ? o : null; }).filter(Boolean);
 const clubOpts = t => tclubs(t).map(c => [c.id, c.short || c.name]);
@@ -1073,7 +1117,7 @@ const BUILTIN_MAPS = [
   { id: '@41', builtin: true, name: '41 okręgów – podział 2011–2023', from: '2011', to: '2023', method: 'dhondt', thr: 5, thrK: 8, natSeats: 0, natThr: 7, districts: d41() },
   { id: '@1', builtin: true, name: 'Jeden okręg ogólnokrajowy (460)', from: '', to: '', method: 'dhondt', thr: 5, thrK: 8, natSeats: 0, natThr: 7, districts: [{ nr: 1, name: 'Polska', seats: 460, weight: '' }] }
 ];
-const allMaps = () => [...BUILTIN_MAPS, ...[...S.d.districtMaps].sort((a, b) => String(a.from || '').localeCompare(String(b.from || '')))];
+const allMaps = () => [...BUILTIN_MAPS, ...SENAT_MAPS, ...[...S.d.districtMaps].sort((a, b) => String(a.from || '').localeCompare(String(b.from || '')))];
 const mapById = id => allMaps().find(m => m.id === id);
 const mapSeats = m => (m?.districts || []).reduce((a, d) => a + num(d.seats), 0) + num(m?.natSeats);
 const dW = d => fl(d.weight) > 0 ? fl(d.weight) : num(d.seats);
@@ -1107,7 +1151,7 @@ S.calc = (() => { try { const c = JSON.parse(localStorage.getItem('crp_calc')); 
 const saveCalc = () => { try { localStorage.setItem('crp_calc', JSON.stringify(S.calc)); } catch {} };
 
 function computeCalc(c) {
-  const m = mapById(c.mapId) || BUILTIN_MAPS[0], method = c.method || m.method || 'dhondt';
+  const m0 = mapById(c.mapId), m = m0 && !isSenat(m0) ? m0 : BUILTIN_MAPS[0], method = c.method || m.method || 'dhondt';
   const thrP = c.thr !== '' && c.thr != null ? fl(c.thr) : (m.thr ?? 5), thrK = c.thrK !== '' && c.thrK != null ? fl(c.thrK) : (m.thrK ?? 8);
   const V = Math.max(1, fl(c.upr)) * Math.min(100, Math.max(0, fl(c.frek) || 50)) / 100;
   const ps = c.parties.filter(p => p.name && fl(p.pct) > 0).map(p => ({ ...p, pct: fl(p.pct) }));
@@ -1148,14 +1192,14 @@ function votesToNext(x, lid, method) {
 }
 
 function viewCalc() {
-  const c = S.calc, m = mapById(c.mapId) || BUILTIN_MAPS[0];
+  const c = S.calc, m0 = mapById(c.mapId), m = m0 && !isSenat(m0) ? m0 : BUILTIN_MAPS[0];
   const parlEls = S.d.elections.filter(e => e.type === 'parlamentarne');
   const sum = c.parties.reduce((a, p) => a + fl(p.pct), 0);
   return `<section class="panel"><div class="ph"><h2>Kalkulator mandatów – Sejm</h2><div class="btns">
     ${parlEls.length ? `<select data-cs="loadEl" style="width:auto"><option value="">Wczytaj komitety z wyborów…</option>${parlEls.map(e => `<option value="${e.id}">${esc(e.title)}</option>`).join('')}</select>` : ''}
     <button class="btn small" data-act="calcReset">Przywróć domyślne</button></div></div><div class="pb">
     <div class="frow">
-      <label class="f"><span>Mapa okręgów</span><select data-cs="mapId">${allMaps().map(x => `<option value="${x.id}" ${x.id === m.id ? 'selected' : ''}>${esc(x.name)} – ${mapSeats(x)} mand.</option>`).join('')}</select></label>
+      <label class="f"><span>Mapa okręgów</span><select data-cs="mapId">${allMaps().filter(x => !isSenat(x)).map(x => `<option value="${x.id}" ${x.id === m.id ? 'selected' : ''}>${esc(x.name)} – ${mapSeats(x)} mand.</option>`).join('')}</select></label>
       <label class="f"><span>Metoda podziału</span><select data-cs="method"><option value="">Jak w mapie – ${METHODS[m.method || 'dhondt']}</option>${Object.entries(METHODS).map(([k, l]) => `<option value="${k}" ${c.method === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="f"><span>Próg – partie (%)</span><input type="number" step="0.1" min="0" data-cs="thr" value="${esc(c.thr)}" placeholder="${m.thr ?? 5}"></label>
       <label class="f"><span>Próg – koalicje i wspólne listy (%)</span><input type="number" step="0.1" min="0" data-cs="thrK" value="${esc(c.thrK)}" placeholder="${m.thrK ?? 8}"></label>
@@ -1231,20 +1275,20 @@ function loadCalcFromEl(id) {
 
 /* ============================ OKRĘGI WYBORCZE ============================ */
 function viewMaps() {
-  return `<section class="panel"><div class="ph"><h2>Mapy okręgów wyborczych do Sejmu</h2>${isPrez() ? '<button class="btn primary" data-act="newMap">+ Nowa mapa okręgów</button>' : ''}</div>
-  <div style="overflow:auto"><table class="tbl"><tr><th>Mapa / ordynacja</th><th>Lata</th><th class="num">Okręgi</th><th class="num">Mandaty</th><th>Metoda</th><th>Progi</th><th></th></tr>
-  ${allMaps().map(m => `<tr><td><b>${esc(m.name)}</b>${m.builtin ? ' <span class="badge">wbudowana</span>' : ''}${m.desc ? `<div class="small muted">${esc(m.desc)}</div>` : ''}</td><td>${esc(m.from || '')}${m.to && m.to !== m.from ? '–' + esc(m.to) : ''}</td>
-  <td class="num">${(m.districts || []).length}</td><td class="num">${mapSeats(m)}${num(m.natSeats) ? `<div class="small muted">w tym lista kraj. ${m.natSeats}</div>` : ''}</td><td class="small">${METHODS[m.method] || ''}</td>
-  <td class="small">${m.thr ?? 5}% / ${m.thrK ?? 8}%${num(m.natSeats) ? ` · LK ${m.natThr || 7}%` : ''}</td>
+  return `<section class="panel"><div class="ph"><h2>Mapy okręgów wyborczych – Sejm i Senat</h2>${isPrez() ? '<button class="btn primary" data-act="newMap">+ Nowa mapa okręgów</button>' : ''}</div>
+  <div style="overflow:auto"><table class="tbl"><tr><th>Mapa / ordynacja</th><th>Izba</th><th>Lata</th><th class="num">Okręgi</th><th class="num">Mandaty</th><th>Metoda</th><th>Progi</th><th></th></tr>
+  ${allMaps().map(m => `<tr><td><b>${esc(m.name)}</b>${m.builtin ? ' <span class="badge">wbudowana</span>' : ''}${m.desc ? `<div class="small muted">${esc(m.desc)}</div>` : ''}</td><td>${isSenat(m) ? `Senat <span class="small muted">(${senSys(m) === 'jow' ? 'JOW' : 'wielomand.'})</span>` : 'Sejm'}</td><td>${esc(m.from || '')}${m.to && m.to !== m.from ? '–' + esc(m.to) : ''}</td>
+  <td class="num">${(m.districts || []).length}</td><td class="num">${mapSeats(m)}${num(m.natSeats) ? `<div class="small muted">w tym lista kraj. ${m.natSeats}</div>` : ''}</td><td class="small">${isSenat(m) ? 'większość względna' : METHODS[m.method] || ''}</td>
+  <td class="small">${isSenat(m) ? '—' : `${m.thr ?? 5}% / ${m.thrK ?? 8}%${num(m.natSeats) ? ` · LK ${m.natThr || 7}%` : ''}`}</td>
   <td><div class="btns"><button class="btn small" data-act="viewMap" data-id="${m.id}">Okręgi</button><button class="btn small" data-act="useMap" data-id="${m.id}">Do kalkulatora</button>
   ${isPrez() ? `${!m.builtin ? `<button class="btn small" data-act="editMap" data-id="${m.id}">Edytuj</button>` : ''}<button class="btn small" data-act="dupMap" data-id="${m.id}">Duplikuj</button>${!m.builtin ? `<button class="btn small danger" data-act="delMap" data-id="${m.id}">Usuń</button>` : ''}` : ''}</div></td></tr>`).join('')}</table></div>
-  <div class="pb small muted">Ordynacje do Sejmu się zmieniały. W 1991 r. było 37 okręgów (391 mandatów) i lista krajowa (69). W latach 1993–1997 – 52 okręgi (391) i lista krajowa (69, próg 7%) oraz progi 5% / 8%. Od 2001 r. jest 41 okręgów (460 mandatów) bez listy krajowej. W edytorze mapy znajdziesz gotowe wzory tych ordynacji.</div></section>`;
+  <div class="pb small muted">Ordynacje do Sejmu się zmieniały. W 1991 r. było 37 okręgów (391 mandatów) i lista krajowa (69). W latach 1993–1997 – 52 okręgi (391) i lista krajowa (69, próg 7%) oraz progi 5% / 8%. Od 2001 r. jest 41 okręgów (460 mandatów) bez listy krajowej. Senat w ordynacji z 1989 r. wybierano w 49 województwach (po 2 senatorów, warszawskie i katowickie po 3). W edytorze mapy znajdziesz gotowe wzory tych ordynacji.</div></section>`;
 }
 function mapView(m) {
   openModal({ title: m.name, wide: true, body: `<p class="muted small">${(m.districts || []).length} okręgów · ${mapSeats(m)} mandatów${num(m.natSeats) ? ` (w tym lista krajowa: ${m.natSeats})` : ''} · ${METHODS[m.method] || ''}</p>
-  <div style="overflow:auto;max-height:60vh"><table class="tbl"><tr><th>Nr</th><th>Siedziba / nazwa</th><th class="num">Mandaty</th><th class="num">Waga</th></tr>${(m.districts || []).map(d => `<tr><td>${d.nr}</td><td>${esc(d.name)}</td><td class="num">${num(d.seats)}</td><td class="num">${d.weight ? esc(d.weight) : '<span class="muted">wg mandatów</span>'}</td></tr>`).join('')}</table></div>` });
+  <div style="overflow:auto;max-height:60vh"><table class="tbl"><tr><th>Nr</th><th>Siedziba / nazwa</th><th class="num">Mandaty</th><th class="num">Waga</th>${isSenat(m) ? AXES.map(([, l]) => `<th class="num">${l}</th>`).join('') : ''}</tr>${(m.districts || []).map(d => `<tr><td>${d.nr}</td><td>${esc(d.name)}</td><td class="num">${num(d.seats)}</td><td class="num">${d.weight ? esc(d.weight) : '<span class="muted">wg mandatów</span>'}</td>${isSenat(m) ? AXES.map(([k]) => `<td class="num">${fl(d[k])}</td>`).join('') : ''}</tr>`).join('')}</table></div>` });
 }
-const DCOLS = [{ k: 'nr', label: 'Nr', type: 'number' }, { k: 'name', label: 'Siedziba / nazwa okręgu' }, { k: 'seats', label: 'Mandaty', type: 'number' }, { k: 'weight', label: 'Waga (opcjonalnie)', type: 'number' }];
+const DCOLS = [{ k: 'nr', label: 'Nr', type: 'number' }, { k: 'name', label: 'Siedziba / nazwa okręgu' }, { k: 'seats', label: 'Mandaty', type: 'number' }, { k: 'weight', label: 'Waga (opcjonalnie)', type: 'number' }, { k: 'gosp', label: 'Gosp. −10…10', type: 'signed' }, { k: 'swiat', label: 'Świat. −10…10', type: 'signed' }, { k: 'hist', label: 'PRL/Sol. −10…10', type: 'signed' }, { k: 'urb', label: 'Wieś/miasto −10…10', type: 'signed' }];
 function mapModal(m, copy) {
   const x = m ? structuredClone(m) : { name: '', from: '', to: '', method: 'dhondt', thr: 5, thrK: 8, natSeats: 0, natThr: 7, natMethod: 'dhondt', districts: [] };
   if (copy) x.name = x.name + ' (kopia)';
@@ -1253,23 +1297,26 @@ function mapModal(m, copy) {
     title: editing ? 'Edycja mapy okręgów' : 'Nowa mapa okręgów', wide: true,
     body: `<div class="frow">${field('Nazwa mapy / ordynacji', 'name', x.name, 'required')}${field('Obowiązuje od (rok)', 'from', x.from)}${field('do (rok)', 'to', x.to)}</div>
     ${field('Opis (opcjonalnie)', 'desc', x.desc)}
-    <div class="frow">${selectF('Metoda w okręgach', 'method', Object.entries(METHODS), x.method)}${field('Próg – partie %', 'thr', x.thr ?? 5, 'type="number" step="0.1" min="0"')}${field('Próg – koalicje %', 'thrK', x.thrK ?? 8, 'type="number" step="0.1" min="0"')}</div>
+    <div class="frow">${selectF('Izba', 'chamber', [['sejm', 'Sejm'], ['senat', 'Senat']], x.chamber || 'sejm')}${selectF('System (Senat)', 'system', [['blok', 'Okręgi wielomandatowe – większość względna'], ['jow', 'Okręgi jednomandatowe (JOW)']], x.system || 'blok')}</div>
+    <div class="frow">${selectF('Metoda w okręgach (Sejm)', 'method', Object.entries(METHODS), x.method)}${field('Próg – partie %', 'thr', x.thr ?? 5, 'type="number" step="0.1" min="0"')}${field('Próg – koalicje %', 'thrK', x.thrK ?? 8, 'type="number" step="0.1" min="0"')}</div>
     <div class="frow">${field('Lista krajowa – mandaty', 'natSeats', x.natSeats ?? 0, 'type="number" min="0"')}${field('Próg listy krajowej %', 'natThr', x.natThr ?? 7, 'type="number" step="0.1" min="0"')}${selectF('Metoda listy krajowej', 'natMethod', Object.entries(METHODS), x.natMethod || 'dhondt')}</div>
     <fieldset><legend>Gotowe wzory i generator</legend><div class="btns">
       <button type="button" class="btn small" data-act="mapTpl" data-v="1991">1991: 37 okręgów + LK 69</button>
       <button type="button" class="btn small" data-act="mapTpl" data-v="1993">1993–1997: 52 okręgi + LK 69</button>
       <button type="button" class="btn small" data-act="mapTpl" data-v="2001">2001: 41 okręgów, Sainte-Laguë zmod.</button>
-      <button type="button" class="btn small" data-act="mapTpl" data-v="2011">2011–2023: 41 okręgów, d'Hondt</button></div>
+      <button type="button" class="btn small" data-act="mapTpl" data-v="2011">2011–2023: 41 okręgów, d'Hondt</button>
+      <button type="button" class="btn small" data-act="mapTpl" data-v="s89">Senat 1989: 49 województw</button>
+      <button type="button" class="btn small" data-act="mapTpl" data-v="sjow">Senat: 100 JOW</button></div>
       <div class="btns" style="margin-top:8px">Generuj <input name="genN" type="number" min="1" value="41" style="width:70px"> okręgów z puli <input name="genM" type="number" min="1" value="460" style="width:80px"> mandatów
       <button type="button" class="btn small" data-act="mapGen">Generuj</button><button type="button" class="btn small" data-act="mapByWeight" title="Rozdziela pulę mandatów między okręgi proporcjonalnie do wpisanych wag (min. 1 mandat)">Rozdziel pulę wg wag</button></div>
-      <p class="small muted" style="margin-bottom:0">Wzory 1991 i 1993 tworzą okręgi z równym podziałem mandatów – uzupełnij siedziby i liczby mandatów z ówczesnej ordynacji. Waga = udział okręgu w liczbie wyborców (np. liczba uprawnionych); puste pole = proporcjonalnie do mandatów.</p></fieldset>
+      <p class="small muted" style="margin-bottom:0">Wzory 1991 i 1993 tworzą okręgi z równym podziałem mandatów – uzupełnij siedziby i liczby mandatów z ówczesnej ordynacji. Waga = udział okręgu w liczbie wyborców (np. liczba uprawnionych); puste pole = proporcjonalnie do mandatów. Kolumny poglądów (−10…+10) to profil wyborców okręgu – używa ich kalkulator Senatu: gospodarka (socjalna → wolnorynkowa), światopogląd (liberalny → konserwatywny), stosunek do PRL (postkomunistyczny → solidarnościowy), wieś → wielkie miasto.</p></fieldset>
     <fieldset><legend>Okręgi – suma mandatów: <b id="mapSum">0</b></legend>${rowsEditor('dist', DCOLS, x.districts || [])}</fieldset>`,
     onMount(f) { const upd = () => { const s = readRows(f, 'dist').reduce((a, d) => a + num(d.seats), 0), n = num(fv(f, 'natSeats')); $('#mapSum').textContent = n ? `${s} + ${n} (lista krajowa) = ${s + n}` : s; }; f._upd = upd; f.addEventListener('input', upd); upd(); },
     async onSubmit(f) {
-      const districts = readRows(f, 'dist').map((d, i) => ({ nr: num(d.nr) || i + 1, name: d.name || 'Okręg nr ' + (i + 1), seats: num(d.seats), weight: d.weight || '' }));
+      const districts = readRows(f, 'dist').map((d, i) => ({ nr: num(d.nr) || i + 1, name: d.name || 'Okręg nr ' + (i + 1), seats: num(d.seats), weight: d.weight || '', gosp: fl(d.gosp), swiat: fl(d.swiat), hist: fl(d.hist), urb: fl(d.urb) }));
       if (!fv(f, 'name')) { toast('Podaj nazwę mapy.', 'err'); return false; }
       if (!districts.length) { toast('Dodaj co najmniej jeden okręg.', 'err'); return false; }
-      const d = { name: fv(f, 'name'), from: fv(f, 'from'), to: fv(f, 'to'), desc: fv(f, 'desc'), method: fv(f, 'method'), thr: fl(fv(f, 'thr')), thrK: fl(fv(f, 'thrK')), natSeats: num(fv(f, 'natSeats')), natThr: fl(fv(f, 'natThr')), natMethod: fv(f, 'natMethod'), districts };
+      const d = { chamber: fv(f, 'chamber'), system: fv(f, 'system'), name: fv(f, 'name'), from: fv(f, 'from'), to: fv(f, 'to'), desc: fv(f, 'desc'), method: fv(f, 'method'), thr: fl(fv(f, 'thr')), thrK: fl(fv(f, 'thrK')), natSeats: num(fv(f, 'natSeats')), natThr: fl(fv(f, 'natThr')), natMethod: fv(f, 'natMethod'), districts };
       if (editing) await DB.update('districtMaps', m.id, d); else await DB.add('districtMaps', { ...d, createdAt: Date.now() });
       toast('Zapisano mapę okręgów.');
     }
@@ -1400,8 +1447,382 @@ async function termFromElection(e) {
 S.pkwTab = 'obw';
 function viewPKW() {
   const t = (k, l) => `<button class="btn ${S.pkwTab === k ? 'primary' : ''}" data-act="pkwTab" data-v="${k}">${l}</button>`;
-  return `<div class="btns" style="margin-bottom:12px">${t('obw', '📜 Obwieszczenia i wyniki wyborów')}${t('calc', '🧮 Kalkulator wyborczy')}${t('okr', '🗺 Okręgi wyborcze')}</div>`
-    + (S.pkwTab === 'calc' ? viewCalc() : S.pkwTab === 'okr' ? viewMaps() : viewElections());
+  return `<div class="btns" style="margin-bottom:12px">${t('obw', '📜 Obwieszczenia i wyniki wyborów')}${t('calc', '🧮 Kalkulator Sejmu')}${t('scalc', '🏛 Kalkulator Senatu')}${t('okr', '🗺 Okręgi wyborcze')}</div>`
+    + (S.pkwTab === 'calc' ? viewCalc() : S.pkwTab === 'scalc' ? viewSenateCalc() : S.pkwTab === 'okr' ? viewMaps() : viewElections());
+}
+
+/* ============================ KALKULATOR SENATU ============================ */
+// Osie poglądów: okręgi mają profil wyborców, komitety – głoszone poglądy (skala −10…+10)
+const AXES = [
+  ['gosp', 'Gospodarka', 'socjalna / interwencjonizm', 'wolnorynkowa'],
+  ['swiat', 'Światopogląd', 'liberalny / laicki', 'konserwatywny / katolicki'],
+  ['hist', 'Stosunek do PRL', 'postkomunistyczny', 'solidarnościowy'],
+  ['urb', 'Wieś – miasto', 'wiejski', 'wielkomiejski']
+];
+// 49 województw (1975–1998): [nazwa, senatorów, gosp, światopogląd, PRL/Solidarność, wieś–miasto] – profile przybliżone, do edycji
+const WOJ89 = [['warszawskie',3,4,-3,5,9],['bialskopodlaskie',2,-3,4,0,-7],['białostockie',2,-3,2,-2,-2],['bielskie',2,0,4,4,2],['bydgoskie',2,0,-2,0,5],['chełmskie',2,-3,4,0,-6],['ciechanowskie',2,-2,4,1,-6],['częstochowskie',2,-2,3,1,0],['elbląskie',2,-3,-3,-4,-1],['gdańskie',2,4,0,7,7],['gorzowskie',2,-2,-4,-4,0],['jeleniogórskie',2,-2,-3,-2,2],['kaliskie',2,-1,1,0,-2],['katowickie',3,-3,-1,-1,8],['kieleckie',2,-3,2,0,-3],['konińskie',2,-4,0,-3,-4],['koszalińskie',2,-3,-4,-5,-1],['krakowskie',2,3,1,6,8],['krośnieńskie',2,-1,7,5,-4],['legnickie',2,-3,-4,-4,2],['leszczyńskie',2,1,2,2,-3],['lubelskie',2,-1,3,3,4],['łomżyńskie',2,-2,8,4,-7],['łódzkie',2,-1,-4,-1,9],['nowosądeckie',2,-1,8,6,-5],['olsztyńskie',2,-2,-2,-3,0],['opolskie',2,0,0,0,1],['ostrołęckie',2,-2,7,3,-7],['pilskie',2,-1,-1,-2,-1],['piotrkowskie',2,-3,1,-2,-3],['płockie',2,-2,2,-1,-4],['poznańskie',2,4,1,4,6],['przemyskie',2,-2,7,4,-4],['radomskie',2,-3,4,1,-3],['rzeszowskie',2,-1,6,5,-2],['siedleckie',2,-2,6,3,-6],['sieradzkie',2,-2,3,0,-6],['skierniewickie',2,-2,2,0,-6],['słupskie',2,-3,-3,-4,-2],['suwalskie',2,-2,3,0,-5],['szczecińskie',2,1,-4,-2,6],['tarnobrzeskie',2,-3,5,2,-3],['tarnowskie',2,-1,8,5,-5],['toruńskie',2,-1,0,1,1],['wałbrzyskie',2,-4,-3,-3,3],['włocławskie',2,-3,1,-2,-4],['wrocławskie',2,3,-3,3,7],['zamojskie',2,-3,6,2,-6],['zielonogórskie',2,-2,-4,-4,1]];
+const sen89 = () => WOJ89.map(([n, s, gosp, swiat, hist, urb], i) => ({ nr: i + 1, name: n, seats: s, weight: '', gosp, swiat, hist, urb }));
+// JOW: każde województwo dzielone na tyle okręgów jednomandatowych, ile miało senatorów (100 okręgów)
+const senJOW = () => { let nr = 0; const out = []; sen89().forEach(d => { for (let i = 0; i < d.seats; i++) out.push({ ...d, nr: ++nr, seats: 1, name: `${d.name} ${roman(i + 1)}`, urb: Math.max(-10, Math.min(10, d.urb + (i === 0 ? 2 : -2))) }); }); return out; };
+const SENAT_MAPS = [
+  { id: '@s89', builtin: true, chamber: 'senat', system: 'blok', name: 'Senat – ordynacja 1989 (49 województw)', from: '1989', to: '2000', desc: '47 województw po 2 senatorów, warszawskie i katowickie po 3. Każdy wyborca ma tyle głosów, ilu senatorów wybiera okręg.', districts: sen89() },
+  { id: '@sjow', builtin: true, chamber: 'senat', system: 'jow', name: 'Senat – 100 okręgów jednomandatowych (JOW)', from: '', to: '', desc: 'Województwa podzielone na okręgi jednomandatowe; wygrywa kandydat z największą liczbą głosów.', districts: senJOW() }
+];
+const isSenat = m => m?.chamber === 'senat';
+const senSys = m => m.system || ((m.districts || []).every(d => num(d.seats) === 1) ? 'jow' : 'blok');
+
+const scalcDefault = () => ({ mapId: '@s89', upr: 27500000, frek: 60, lambda: 1, loyal: 0.9, runoff: true, matrix: false, prof: false, mods: {}, coal: {},
+  parties: [
+    { id: pid(), name: 'Komitet A', short: 'A', color: '#1f5fbf', pct: 32, list: '', gosp: 6, swiat: 2, hist: 8, urb: 4 },
+    { id: pid(), name: 'Komitet B', short: 'B', color: '#c8102e', pct: 27, list: '', gosp: -5, swiat: -6, hist: -8, urb: 0 },
+    { id: pid(), name: 'Komitet C', short: 'C', color: '#2f8a3a', pct: 14, list: '', gosp: -3, swiat: 5, hist: 0, urb: -8 },
+    { id: pid(), name: 'Komitet D', short: 'D', color: '#c9a400', pct: 9, list: '', gosp: -2, swiat: 8, hist: 9, urb: -3 },
+    { id: pid(), name: 'Komitet E', short: 'E', color: '#e08a00', pct: 7, list: '', gosp: 8, swiat: -5, hist: 5, urb: 8 },
+    { id: pid(), name: 'Komitet F', short: 'F', color: '#6a3fb5', pct: 4, list: '', gosp: -7, swiat: 3, hist: 6, urb: -2 }
+  ] });
+S.scalc = (() => { try { const c = JSON.parse(localStorage.getItem('crp_scalc')); if (c?.parties) { c.parties.forEach(p => p.id ||= pid()); c.mods ||= {}; c.coal ||= {}; return c; } } catch {} return scalcDefault(); })();
+const saveScalc = () => { try { localStorage.setItem('crp_scalc', JSON.stringify(S.scalc)); } catch {} };
+
+function senateCompute(c) {
+  const m = mapById(c.mapId) || SENAT_MAPS[0], sys = senSys(m), D = m.districts || [];
+  const ps = c.parties.filter(p => p.name && fl(p.pct) > 0).map(p => ({ ...p, pct: fl(p.pct) }));
+  const lam = Math.max(0, c.lambda === '' || c.lambda == null ? 1 : fl(c.lambda)), loyal = Math.min(1, Math.max(0.3, fl(c.loyal) || 0.9));
+  const Wd = D.map(dW), W = Wd.reduce((a, b) => a + b, 0) || 1;
+  // 1) bliskość poglądów komitetu i okręgu → wstępne poparcie
+  const s = D.map(d => ps.map(p => { let q = 0; AXES.forEach(([k]) => { const x = fl(p[k]) - fl(d[k]); q += x * x; }); return p.pct * Math.exp(-lam * q / 400); }));
+  // 2) dopasowanie (IPF): średnia krajowa każdego komitetu = jego poparcie; suma w okręgu ≤ 98%
+  for (let it = 0; it < 40; it++) {
+    ps.forEach((p, j) => { let a = 0; s.forEach((row, i) => a += Wd[i] * row[j]); a /= W; const f = a > 0 ? p.pct / a : 0; s.forEach(row => row[j] *= f); });
+    s.forEach(row => { const t = row.reduce((x, y) => x + y, 0); if (t > 98) row.forEach((v, j) => row[j] = v * 98 / t); });
+  }
+  // 3) ręczne korekty (np. silny kandydat w okręgu)
+  s.forEach((row, i) => { ps.forEach((p, j) => { const mm = c.mods?.[p.id]?.[D[i].nr]; if (mm !== undefined && mm !== '') row[j] *= fl(mm); }); const t = row.reduce((x, y) => x + y, 0); if (t > 98) row.forEach((v, j) => row[j] = v * 98 / t); });
+  // pakty / wspólne listy: jeden kandydat paktu na mandat, głosy się sumują
+  const G = {};
+  ps.forEach((p, j) => { const ln = (p.list || '').trim(); const k = ln ? 'L:' + ln.toLowerCase() : 'P:' + p.id; (G[k] ||= { id: k, name: ln || p.name, parties: [], idx: [] }); G[k].parties.push(p); G[k].idx.push(j); });
+  const units = Object.values(G).map(u => ({ ...u, multi: u.parties.length > 1, color: u.parties[0].color || '#888', short: u.parties.length > 1 ? u.name : (u.parties[0].short || u.parties[0].name) }));
+  const partySeats = Object.fromEntries(ps.map(p => [p.id, 0])), unitSeats = Object.fromEntries(units.map(u => [u.id, 0]));
+  let r1 = 0, r2 = 0;
+  const per = D.map((d, i) => {
+    const N = num(d.seats), share = Object.fromEntries(ps.map((p, j) => [p.id, s[i][j]]));
+    const cands = [];
+    units.forEach(u => { const v = u.idx.reduce((a, j) => a + s[i][j], 0); for (let k = 0; k < N; k++) cands.push({ u, k, v: v * Math.pow(sys === 'jow' ? 1 : loyal, k) }); });
+    cands.sort((a, b) => b.v - a.v);
+    const win = cands.slice(0, N), runner = cands[N];
+    // przypisanie mandatów paktu konkretnym partiom (wg siły w okręgu)
+    const byUnit = {}; win.forEach(w => (byUnit[w.u.id] ||= []).push(w));
+    Object.values(byUnit).forEach(ws => {
+      const u = ws[0].u, a = alloc(Object.fromEntries(u.parties.map(p => [p.id, share[p.id]])), ws.length, 'dhondt');
+      const order = u.parties.flatMap(p => Array(a[p.id] || 0).fill(p)).sort((x, y) => share[y.id] - share[x.id]);
+      ws.forEach((w, n) => { w.p = order[n] || u.parties[0]; });
+    });
+    win.forEach(w => { partySeats[w.p.id]++; unitSeats[w.u.id]++; w.round = sys === 'blok' && c.runoff ? (w.v > 50 ? 1 : 2) : 1; w.round === 1 ? r1++ : r2++; });
+    return { d, share, win, runner, margin: win.length ? win.at(-1).v - (runner?.v || 0) : 0 };
+  });
+  const total = D.reduce((a, d) => a + num(d.seats), 0);
+  return { m, sys, ps, units, per, partySeats, unitSeats, total, maj: Math.floor(total / 2) + 1, r1, r2, V: fl(c.upr) * Math.min(100, fl(c.frek) || 60) / 100 };
+}
+
+function viewSenateCalc() {
+  const c = S.scalc, m = mapById(c.mapId) || SENAT_MAPS[0], sys = senSys(m);
+  const sum = c.parties.reduce((a, p) => a + fl(p.pct), 0);
+  const ax = (p, i) => AXES.map(([k, l, lo, hi]) => `<td class="num"><input type="number" min="-10" max="10" step="1" data-sp="${k}" data-i="${i}" value="${esc(p[k] ?? 0)}" title="${l}: −10 ${lo} … +10 ${hi}" style="width:56px"></td>`).join('');
+  return `<section class="panel"><div class="ph"><h2>Kalkulator mandatów – Senat</h2><div class="btns">
+    <button class="btn small" data-act="scalcFromSejm">Przepisz komitety z kalkulatora Sejmu</button><button class="btn small" data-act="scalcReset">Przywróć domyślne</button></div></div><div class="pb">
+    <div class="frow">
+      <label class="f"><span>Ordynacja / mapa okręgów</span><select data-ss="mapId">${allMaps().filter(isSenat).map(x => `<option value="${x.id}" ${x.id === m.id ? 'selected' : ''}>${esc(x.name)} – ${mapSeats(x)} mand.</option>`).join('')}</select></label>
+      <label class="f"><span>Uprawnieni</span><input type="number" min="1" data-ss="upr" value="${esc(c.upr)}"></label>
+      <label class="f"><span>Frekwencja (%)</span><input type="number" min="1" max="100" step="0.1" data-ss="frek" value="${esc(c.frek)}"></label>
+      <label class="f"><span>Wpływ poglądów na poparcie (0–3)</span><input type="number" min="0" max="3" step="0.1" data-ss="lambda" value="${esc(c.lambda)}" title="0 = wszędzie jednakowe poparcie; im więcej, tym silniej okręgi głosują zgodnie ze swoimi poglądami"></label>
+      ${sys === 'blok' ? `<label class="f"><span>Głos na 2. kandydata komitetu (0,3–1)</span><input type="number" min="0.3" max="1" step="0.05" data-ss="loyal" value="${esc(c.loyal)}" title="1 = wyborcy głosują na wszystkich kandydatów swojego komitetu; mniej = rozbijają głosy"></label>
+      <label class="f"><span>&nbsp;</span><span style="color:inherit"><input type="checkbox" data-ss="runoff" ${c.runoff ? 'checked' : ''} style="width:auto"> II tura, gdy kandydat nie ma &gt;50% (jak w 1989)</span></label>` : ''}
+    </div>
+    <p class="small muted" style="margin-top:0">${esc(m.desc || '')} ${sys === 'blok' ? 'Komitet wystawia w okręgu tylu kandydatów, ilu jest mandatów; wygrywają kandydaci z największą liczbą głosów.' : 'W każdym okręgu wygrywa kandydat z największą liczbą głosów.'}</p>
+    <div style="overflow:auto"><table class="tbl entry"><tr><th>Komitet</th><th>Skrót</th><th>Kolor</th><th class="num">Poparcie %</th><th>Pakt / wspólny kandydat</th>${AXES.map(([, l, lo, hi]) => `<th class="num" title="−10 ${lo} … +10 ${hi}">${l}<div class="small">−10 ${lo.split(' ')[0]} / +10 ${hi.split(' ')[0]}</div></th>`).join('')}<th></th></tr>
+    ${c.parties.map((p, i) => `<tr><td><input data-sp="name" data-i="${i}" value="${esc(p.name)}" style="width:100%;min-width:140px;text-align:left"></td><td><input data-sp="short" data-i="${i}" value="${esc(p.short)}" style="width:64px;text-align:left"></td>
+      <td><input type="color" data-sp="color" data-i="${i}" value="${esc(p.color || '#888888')}" style="width:44px;height:28px;padding:1px"></td>
+      <td class="num"><input type="number" step="0.01" min="0" data-sp="pct" data-i="${i}" value="${esc(p.pct)}"></td>
+      <td><input data-sp="list" data-i="${i}" value="${esc(p.list || '')}" placeholder="— osobno —" list="dl-slists" style="width:130px;text-align:left"></td>${ax(p, i)}
+      <td><button class="btn small" data-act="scalcDel" data-i="${i}" title="Usuń">✕</button></td></tr>`).join('')}
+    <tr><td colspan="3"><button class="btn small" data-act="scalcAdd">+ Dodaj komitet</button></td><td class="num"><b id="scalcSum">${fmtP(sum)}</b></td><td colspan="6" class="small muted">pozostali kandydaci: <span id="scalcRest">${fmtP(Math.max(0, 100 - sum))}</span></td></tr></table></div>
+    <datalist id="dl-slists">${[...new Set(c.parties.map(p => (p.list || '').trim()).filter(Boolean))].map(l => `<option value="${esc(l)}">`).join('')}</datalist>
+    <p class="small muted">Poparcie w okręgu zależy od tego, jak bliskie są poglądy komitetu poglądom wyborców okręgu; średnia krajowa zawsze zgadza się z wpisanym poparciem. Komitety z tą samą nazwą paktu wystawiają wspólnych kandydatów – ich głosy się sumują, a mandat dostaje partia silniejsza w danym okręgu.</p>
+    <div class="btns"><button class="btn primary" data-act="scalcRun">Przelicz mandaty</button><button class="btn" data-act="scalcProf">${c.prof ? 'Ukryj' : 'Pokaż'} poglądy okręgów</button><button class="btn" data-act="scalcMatrix">${c.matrix ? 'Ukryj' : 'Pokaż'} ręczne korekty</button></div>
+    ${c.prof ? `<div style="margin-top:12px;overflow:auto;max-height:440px"><p class="small muted">Profil wyborców okręgów (−10…+10). ${m.builtin ? 'Profile są przybliżone. Aby je zmienić, w zakładce „Okręgi wyborcze” zduplikuj tę mapę i edytuj kopię.' : 'Zmienisz je w zakładce „Okręgi wyborcze” → Edytuj.'}</p>
+      <table class="tbl small"><tr><th>Okręg</th><th class="num">Mand.</th>${AXES.map(([, l]) => `<th class="num">${l}</th>`).join('')}</tr>${(m.districts || []).map(d => `<tr><td>${d.nr}. ${esc(d.name)}</td><td class="num">${num(d.seats)}</td>${AXES.map(([k]) => `<td class="num" style="background:${fl(d[k]) > 0 ? hexA('#1f5fbf', Math.abs(fl(d[k])) / 25) : hexA('#c8102e', Math.abs(fl(d[k])) / 25)}">${fl(d[k])}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
+    ${c.matrix ? `<div style="margin-top:12px"><p class="small muted">Mnożnik poparcia komitetu w okręgu (np. 1,3 = popularny lokalny kandydat). Puste pole = 1.</p><div style="overflow:auto;max-height:440px"><table class="tbl entry"><tr><th>Okręg</th>${c.parties.filter(p => p.name).map(p => `<th class="num"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.short || p.name)}</th>`).join('')}</tr>
+      ${(m.districts || []).map(d => `<tr><td>${d.nr}. ${esc(d.name)}</td>${c.parties.filter(p => p.name).map(p => `<td class="num"><input type="number" step="0.05" min="0" data-smod="${p.id}" data-nr="${d.nr}" value="${esc(c.mods?.[p.id]?.[d.nr] ?? '')}" placeholder="1" style="width:62px"></td>`).join('')}</tr>`).join('')}</table></div></div>` : ''}
+  </div></section><div id="scalcOut">${senateResults()}</div>`;
+}
+function senateResults() {
+  const r = senateCompute(S.scalc);
+  if (!r.ps.length) return '<section class="panel"><div class="empty">Wpisz poparcie komitetów.</div></section>';
+  const coal = S.scalc.coal || {}, cs = r.ps.filter(p => coal[p.id]).reduce((a, p) => a + r.partySeats[p.id], 0);
+  const gs = r.ps.filter(p => r.partySeats[p.id] > 0).map(p => ({ short: p.short || p.name, color: p.color || '#888', seats: r.partySeats[p.id] }));
+  const q23 = Math.ceil(r.total * 2 / 3);
+  const rows = [...r.units].sort((a, b) => r.unitSeats[b.id] - r.unitSeats[a.id]).map(u => {
+    const pct = u.parties.reduce((a, p) => a + p.pct, 0);
+    if (!u.multi) { const p = u.parties[0]; return `<tr><td style="min-width:150px"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</td><td class="num">${fmtP(p.pct)}</td><td class="num">${fmtN(r.V * p.pct / 100)}</td><td class="num"><b>${r.partySeats[p.id]}</b></td><td class="num">${fmtP(100 * r.partySeats[p.id] / (r.total || 1))}</td><td><input type="checkbox" data-scoal="${p.id}" ${coal[p.id] ? 'checked' : ''}></td></tr>`; }
+    return `<tr style="font-weight:bold"><td style="min-width:150px"><span class="dot" style="background:${esc(u.color)}"></span>${esc(u.name)} (pakt)</td><td class="num">${fmtP(pct)}</td><td class="num">${fmtN(r.V * pct / 100)}</td><td class="num">${r.unitSeats[u.id]}</td><td class="num">${fmtP(100 * r.unitSeats[u.id] / (r.total || 1))}</td><td></td></tr>`
+      + u.parties.map(p => `<tr class="small"><td style="padding-left:28px"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</td><td class="num">${fmtP(p.pct)}</td><td></td><td class="num">${r.partySeats[p.id]}</td><td></td><td><input type="checkbox" data-scoal="${p.id}" ${coal[p.id] ? 'checked' : ''}></td></tr>`).join('');
+  }).join('');
+  const chip = w => `<span class="badge" style="background:${hexA(w.p.color, .22)};border-color:${esc(w.p.color)}" title="${esc(w.p.name)}: ${fmtP(w.v)}${w.round === 2 ? ' (II tura)' : ''}">${esc(w.p.short || w.p.name)} ${fmtP(w.v)}${w.round === 2 ? ' ²' : ''}</span>`;
+  const close = [...r.per].filter(x => x.runner).sort((a, b) => a.margin - b.margin).slice(0, 10);
+  return `<section class="panel" id="scalcSummary"><div class="ph"><h2>Wynik symulacji – Senat</h2><div class="btns"><button class="btn small" data-act="dlScalc">⬇ Pobierz PNG</button>${isPrez() ? '<button class="btn small primary" data-act="scalcToObw">Utwórz obwieszczenie z wyniku</button>' : ''}</div></div>
+  <div class="pb grid g2">
+    <div>${hemicycle(gs, r.total, 'senatorów')}<p class="small muted" style="text-align:center">${esc(r.m.name)} · ${r.sys === 'jow' ? 'okręgi jednomandatowe' : 'okręgi wielomandatowe'}${r.sys === 'blok' && S.scalc.runoff ? ` · wybranych w I turze: ${r.r1}, w II turze: ${r.r2}` : ''}</p></div>
+    <div style="overflow:auto"><table class="tbl"><tr><th>Komitet</th><th class="num">Poparcie</th><th class="num">Głosy</th><th class="num">Mandaty</th><th class="num">% mand.</th><th>Koalicja</th></tr>${rows}</table>
+    <div class="card" style="margin-top:10px">Zaznaczona koalicja: <b style="font-size:18px">${cs}</b> / ${r.total} &nbsp;${cs >= r.maj ? '<span class="badge b-ok">większość</span>' : '<span class="badge b-no">brak większości</span>'} ${cs >= q23 ? '<span class="badge b-ok">2/3</span>' : ''}
+    <div class="small muted">Większość bezwzględna: ${r.maj} · 2/3: ${q23}${cs < r.maj ? ` · do większości brakuje ${r.maj - cs}` : ''}</div></div></div>
+  </div>
+  <div class="pb" style="padding-top:0"><h3 style="font-size:14px;margin-bottom:6px">Mapa okręgów</h3><div class="stiles">${r.per.map(x => `<div class="stile" title="${esc(x.d.name)}: ${x.win.map(w => `${w.p.short || w.p.name} ${fmtP(w.v)}`).join(', ')}" style="border-top:4px solid ${esc(x.win[0]?.p.color || '#ccc')}"><div class="sn">${x.d.nr}. ${esc(x.d.name)}</div>${x.win.map(w => `<i class="sq" style="background:${esc(w.p.color)}"></i>`).join('')}</div>`).join('')}</div></div></section>
+  <div class="grid g2">
+  <section class="panel"><div class="ph"><h3>Wyniki w okręgach</h3></div><div style="overflow:auto;max-height:560px"><table class="tbl"><tr><th>Okręg</th><th class="num">Mand.</th><th>Wybrani (² = II tura)</th><th>Najlepszy przegrany</th><th class="num">Przewaga</th></tr>
+  ${r.per.map(x => `<tr><td>${x.d.nr}. ${esc(x.d.name)}</td><td class="num">${num(x.d.seats)}</td><td>${x.win.map(chip).join(' ')}</td><td class="small">${x.runner ? `${esc(x.runner.u.short)} ${fmtP(x.runner.v)}` : '—'}</td><td class="num">${fmtP(x.margin).replace('%', ' pp')}</td></tr>`).join('')}</table></div></section>
+  <section class="panel"><div class="ph"><h3>Najbardziej wyrównane okręgi</h3></div><div class="pb">${close.length ? `<table class="tbl"><tr><th>Okręg</th><th>Ostatni mandat</th><th>Pierwszy przegrany</th><th class="num">Różnica</th></tr>${close.map(x => `<tr><td>${x.d.nr}. ${esc(x.d.name)}</td><td>${chip(x.win.at(-1))}</td><td class="small">${esc(x.runner.u.short)} ${fmtP(x.runner.v)}</td><td class="num"><b>${fmtP(x.margin).replace('%', ' pp')}</b></td></tr>`).join('')}</table>` : '<div class="empty">Brak danych.</div>'}</div></section></div>`;
+}
+function scalcLive() {
+  const o = $('#scalcOut'); if (o) o.innerHTML = senateResults();
+  const s = S.scalc.parties.reduce((a, p) => a + fl(p.pct), 0);
+  if ($('#scalcSum')) { $('#scalcSum').textContent = fmtP(s); $('#scalcRest').textContent = fmtP(Math.max(0, 100 - s)); }
+}
+// łączenie wyników Sejmu i Senatu w jedno obwieszczenie (dopasowanie po nazwie komitetu)
+function mergedCommittees() {
+  const a = computeCalc(S.calc), b = senateCompute(S.scalc), out = [], key = n => String(n || '').trim().toLowerCase();
+  a.ps.forEach(p => out.push({ name: p.name, short: p.short, color: p.color, votes: '', pct: p.pct, sejm: a.partySeats[p.id] || 0, senat: '' }));
+  b.ps.forEach(p => { const o = out.find(x => key(x.name) === key(p.name)); if (o) o.senat = b.partySeats[p.id] || 0; else if (b.partySeats[p.id]) out.push({ name: p.name, short: p.short, color: p.color, votes: '', pct: '', sejm: '', senat: b.partySeats[p.id] }); });
+  return { a, b, committees: out };
+}
+
+/* ============================ WIECZÓR WYBORCZY ============================ */
+// Stan transmisji jest w settings/night – Prezydent steruje, wszyscy oglądają na żywo.
+const night = () => S.d.settings.find(s => s.id === 'night') || null;
+const nightOn = () => !!night()?.active;
+const NPH = { przed: 'Przed zamknięciem lokali', exit: 'Exit poll', late: 'Late poll', liczenie: 'Liczenie głosów', koniec: 'Wyniki oficjalne' };
+const NPH90 = { przed: 'TRWA GŁOSOWANIE', exit: 'SONDAŻ PRZY URNACH', late: 'SONDAŻ – DANE UZUPEŁNIONE', liczenie: 'WYNIKI CZĄSTKOWE PKW', koniec: 'WYNIKI OFICJALNE PKW' };
+const NPH2K = { przed: 'Trwa głosowanie', exit: 'Sondaż exit poll', late: 'Late poll', liczenie: 'Wyniki cząstkowe PKW', koniec: 'Oficjalne wyniki PKW' };
+const sumV = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0);
+// deterministyczny „los” – wszyscy widzowie widzą te same liczby
+function hrand(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^ h >>> 16) >>> 0) / 4294967296 * 2 - 1; }
+const addMin = (hhmm, m) => { const [h, mi] = String(hhmm || '20:00').split(':').map(Number); let t = ((h || 0) * 60 + (mi || 0) + m) % 1440; if (t < 0) t += 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+
+function nightSnapshot(withSejm, withSenat) {
+  const out = { sejm: null, senat: null };
+  if (withSejm) {
+    const r = computeCalc(S.calc), ids = {};
+    const lists = r.lists.map((l, i) => { ids[l.id] = 'k' + i; return { id: 'k' + i, name: l.multi ? l.name : l.parties[0].name, short: l.short, color: l.color, pct: +l.pct.toFixed(3), need: l.need, kind: l.kind }; });
+    out.sejm = { mapName: r.m.name, total: r.total, method: r.method, natSeats: num(r.m.natSeats), natThr: fl(r.m.natThr) || 7, natMethod: r.m.natMethod || 'dhondt', lists,
+      districts: r.per.map(x => ({ nr: x.d.nr, name: x.d.name, seats: num(x.d.seats), v: Object.fromEntries(Object.entries(x.all).map(([k, v]) => [ids[k], Math.round(v)])) })) };
+  }
+  if (withSenat) {
+    const r = senateCompute(S.scalc), ids = {}, W = r.m.districts.reduce((a, d) => a + dW(d), 0) || 1;
+    const units = r.units.map((u, i) => { ids[u.id] = 'u' + i; return { id: 'u' + i, name: u.multi ? u.name : u.parties[0].name, short: u.short, color: u.color, pct: +u.parties.reduce((a, p) => a + p.pct, 0).toFixed(3) }; });
+    out.senat = { mapName: r.m.name, sys: r.sys, loyal: Math.min(1, Math.max(0.3, fl(S.scalc.loyal) || 0.9)), total: r.total, units,
+      districts: r.per.map(x => ({ nr: x.d.nr, name: x.d.name, seats: num(x.d.seats), urb: fl(x.d.urb), w: +(dW(x.d) / W).toFixed(6),
+        v: Object.fromEntries(r.units.map(u => [ids[u.id], +u.parties.reduce((a, p) => a + (x.share[p.id] || 0), 0).toFixed(3)])) })) };
+  }
+  return out;
+}
+function nightPoll(n, ch, kind) {
+  const L = ch === 'sejm' ? n.sejm.lists : n.senat.units, amp = kind === 'exit' ? 2.2 : 0.9;
+  const raw = L.map(l => Math.max(0.1, l.pct + amp * hrand(n.seed + kind + ch + l.id) * (0.5 + l.pct / 40)));
+  const k = L.reduce((a, l) => a + l.pct, 0) / (raw.reduce((a, b) => a + b, 0) || 1);
+  return Object.fromEntries(L.map((l, i) => [l.id, raw[i] * k]));
+}
+function nightDist(n, ch, mode, poll) {
+  const C = n[ch], L = ch === 'sejm' ? C.lists : C.units;
+  return C.districts.map(d => {
+    const c = Math.min(100, fl(n.counted?.[ch]?.[d.nr])), v = {};
+    L.forEach(l => { let x = d.v[l.id] || 0;
+      if (mode === 'poll') x *= poll[l.id] / (l.pct || 1);
+      if (mode === 'partial') x *= 1 + 0.18 * hrand(n.seed + ch + d.nr + l.id) * (1 - c / 100);
+      v[l.id] = x; });
+    return { d, v, c };
+  });
+}
+function sejmSeatsN(n, dv, nat) {
+  const sj = n.sejm, seats = Object.fromEntries(sj.lists.map(l => [l.id, 0]));
+  const pass = l => (nat[l.id] || 0) >= (l.need ?? 5);
+  const perD = dv.map(x => { const votes = {}; sj.lists.forEach(l => { if (pass(l)) votes[l.id] = x.v[l.id]; }); const a = alloc(votes, x.d.seats, sj.method); Object.entries(a).forEach(([k, s]) => seats[k] += s); return a; });
+  if (sj.natSeats) { const nv = {}; sj.lists.forEach(l => { if (l.kind !== 'mniejszosc' && (nat[l.id] || 0) >= sj.natThr) nv[l.id] = dv.reduce((a, x) => a + x.v[l.id], 0); }); Object.entries(alloc(nv, sj.natSeats, sj.natMethod)).forEach(([k, s]) => seats[k] += s); }
+  return { seats, perD };
+}
+function senWinnersN(n, dv) {
+  const sn = n.senat, seats = Object.fromEntries(sn.units.map(u => [u.id, 0]));
+  const per = dv.map(x => {
+    const N = x.d.seats, cands = [];
+    sn.units.forEach(u => { for (let k = 0; k < N; k++) cands.push({ u: u.id, v: x.v[u.id] * Math.pow(sn.sys === 'jow' ? 1 : sn.loyal, k) }); });
+    cands.sort((a, b) => b.v - a.v); const win = cands.slice(0, N); win.forEach(w => seats[w.u]++);
+    return { win, runner: cands[N], margin: win.length ? win.at(-1).v - (cands[N]?.v || 0) : 0 };
+  });
+  return { seats, per };
+}
+function nightModel(n) {
+  const ph = n.phase, M = { ph };
+  if (n.sejm) {
+    const sj = n.sejm, L = sj.lists, K = 100 / (L.reduce((a, l) => a + l.pct, 0) || 100);
+    let nat = null, dv = null, counted = 100;
+    if (ph === 'exit' || ph === 'late') { nat = nightPoll(n, 'sejm', ph); dv = nightDist(n, 'sejm', 'poll', nat); }
+    else if (ph === 'liczenie') {
+      dv = nightDist(n, 'sejm', 'partial');
+      const T = dv.reduce((a, x) => a + sumV(x.d.v), 0), cT = dv.reduce((a, x) => a + sumV(x.v) * x.c / 100, 0), cTd = dv.reduce((a, x) => a + sumV(x.d.v) * x.c / 100, 0);
+      counted = T ? 100 * cTd / T : 0;
+      nat = Object.fromEntries(L.map(l => [l.id, cT ? 100 * dv.reduce((a, x) => a + x.v[l.id] * x.c / 100, 0) / (cT * K) : 0]));
+    }
+    else if (ph === 'koniec') { dv = nightDist(n, 'sejm', 'final'); nat = Object.fromEntries(L.map(l => [l.id, l.pct])); }
+    const st = nat && counted > 0 ? sejmSeatsN(n, dv, nat) : null;
+    M.sejm = { L, nat, dv, counted, seats: st?.seats, perD: st?.perD, total: sj.total, maj: Math.floor(sj.total / 2) + 1 };
+  }
+  if (n.senat) {
+    const sn = n.senat, U = sn.units;
+    let nat = null, dv = null, counted = 100;
+    if (ph === 'exit' || ph === 'late') { nat = nightPoll(n, 'senat', ph); dv = nightDist(n, 'senat', 'poll', nat); }
+    else if (ph === 'liczenie') {
+      dv = nightDist(n, 'senat', 'partial');
+      const cw = dv.reduce((a, x) => a + x.d.w * x.c / 100, 0); counted = 100 * cw;
+      nat = Object.fromEntries(U.map(u => [u.id, cw ? dv.reduce((a, x) => a + x.d.w * x.c / 100 * x.v[u.id], 0) / cw : 0]));
+    }
+    else if (ph === 'koniec') { dv = nightDist(n, 'senat', 'final'); nat = Object.fromEntries(U.map(u => [u.id, u.pct])); }
+    const st = dv && counted > 0 ? senWinnersN(n, dv) : null;
+    const sure = st ? U.reduce((o, u) => (o[u.id] = 0, o), {}) : null;
+    if (st) st.per.forEach((p, i) => { if (dv[i].c >= 100 || ph === 'koniec') p.win.forEach(w => sure[w.u]++); });
+    M.senat = { L: U, nat, dv, counted, seats: st?.seats, per: st?.per, sure, total: sn.total, maj: Math.floor(sn.total / 2) + 1 };
+  }
+  return M;
+}
+const lById = (L, id) => L.find(l => l.id === id) || { short: '?', color: '#888', name: '?' };
+const leaderOf = v => Object.entries(v).sort((a, b) => b[1] - a[1])[0]?.[0];
+
+/* ---------- transmisja: styl lat 2000 ---------- */
+function night2k(n, M) {
+  const bars = (S2, thr) => { const max = Math.max(...S2.L.map(l => S2.nat[l.id] || 0), 1); return [...S2.L].sort((a, b) => (S2.nat[b.id] || 0) - (S2.nat[a.id] || 0)).map(l => `<div class="hb"><span>${esc(l.short)}</span><div class="bar"><i style="width:${(100 * (S2.nat[l.id] || 0) / max).toFixed(2)}%;background:linear-gradient(180deg,${esc(l.color)},${esc(l.color)})"></i>${thr ? `<span class="thr" style="left:${(100 * (l.need ?? 5) / max).toFixed(2)}%"></span>` : ''}</div><b>${fmtP(S2.nat[l.id] || 0)}</b></div>`).join(''); };
+  const seatsBlock = (S2, label) => { if (!S2.seats) return '<div class="small" style="opacity:.7">Za mało danych do prognozy mandatów.</div>'; const gs = [...S2.L].filter(l => S2.seats[l.id] > 0).sort((a, b) => S2.seats[b.id] - S2.seats[a.id]).map(l => ({ short: l.short, color: l.color, seats: S2.seats[l.id] })); return hemicycle(gs, S2.total, label) + `<div class="small" style="text-align:center;opacity:.8">Większość: ${S2.maj}</div>`; };
+  const phaseTxt = NPH2K[M.ph] + (M.ph === 'liczenie' && M.sejm ? ` – przeliczono ${fmtP(M.sejm.counted)} głosów` : M.ph === 'liczenie' && M.senat ? ` – przeliczono ${fmtP(M.senat.counted)}` : '');
+  let body = '';
+  if (M.ph === 'przed') body = `<div class="tvbig">Lokale wyborcze są jeszcze otwarte.<br><span>Pierwsze wyniki sondażu po zamknięciu lokali.</span></div>`;
+  else body = `<div class="tvgrid">
+    ${M.sejm ? `<div class="tvcard"><h3>Sejm – ${M.ph === 'koniec' ? 'wyniki' : M.ph === 'liczenie' ? 'wyniki cząstkowe' : 'sondaż'}</h3>${bars(M.sejm, true)}</div><div class="tvcard"><h3>Sejm – ${M.ph === 'koniec' ? 'podział mandatów' : 'prognoza mandatów'}</h3>${seatsBlock(M.sejm, 'posłów')}</div>` : ''}
+    ${M.senat ? `<div class="tvcard"><h3>Senat – ${M.ph === 'koniec' ? 'wyniki' : M.ph === 'liczenie' ? 'wyniki cząstkowe' : 'sondaż'}</h3>${bars(M.senat, false)}</div><div class="tvcard"><h3>Senat – ${M.ph === 'koniec' ? 'mandaty' : 'prognoza mandatów'}</h3>${seatsBlock(M.senat, 'senatorów')}${M.ph === 'liczenie' && M.senat.sure ? `<div class="small" style="text-align:center">Pewne mandaty: ${M.senat.L.filter(u => M.senat.sure[u.id]).map(u => `<span class="dot" style="background:${esc(u.color)}"></span>${esc(u.short)} ${M.senat.sure[u.id]}`).join(' · ') || '—'}</div>` : ''}</div>` : ''}
+  </div>`;
+  if (M.ph === 'liczenie' || M.ph === 'koniec') {
+    if (M.sejm) body += `<div class="tvcard" style="margin-top:14px"><h3>Sejm – okręgi wyborcze</h3><div class="dtiles">${M.sejm.dv.map(x => { const ld = x.c > 0 || M.ph === 'koniec' ? lById(M.sejm.L, leaderOf(x.v)) : null; const ann = n.ann?.sejm?.[x.d.nr]; return `<div class="dtile" style="border-left-color:${esc(ld?.color || '#555')}"><b>${x.d.nr}. ${esc(x.d.name)}</b><div>${ld ? `prowadzi: <b>${esc(ld.short)}</b>` : '<i>brak danych</i>'}${ann ? ` · ${esc(ann)}` : ''}</div><div class="pc"><i style="width:${M.ph === 'koniec' ? 100 : x.c}%"></i></div></div>`; }).join('')}</div></div>`;
+    if (M.senat) body += `<div class="tvcard" style="margin-top:14px"><h3>Senat – okręgi</h3><div class="dtiles">${M.senat.dv.map((x, i) => { const done = x.c >= 100 || M.ph === 'koniec'; const w = (x.c > 0 || done) ? M.senat.per[i].win : []; return `<div class="dtile" style="border-left-color:${esc(w[0] ? lById(M.senat.L, w[0].u).color : '#555')}"><b>${x.d.nr}. ${esc(x.d.name)}</b><div>${w.length ? w.map(o => `<i class="sq" style="background:${esc(lById(M.senat.L, o.u).color)};width:11px;height:11px"></i>`).join('') + (done ? ' <b>wybrani</b>' : ' prowadzą') : '<i>brak danych</i>'}</div><div class="pc"><i style="width:${done ? 100 : x.c}%"></i></div></div>`; }).join('')}</div></div>`;
+  }
+  return `<div class="tv2k"><div class="tvh"><span class="live">● NA ŻYWO</span><b style="font-size:18px">WIECZÓR WYBORCZY</b><span style="opacity:.85">${esc(n.title || '')}</span><span class="clk">${esc(n.clock || '')}</span></div>
+    <div class="tvphase">${esc(phaseTxt)}</div>${body}</div>`;
+}
+/* ---------- transmisja: styl lat '90 (plansze, tekst, bez nowoczesnej grafiki) ---------- */
+function night90(n, M) {
+  const pad = (s, k) => (String(s) + ' '.repeat(k)).slice(0, k);
+  const rows = S2 => { const max = Math.max(...S2.L.map(l => S2.nat[l.id] || 0), 1); return [...S2.L].sort((a, b) => (S2.nat[b.id] || 0) - (S2.nat[a.id] || 0)).map(l => `<div class="r"><span>${esc(pad(l.short.toUpperCase(), 10))}</span><span class="blk" style="color:${esc(l.color)}">${'█'.repeat(Math.max(1, Math.round(30 * (S2.nat[l.id] || 0) / max)))}</span><span>${(S2.nat[l.id] || 0).toFixed(1).replace('.', ',').padStart(5, ' ')}%</span></div>`).join(''); };
+  const seats = (S2, lab) => S2.seats ? `<div class="t90sec">${lab}</div>` + [...S2.L].filter(l => S2.seats[l.id] > 0).sort((a, b) => S2.seats[b.id] - S2.seats[a.id]).map(l => `<div class="r"><span>${esc(pad(l.short.toUpperCase(), 10))}</span><span style="color:#aaa">${'.'.repeat(18)}</span><span style="color:#ffff55">${String(S2.seats[l.id]).padStart(4, ' ')}</span></div>`).join('') : '';
+  const prog = M.ph === 'koniec' ? '' : ' (PROGNOZA)';
+  let body = '';
+  if (M.ph === 'przed') body = `<div class="t90big">LOKALE WYBORCZE<br>SĄ JESZCZE OTWARTE</div><div style="text-align:center;color:#55ffff">PIERWSZE DANE PO ZAMKNIĘCIU LOKALI</div>`;
+  else {
+    if (M.sejm) body += `<div class="t90sec">SEJM – ${M.ph === 'liczenie' ? `POLICZONO ${M.sejm.counted.toFixed(1).replace('.', ',')}% GŁOSÓW` : M.ph === 'koniec' ? 'WYNIKI' : 'SONDAŻ'}</div>${rows(M.sejm)}${seats(M.sejm, 'PODZIAŁ MANDATÓW W SEJMIE' + prog)}`;
+    if (M.senat) body += `<div class="t90sec">SENAT – ${M.ph === 'liczenie' ? `POLICZONO ${M.senat.counted.toFixed(1).replace('.', ',')}%` : M.ph === 'koniec' ? 'WYNIKI' : 'SONDAŻ'}</div>${rows(M.senat)}${seats(M.senat, 'MANDATY W SENACIE' + prog)}`;
+    if (M.ph === 'liczenie' || M.ph === 'koniec') {
+      const C = M.senat || M.sejm, isSen = !!M.senat;
+      body += `<div class="t90sec">${isSen ? 'WOJEWÓDZTWA – SENAT' : 'OKRĘGI WYBORCZE – SEJM'}</div><div class="t90cols">${C.dv.map((x, i) => { const done = x.c >= 100 || M.ph === 'koniec'; const lead = !(x.c > 0 || done) ? null : isSen ? C.per[i].win.map(w => lById(C.L, w.u)) : [lById(C.L, leaderOf(x.v))]; return `<div>${esc(pad(x.d.name.toUpperCase(), 18))} ${String(Math.round(done ? 100 : x.c)).padStart(3, ' ')}% ${lead ? lead.map(l => `<span style="color:${esc(l.color)}">█</span>${esc(l.short.toUpperCase())}`).join(' ') : '<span style="color:#888">---</span>'}</div>`; }).join('')}</div>`;
+    }
+  }
+  const kom = (n.ticker || []).slice(-3).reverse();
+  return `<div class="tv90"><div class="t90h"><span>${esc((n.title || 'WYBORY').toUpperCase())}</span><span>GODZ. ${esc(String(n.clock || '').replace(':', '.'))}</span></div>
+    <div class="t90t">${NPH90[M.ph]}</div>${body}
+    ${kom.length ? `<div class="t90kom">${kom.map(k => `<div>KOMUNIKAT: ${esc(k.toUpperCase())}</div>`).join('')}</div>` : ''}</div>`;
+}
+
+/* ---------- reżyserka (Prezydent) ---------- */
+S.nightCh = 'sejm';
+function nightControl(n) {
+  if (!n?.active) {
+    const sj = computeCalc(S.calc), sn = senateCompute(S.scalc);
+    return `<section class="panel"><div class="ph"><h2>Reżyserka wieczoru wyborczego</h2></div><div class="pb">
+      <p style="margin-top:0">Wyniki końcowe wieczoru zostaną wzięte z <b>Twoich kalkulatorów</b> w PKW. Na ich podstawie symulator wygeneruje exit poll, late poll i wyniki cząstkowe. W trakcie wieczoru możesz zmienić, kto wygrywa w danym okręgu.</p>
+      <div class="frow">${field('Tytuł wieczoru', 'nt_title', 'Wybory do Sejmu i Senatu RP')}${field('Godzina na start', 'nt_clock', '19:30', 'type="time"')}</div>
+      <label class="f"><input type="checkbox" name="nt_sejm" ${sj.ps.length ? 'checked' : 'disabled'} style="width:auto"> Sejm – ${esc(sj.m.name)}, ${sj.ps.length} komitetów (kalkulator Sejmu)</label>
+      <label class="f"><input type="checkbox" name="nt_senat" ${sn.ps.length ? 'checked' : 'disabled'} style="width:auto"> Senat – ${esc(sn.m.name)}, ${sn.ps.length} komitetów (kalkulator Senatu)</label>
+      <div class="btns"><button class="btn primary" data-act="nightPrep">Przygotuj wieczór wyborczy</button><button class="btn" data-act="tab" data-id="pkw">Ustaw kalkulatory w PKW</button></div></div></section>`;
+  }
+  const ph = (k, l) => `<button class="btn ${n.phase === k ? 'primary' : ''}" data-act="nightPhase" data-v="${k}">${l}</button>`;
+  const ch = n[S.nightCh] ? S.nightCh : (n.sejm ? 'sejm' : 'senat'), C = n[ch], L = ch === 'sejm' ? C.lists : C.units;
+  const fin = ch === 'senat' ? senWinnersN(n, nightDist(n, 'senat', 'final')).per : null;
+  const allDone = ['sejm', 'senat'].every(k => !n[k] || n[k].districts.every(d => fl(n.counted?.[k]?.[d.nr]) >= 100));
+  return `<section class="panel"><div class="ph"><h2>Reżyserka wieczoru wyborczego</h2><div class="btns"><button class="btn small" data-act="nightFull">⛶ Transmisja na pełnym ekranie</button><button class="btn small danger" data-act="nightEnd">Zakończ wieczór</button></div></div><div class="pb">
+    <div class="btns"><b class="small">Etap:</b>${ph('przed', '1. Głosowanie trwa')}${ph('exit', '2. Exit poll')}${ph('late', '3. Late poll')}${ph('liczenie', '4. Liczenie głosów')}${ph('koniec', '5. Wyniki oficjalne')}</div>
+    <div class="btns" style="margin-top:10px"><b class="small">Godzina na ekranie:</b><input type="time" data-nclock value="${esc(n.clock || '')}" style="width:120px">
+      <button class="btn small" data-act="nightClock" data-v="-5">−5 min</button><button class="btn small" data-act="nightClock" data-v="5">+5 min</button><button class="btn small" data-act="nightClock" data-v="15">+15 min</button><button class="btn small" data-act="nightClock" data-v="60">+1 godz.</button>
+      <button class="btn small" data-act="nightReseed" title="Nowe losowanie odchyleń sondaży i wyników cząstkowych">🎲 Nowe losowanie sondaży</button></div>
+    <div class="btns" style="margin-top:10px"><b class="small">Liczenie głosów:</b>
+      <button class="btn small ${n.auto ? 'primary' : ''}" data-act="nightAuto" ${n.phase !== 'liczenie' ? 'disabled title="Najpierw przejdź do etapu „Liczenie głosów”"' : ''}>${n.auto ? '⏸ Wstrzymaj liczenie' : '▶ Rozpocznij liczenie'}</button>
+      <select data-nspeed style="width:auto">${[['1', 'wolno'], ['2', 'średnio'], ['3', 'szybko']].map(([v, l]) => `<option value="${v}" ${String(n.speed || 2) === v ? 'selected' : ''}>tempo: ${l}</option>`).join('')}</select>
+      <button class="btn small" data-act="nightStep" data-v="10">+10% wszędzie</button><button class="btn small" data-act="nightStep" data-v="100">Policz wszystko</button><button class="btn small" data-act="nightStep" data-v="0">Wyzeruj</button>
+      ${allDone ? '<span class="badge b-ok">policzono wszystko</span>' : ''}</div>
+    <div class="btns" style="margin-top:10px"><b class="small">Komunikat na pasku:</b><input name="nt_msg" placeholder="np. Frekwencja o 17:00 wyniosła 34,2%" style="max-width:420px"><button class="btn small" data-act="nightMsg">Dodaj</button>
+      ${(n.ticker || []).map((t, i) => `<span class="badge">${esc(t)} <a href="#" data-act="nightMsgDel" data-i="${i}">✕</a></span>`).join('')}</div>
+    <fieldset style="margin-top:12px"><legend>Okręgi – liczenie, ogłoszenie wyniku i zwycięzca ${n.sejm && n.senat ? `<button class="btn small ${ch === 'sejm' ? 'primary' : ''}" data-act="nightCh" data-v="sejm">Sejm</button> <button class="btn small ${ch === 'senat' ? 'primary' : ''}" data-act="nightCh" data-v="senat">Senat</button>` : ''}</legend>
+      <div style="overflow:auto;max-height:420px"><table class="tbl entry"><tr><th>Okręg</th><th class="num">Policzono %</th><th></th><th>${ch === 'senat' ? 'Wygrywa (wynik końcowy)' : 'Prowadzi (wynik końcowy)'}</th><th>Zmień zwycięzcę</th><th>Ogłoszono</th></tr>
+      ${C.districts.map((d, i) => { const c = fl(n.counted?.[ch]?.[d.nr]); const lead = ch === 'senat' ? fin[i].win.map(w => lById(L, w.u)) : [lById(L, leaderOf(d.v))];
+        return `<tr><td>${d.nr}. ${esc(d.name)}${ch === 'senat' ? ` <span class="muted small">(${d.seats})</span>` : ''}</td><td class="num"><input type="number" min="0" max="100" step="1" data-ncount data-ch="${ch}" data-nr="${d.nr}" value="${Math.round(c)}"></td>
+        <td><button class="btn small" data-act="nightAnn" data-ch="${ch}" data-nr="${d.nr}" ${c >= 100 ? 'disabled' : ''}>Ogłoś wynik</button></td>
+        <td>${lead.map(l => `<span class="badge" style="background:${hexA(l.color, .22)};border-color:${esc(l.color)}">${esc(l.short)}</span>`).join(' ')}</td>
+        <td><select data-nover data-ch="${ch}" data-nr="${d.nr}" style="width:auto"><option value="">— bez zmian —</option>${L.map(l => `<option value="${l.id}">${esc(l.short)}</option>`).join('')}</select></td>
+        <td class="small">${esc(n.ann?.[ch]?.[d.nr] || '')}</td></tr>`; }).join('')}</table></div>
+      <p class="small muted" style="margin-bottom:0">„Zmień zwycięzcę” przestawia wynik końcowy w okręgu – ${ch === 'senat' ? 'wybrany komitet zdobywa w nim mandat' : 'wybrany komitet zajmuje w nim pierwsze miejsce (zamienia się wynikiem z dotychczasowym liderem)'}. „Ogłoś wynik” kończy liczenie w okręgu o godzinie z ekranu.</p></fieldset>
+    <div class="btns" style="margin-top:10px"><button class="btn" data-act="nightObw" ${n.phase !== 'koniec' ? 'disabled title="Dostępne na etapie „Wyniki oficjalne”"' : ''}>Opublikuj obwieszczenie PKW z wyników</button></div>
+  </div></section>`;
+}
+function viewNight() {
+  const n = night(), ctrl = isPrez() ? nightControl(n) : '';
+  if (!n?.active) return ctrl || '<section class="panel"><div class="empty">Wieczór wyborczy teraz nie trwa.</div></section>';
+  const M = nightModel(n);
+  return ctrl + `<div id="broadcast">${theme() === 'y90' ? night90(n, M) : night2k(n, M)}</div>`;
+}
+// pasek z komunikatami (poza #view, żeby animacja nie restartowała się przy każdej aktualizacji)
+function renderTicker() {
+  const el = $('#ticker'), n = night(), on = S.tab === 'wieczor' && n?.active && theme() !== 'y90' && (n.ticker || []).length;
+  el.classList.toggle('on', !!on); document.body.classList.toggle('ticker-on', !!on); if (!on) { el.dataset.txt = ''; return; }
+  const txt = n.ticker.join('   •   ');
+  if (el.dataset.txt !== txt) { el.dataset.txt = txt; el.innerHTML = `<span class="lab">PILNE</span><span class="run" style="animation-duration:${Math.max(12, txt.length / 6)}s">${esc(txt)}</span>`; }
+}
+// automatyczne liczenie – działa w przeglądarce Prezydenta
+let nightTimer = null, nightTimerSpeed = null;
+function nightTick() {
+  const n = night(); if (!n?.active || !n.auto) return;
+  const counted = structuredClone(n.counted || {}), ann = structuredClone(n.ann || {}), clock = addMin(n.clock, 5);
+  let done = true;
+  ['sejm', 'senat'].forEach(ch => { if (!n[ch]) return; counted[ch] ||= {}; ann[ch] ||= {};
+    const avg = n[ch].districts.reduce((a, d) => a + d.seats, 0) / n[ch].districts.length;
+    n[ch].districts.forEach(d => { let c = fl(counted[ch][d.nr]); if (c >= 100) return;
+      const fast = (d.seats <= avg ? 1.3 : 0.85) * (fl(d.urb) < 0 ? 1.25 : 1);
+      c = Math.min(100, Math.round((c + (1 + Math.random() * 5) * fast) * 10) / 10); counted[ch][d.nr] = c;
+      if (c >= 100) ann[ch][d.nr] = clock; else done = false; }); });
+  DB.update('settings', 'night', { counted, ann, clock, auto: !done }).catch(e => toast(errMsg(e), 'err'));
+}
+function syncNightTimer() {
+  const n = night(), want = isPrez() && n?.active && n.auto && n.phase === 'liczenie', sp = String(n?.speed || 2);
+  if (nightTimer && (!want || sp !== nightTimerSpeed)) { clearInterval(nightTimer); nightTimer = null; }
+  if (want && !nightTimer) { nightTimerSpeed = sp; nightTimer = setInterval(nightTick, { 1: 5000, 2: 3000, 3: 1500 }[sp] || 3000); }
+}
+const nset = o => DB.update('settings', 'night', o).catch(e => toast(errMsg(e), 'err'));
+function nightSetCount(ch, nr, val) {
+  const n = night(), counted = structuredClone(n.counted || {}), ann = structuredClone(n.ann || {});
+  counted[ch] ||= {}; ann[ch] ||= {}; const c = Math.max(0, Math.min(100, fl(val))); counted[ch][nr] = c;
+  if (c >= 100 && !ann[ch][nr]) ann[ch][nr] = n.clock || ''; if (c < 100) delete ann[ch][nr];
+  return nset({ counted, ann });
+}
+function nightOverride(ch, nr, id) {
+  const n = night(), C = structuredClone(n[ch]), d = C.districts.find(x => String(x.nr) === String(nr)); if (!d) return;
+  if (ch === 'sejm') { const lead = leaderOf(d.v); if (lead !== id) { const t = d.v[lead]; d.v[lead] = d.v[id] || 0; d.v[id] = t; } }
+  else { const top = Math.max(...Object.entries(d.v).filter(([k]) => k !== id).map(([, v]) => v), 0); if ((d.v[id] || 0) <= top) d.v[id] = +(top + 1.2).toFixed(3); }
+  return nset({ [ch]: C }).then(() => toast('Zmieniono zwycięzcę w okręgu.'));
+}
+function nightToObw() {
+  const n = night(), M = nightModel({ ...n, phase: 'koniec' }), key = s => String(s || '').trim().toLowerCase(), out = [];
+  if (M.sejm) M.sejm.L.forEach(l => out.push({ name: l.name, short: l.short, color: l.color, votes: '', pct: +l.pct.toFixed(2), sejm: M.sejm.seats[l.id] || 0, senat: '' }));
+  if (M.senat) M.senat.L.forEach(u => { const o = out.find(x => key(x.name) === key(u.name)); if (o) o.senat = M.senat.seats[u.id] || 0; else if (M.senat.seats[u.id]) out.push({ name: u.name, short: u.short, color: u.color, votes: '', pct: '', sejm: '', senat: M.senat.seats[u.id] }); });
+  electionModal('parlamentarne', null, { title: n.title, sejmSeats: n.sejm?.total || 460, senatSeats: n.senat?.total || 100, frekwencja: fl(S.calc.frek), uprawnieni: Math.round(fl(S.calc.upr)), committees: out });
 }
 
 /* ============================ AKCJE ============================ */
@@ -1472,15 +1893,18 @@ const ACT = {
   dupMap: d => need(isPrez()) && mapModal(mapById(d.id), true),
   delMap: d => need(isPrez()) && confirmDo('Usunąć mapę okręgów?', () => DB.remove('districtMaps', d.id), 'Usunięto mapę.'),
   viewMap: d => mapView(mapById(d.id)),
-  useMap: d => { S.calc.mapId = d.id; S.calc.method = ''; S.calc.mods = {}; saveCalc(); S.pkwTab = 'calc'; render(); scrollTo(0, 0); },
+  useMap: d => { if (isSenat(mapById(d.id))) { S.scalc.mapId = d.id; S.scalc.mods = {}; saveScalc(); S.pkwTab = 'scalc'; } else { S.calc.mapId = d.id; S.calc.method = ''; S.calc.mods = {}; saveCalc(); S.pkwTab = 'calc'; } render(); scrollTo(0, 0); },
   mapTpl: (d, el) => {
     const f = el.closest('form'), set = (k, v) => { if (f.elements[k]) f.elements[k].value = v; };
     const T = {
       1991: { name: 'Ordynacja 1991', from: '1991', to: '1991', method: 'hare', thr: 0, thrK: 0, natSeats: 69, natThr: 5, natMethod: 'msl', ds: genDistricts(37, 391) },
       1993: { name: 'Ordynacja 1993–1997', from: '1993', to: '1997', method: 'dhondt', thr: 5, thrK: 8, natSeats: 69, natThr: 7, natMethod: 'dhondt', ds: genDistricts(52, 391) },
       2001: { name: 'Ordynacja 2001', from: '2001', to: '2001', method: 'msl', thr: 5, thrK: 8, natSeats: 0, natThr: 7, natMethod: 'dhondt', ds: d41() },
-      2011: { name: '41 okręgów 2011–2023', from: '2011', to: '2023', method: 'dhondt', thr: 5, thrK: 8, natSeats: 0, natThr: 7, natMethod: 'dhondt', ds: d41() }
+      2011: { name: '41 okręgów 2011–2023', from: '2011', to: '2023', method: 'dhondt', thr: 5, thrK: 8, natSeats: 0, natThr: 7, natMethod: 'dhondt', ds: d41() },
+      s89: { name: 'Senat – ordynacja 1989', chamber: 'senat', system: 'blok', from: '1989', to: '2000', natSeats: 0, ds: sen89() },
+      sjow: { name: 'Senat – okręgi jednomandatowe', chamber: 'senat', system: 'jow', from: '', to: '', natSeats: 0, ds: senJOW() }
     }[d.v];
+    if (!T.chamber) T.chamber = 'sejm';
     Object.entries(T).forEach(([k, v]) => { if (k === 'ds' || (k === 'name' && fv(f, 'name'))) return; set(k, v); });
     setDistRows(f, T.ds); toast('Wczytano wzór – sprawdź siedziby i mandaty okręgów.');
   },
@@ -1500,10 +1924,47 @@ const ACT = {
   dlCalc: (d, el) => { const n = $('#calcSummary'); n && downloadHtml(n.outerHTML, 1100, theme() === 'y90' ? '#e6dfcb' : '#dce6f3', `kalkulator-mandatow-${new Date().toISOString().slice(0, 10)}.png`, el); },
   calcToObw: () => {
     if (!need(isPrez())) return;
-    const r = computeCalc(S.calc);
-    electionModal('parlamentarne', null, { title: 'Wybory do Sejmu i Senatu RP', mapId: r.m.id, method: r.method, sejmSeats: r.total, senatSeats: 100, uprawnieni: Math.round(fl(S.calc.upr)), frekwencja: fl(S.calc.frek),
-      committees: r.ps.map(p => ({ name: p.name, short: p.short, color: p.color, votes: '', pct: p.pct, sejm: r.partySeats[p.id] || 0, senat: '' })) });
+    const { a, b, committees } = mergedCommittees();
+    electionModal('parlamentarne', null, { title: 'Wybory do Sejmu i Senatu RP', mapId: a.m.id, method: a.method, sejmSeats: a.total, senatSeats: b.total || 100, uprawnieni: Math.round(fl(S.calc.upr)), frekwencja: fl(S.calc.frek), committees });
+    toast('Mandaty do Senatu wzięto z kalkulatora Senatu (komitety o tej samej nazwie).');
   },
+  scalcToObw: () => ACT.calcToObw(),
+  // wieczór wyborczy
+  nightPrep: (d, el) => {
+    if (!need(isPrez())) return; const f = el.closest('section'), q = n => f.querySelector(`[name=${n}]`);
+    const ws = q('nt_sejm').checked, wn = q('nt_senat').checked; if (!ws && !wn) { toast('Wybierz Sejm i/lub Senat.', 'err'); return; }
+    DB.set('settings', 'night', { active: true, title: q('nt_title').value.trim() || 'Wieczór wyborczy', phase: 'przed', clock: q('nt_clock').value || '19:30', seed: pid(), ticker: [], auto: false, speed: '2', counted: { sejm: {}, senat: {} }, ann: { sejm: {}, senat: {} }, startedAt: Date.now(), ...nightSnapshot(ws, wn) }, false)
+      .then(() => toast('Wieczór wyborczy przygotowany – widzowie widzą go w zakładce „Wieczór wyborczy”.')).catch(e => toast(errMsg(e), 'err'));
+  },
+  nightPhase: d => need(isPrez()) && nset({ phase: d.v, ...(d.v !== 'liczenie' ? { auto: false } : {}) }),
+  nightClock: d => need(isPrez()) && nset({ clock: addMin(night()?.clock, +d.v) }),
+  nightReseed: () => need(isPrez()) && nset({ seed: pid() }).then(() => toast('Wylosowano nowe odchylenia sondaży.')),
+  nightAuto: () => { const n = night(); need(isPrez()) && nset({ auto: !n.auto }); },
+  nightStep: d => {
+    if (!need(isPrez())) return; const n = night(), v = +d.v, counted = {}, ann = structuredClone(n.ann || {});
+    ['sejm', 'senat'].forEach(ch => { if (!n[ch]) return; counted[ch] = {}; ann[ch] ||= {}; if (v === 0) ann[ch] = {};
+      n[ch].districts.forEach(x => { const c = v === 0 ? 0 : Math.min(100, fl(n.counted?.[ch]?.[x.nr]) + v); counted[ch][x.nr] = c; if (c >= 100 && !ann[ch][x.nr]) ann[ch][x.nr] = n.clock || ''; }); });
+    nset({ counted, ann, ...(v === 0 ? { auto: false } : {}) });
+  },
+  nightAnn: d => need(isPrez()) && nightSetCount(d.ch, d.nr, 100),
+  nightCh: d => { S.nightCh = d.v; render(); },
+  nightMsg: (d, el) => { if (!need(isPrez())) return; const i = el.closest('.btns').querySelector('[name=nt_msg]'), t = i.value.trim(); if (!t) return; nset({ ticker: [...(night().ticker || []), t] }); i.value = ''; },
+  nightMsgDel: d => { if (!need(isPrez())) return; const t = [...(night().ticker || [])]; t.splice(+d.i, 1); nset({ ticker: t }); },
+  nightFull: () => { const b = $('#broadcast'); b?.requestFullscreen ? b.requestFullscreen().catch(() => toast('Przeglądarka nie pozwoliła na pełny ekran.', 'err')) : toast('Najpierw przejdź do etapu z transmisją.', 'err'); },
+  nightEnd: () => need(isPrez()) && confirmDo('Zakończyć wieczór wyborczy? Transmisja zniknie u widzów.', () => DB.set('settings', 'night', { active: false, auto: false }, false), 'Zakończono wieczór wyborczy.'),
+  nightObw: () => need(isPrez()) && nightToObw(),
+  scalcAdd: () => { S.scalc.parties.push({ id: pid(), name: '', short: '', color: '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0'), pct: '', list: '', gosp: 0, swiat: 0, hist: 0, urb: 0 }); saveScalc(); render(); },
+  scalcDel: d => { S.scalc.parties.splice(+d.i, 1); saveScalc(); render(); },
+  scalcRun: () => { render(); $('#scalcOut')?.scrollIntoView({ behavior: 'smooth' }); },
+  scalcProf: () => { S.scalc.prof = !S.scalc.prof; saveScalc(); render(); },
+  scalcMatrix: () => { S.scalc.matrix = !S.scalc.matrix; saveScalc(); render(); },
+  scalcReset: () => { if (confirm('Przywrócić domyślne ustawienia kalkulatora Senatu?')) { S.scalc = scalcDefault(); saveScalc(); render(); } },
+  scalcFromSejm: () => {
+    const key = n => String(n || '').trim().toLowerCase(), old = S.scalc.parties;
+    S.scalc.parties = S.calc.parties.filter(p => p.name).map(p => { const o = old.find(x => key(x.name) === key(p.name)) || {}; return { id: o.id || pid(), name: p.name, short: p.short, color: p.color, pct: p.pct, list: p.list || '', gosp: o.gosp ?? 0, swiat: o.swiat ?? 0, hist: o.hist ?? 0, urb: o.urb ?? 0 }; });
+    saveScalc(); render(); toast('Przepisano komitety – uzupełnij ich poglądy.');
+  },
+  dlScalc: (d, el) => { const n = $('#scalcSummary'); n && downloadHtml(n.outerHTML, 1100, theme() === 'y90' ? '#e6dfcb' : '#dce6f3', `kalkulator-senatu-${new Date().toISOString().slice(0, 10)}.png`, el); },
   dlBoard: (d, el) => downloadBoard(d.id, el),
   vfilter: d => { S.vf.where = d.v; render(); },
   // komisje
@@ -1561,6 +2022,10 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', async e => {
   if (e.target.id === 'termSel') { S.termId = e.target.value; localStorage.setItem('crp_term', S.termId); S.sittingId = S.committeeId = null; render(); }
+  if (e.target.dataset.nclock !== undefined && e.target.value) { need(isPrez()) && nset({ clock: e.target.value }); return; }
+  if (e.target.dataset.nspeed !== undefined) { need(isPrez()) && nset({ speed: e.target.value }); return; }
+  if (e.target.dataset.ncount !== undefined) { need(isPrez()) && nightSetCount(e.target.dataset.ch, e.target.dataset.nr, e.target.value); return; }
+  if (e.target.dataset.nover !== undefined && e.target.value) { need(isPrez()) && nightOverride(e.target.dataset.ch, e.target.dataset.nr, e.target.value); return; }
   if (e.target.dataset.role) { if (!need(isPrez())) return; try { await DB.update('users', e.target.dataset.role, { role: e.target.value }); toast('Zmieniono rolę.'); } catch (err) { toast(errMsg(err), 'err'); render(); } }
 });
 document.addEventListener('input', e => {
@@ -1573,6 +2038,10 @@ document.addEventListener('input', e => {
   }
   else if (t.dataset.mod) { const m = (S.calc.mods[t.dataset.mod] ||= {}); if (t.value === '') delete m[t.dataset.nr]; else m[t.dataset.nr] = t.value; saveCalc(); calcLive(); }
   else if (t.dataset.coal) { S.calc.coal[t.dataset.coal] = t.checked; saveCalc(); calcLive(); }
+  else if (t.dataset.sp) { const p = S.scalc.parties[+t.dataset.i]; if (!p) return; p[t.dataset.sp] = t.value; saveScalc(); scalcLive(); }
+  else if (t.dataset.ss) { const k = t.dataset.ss; S.scalc[k] = t.type === 'checkbox' ? t.checked : t.value; if (k === 'mapId') S.scalc.mods = {}; saveScalc(); if (k === 'mapId') render(); else scalcLive(); }
+  else if (t.dataset.smod) { const m = (S.scalc.mods[t.dataset.smod] ||= {}); if (t.value === '') delete m[t.dataset.nr]; else m[t.dataset.nr] = t.value; saveScalc(); scalcLive(); }
+  else if (t.dataset.scoal) { S.scalc.coal[t.dataset.scoal] = t.checked; saveScalc(); scalcLive(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'vq') { S.vf.q = e.target.value; clearTimeout(S._qt); S._qt = setTimeout(() => { render(); const i = $('#vq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });

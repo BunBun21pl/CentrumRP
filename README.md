@@ -35,7 +35,11 @@ Dopóki `firebase-config.js` zawiera `TWOJ_...`, strona działa w **trybie demo*
 ## PKW
 - **Obwieszczenia** – archiwum wyborów parlamentarnych, prezydenckich (I i II tura), samorządowych i referendów. Publikuje Prezydent; każdy może je czytać i pobrać jako PNG. Z wyników wyborów parlamentarnych Prezydent może jednym kliknięciem utworzyć nową kadencję z klubami.
 - **Kalkulator wyborczy** – poparcie komitetów → mandaty w okręgach. Progi (partie / koalicje / mniejszości), wspólne listy z rozbiciem mandatów na partie, metody d'Hondta, Sainte-Laguë, zmodyfikowana Sainte-Laguë i Hare-Niemeyera, lista krajowa, profil regionalny (siła komitetu w okręgach), koalicje (większość, 3/5, 2/3), liczba głosów brakujących do kolejnego mandatu, eksport PNG i zamiana wyniku w obwieszczenie.
+- **Kalkulator Senatu** – dwie ordynacje: 1989 (49 województw, 47 × 2 + warszawskie i katowickie × 3 senatorów, głosowanie większościowe z opcją II tury przy braku >50%) oraz 100 okręgów jednomandatowych (JOW). Poparcie w okręgu wynika z porównania poglądów komitetu z profilem wyborców okręgu na czterech osiach: gospodarka, światopogląd, stosunek do PRL, wieś–miasto. Są pakty (wspólni kandydaci), ręczne korekty w okręgach, mapa kafelkowa, najbardziej wyrównane okręgi, koalicje i eksport PNG. Profile województw są przybliżone – zduplikuj mapę i popraw je w edytorze okręgów.
 - **Okręgi wyborcze** – mapy okręgów dla różnych ordynacji (wzory 1991, 1993–1997, 2001, 2011–2023 i generator). Wzory 1991 i 1993 dzielą mandaty po równo – uzupełnij siedziby i liczby mandatów.
+
+## Wieczór wyborczy
+Zakładka dla Prezydenta (reżyserka) i dla wszystkich widzów, gdy wieczór trwa. Wyniki końcowe pochodzą z kalkulatorów Sejmu i Senatu Prezydenta. Etapy: głosowanie trwa → exit poll (losowe odchylenie ok. ±2–3 pp) → late poll (ok. ±1 pp) → liczenie głosów (ręczne albo automatyczne, z tempem) → wyniki oficjalne. Prezydent ustawia godzinę na ekranie, ogłasza wyniki w okręgach, zmienia zwycięzcę w okręgu/województwie, dodaje komunikaty na pasek i może opublikować obwieszczenie PKW. Motyw '90 to plansza telewizyjna w stylu tamtych lat, motyw 2000 – nowoczesna grafika z półkolami, mapą okręgów i paskiem „PILNE”. Stan transmisji jest w `settings/night`.
 
 ## Struktura danych (Firestore)
 - `users/{uid}` – nick, postac, role
