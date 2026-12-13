@@ -32,6 +32,9 @@ Pierwsze konto założone w serwisie automatycznie dostaje rolę **Prezydent**. 
 
 Dopóki `firebase-config.js` zawiera `TWOJ_...`, strona działa w **trybie demo** (dane w localStorage przeglądarki, przycisk „Wczytaj przykładowe dane”, konta demo z hasłem `demo123`).
 
+## Komisje
+Skład komisji podaje się według klubów (ilu członków z każdego klubu, plus niezrzeszeni) – można go też rozdzielić automatycznie proporcjonalnie do siły klubów w izbie. W głosowaniu komisji prowadzący wpisuje, ilu członków każdego klubu było za, przeciw i wstrzymało się – tak jak na posiedzeniu Sejmu. Kworum komisji: 1/3 członków. Głosowania prowadzą Prezydent, Marszałek i (opcjonalnie) wskazany gracz-przewodniczący.
+
 ## PKW
 - **Obwieszczenia** – archiwum wyborów parlamentarnych, prezydenckich (I i II tura), samorządowych i referendów. Publikuje Prezydent; każdy może je czytać i pobrać jako PNG. Z wyników wyborów parlamentarnych Prezydent może jednym kliknięciem utworzyć nową kadencję z klubami.
 - **Kalkulator wyborczy** – poparcie komitetów → mandaty w okręgach. Progi (partie / koalicje / mniejszości), wspólne listy z rozbiciem mandatów na partie, metody d'Hondta, Sainte-Laguë, zmodyfikowana Sainte-Laguë i Hare-Niemeyera, lista krajowa, profil regionalny (siła komitetu w okręgach), koalicje (większość, 3/5, 2/3), liczba głosów brakujących do kolejnego mandatu, eksport PNG i zamiana wyniku w obwieszczenie.
