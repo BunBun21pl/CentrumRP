@@ -32,6 +32,9 @@ Pierwsze konto założone w serwisie automatycznie dostaje rolę **Prezydent**. 
 
 Dopóki `firebase-config.js` zawiera `TWOJ_...`, strona działa w **trybie demo** (dane w localStorage przeglądarki, przycisk „Wczytaj przykładowe dane”, konta demo z hasłem `demo123`).
 
+## Scenariusz posiedzenia (Marszałek i Prezydent)
+W widoku posiedzenia przycisk „📜 Scenariusz dla marszałka” otwiera edytor tekstu, który marszałek odczytuje na sali. Scenariusz składa się z elementów: otwarcie (lub wznowienie obrad), porządek dzienny, kworum, punkty porządku (I, II, III czytanie, projekt uchwały, informacja, wybór, pytania), głosowanie, przerwa, oświadczenia, zamknięcie i własny tekst. Program sam wstawia formuły („Otwieram…”, „Przystępujemy do rozpatrzenia punktu…”, „Kto z pań i panów posłów jest za…”), numerację punktów, wynik kworum i wyniki zamkniętych głosowań. Scenariusz zapisuje się przy posiedzeniu; można go skopiować (także z formatowaniem Discorda), pobrać jako .txt i czytać na pełnym ekranie.
+
 ## Komisje
 Skład komisji podaje się według klubów (ilu członków z każdego klubu, plus niezrzeszeni) – można go też rozdzielić automatycznie proporcjonalnie do siły klubów w izbie. W głosowaniu komisji prowadzący wpisuje, ilu członków każdego klubu było za, przeciw i wstrzymało się – tak jak na posiedzeniu Sejmu. Kworum komisji: 1/3 członków. Głosowania prowadzą Prezydent, Marszałek i (opcjonalnie) wskazany gracz-przewodniczący.
 
