@@ -426,6 +426,10 @@ function demoSeed() {
     offices: { prezydent: { postac: 'Tadeusz Nowak', gracz: 'Admin' }, marszalekSejmu: { postac: 'Halina Zielińska', gracz: 'Kasia', club: 'cSW' }, marszalekSenatu: { postac: 'Stefan Baran', gracz: 'Bartek', club: 'cRO' },
       wicemarszalkowie: [{ postac: 'Jan Lis', gracz: 'Bartek', club: 'cRO' }, { postac: 'Piotr Gajda', gracz: 'Ola', club: 'cLP' }],
     },
+    presidents: [
+      { id: 'p1', postac: 'Henryk Wolski', gracz: 'Admin', club: '', from: '1989-07-19', to: '1990-12-22', powod: 'rezygnacja' },
+      { id: 'p2', postac: 'Tadeusz Nowak', gracz: 'Admin', club: 'cRO', from: '1990-12-22', to: '', powod: '' }
+    ],
     governments: [
       { id: 'g1', name: 'Rząd Marka Wójcika', premier: { postac: 'Marek Wójcik', gracz: 'Bartek', club: 'cRO' }, from: '1991-12-05', to: '1992-06-05',
         members: [{ stanowisko: 'Minister Finansów', postac: 'Anna Sowa', gracz: 'Bartek', club: 'cRO', from: '1991-12-05', to: '1992-06-05' }, { stanowisko: 'Minister Spraw Zagranicznych', postac: 'Irena Mazur', gracz: 'Admin', club: 'cBO', from: '1991-12-05', to: '1992-06-05' }] },
@@ -477,7 +481,7 @@ const clubById = id => S.d.clubs.find(c => c.id === id);
 const theme = () => S.d.settings.find(s => s.id === 'global')?.theme || 'y2000';
 const terms = () => [...S.d.terms].sort((a, b) => (a.number || 0) - (b.number || 0));
 const curTerm = () => { const t = terms(); return t.find(x => x.id === S.termId) || t.find(x => x.active) || t.at(-1) || null; };
-const tclubs = (t = curTerm()) => t ? S.d.clubs.filter(c => c.termId === t.id).sort((a, b) => (b.seatsSejm || 0) - (a.seatsSejm || 0) || (b.seatsSenat || 0) - (a.seatsSenat || 0)) : [];
+const tclubs = (t = curTerm()) => t ? S.d.clubs.filter(c => c.termId === t.id && !c.dissolved).sort((a, b) => (b.seatsSejm || 0) - (a.seatsSejm || 0) || (b.seatsSenat || 0) - (a.seatsSenat || 0)) : [];
 const seatsOf = (c, ch) => num(ch === 'senat' ? c.seatsSenat : c.seatsSejm);
 const chamberTotal = (t, ch) => num(ch === 'senat' ? t?.senatSeats : t?.sejmSeats) || (ch === 'senat' ? 100 : 460);
 function groups(t, ch) {
@@ -498,12 +502,17 @@ function comGroups(c) {
   return g;
 }
 const comById = id => S.d.committees.find(c => c.id === id);
+// skład klubów utrwalony w głosowaniu (nazwy, kolory, liczba miejsc z chwili głosowania)
+const snapG = gs => gs.map(g => ({ id: g.id, name: g.name, short: g.short, color: g.color, seats: g.seats }));
+function liveGroups(v) { const com = v.kind === 'committee' ? comById(v.committeeId) : null; return com ? comGroups(com) : groups(S.d.terms.find(x => x.id === v.termId), v.chamber); }
+const voteGroups = v => Array.isArray(v.groups) && v.groups.length ? v.groups : liveGroups(v);
+const snapGroups = v => snapG(liveGroups(v));
 function tally(v) {
   const t = { za: 0, przeciw: 0, wstrz: 0 };
   const comC = v.kind === 'committee' ? comById(v.committeeId) : null;
   if (comC && comByClub(comC)) {
     Object.values(v.results || {}).forEach(r => { t.za += num(r.za); t.przeciw += num(r.przeciw); t.wstrz += num(r.wstrz); });
-    t.seats = comSeatsTotal(comC); t.quorum = Math.ceil(t.seats / 3);
+    t.seats = Array.isArray(v.groups) && v.groups.length ? v.groups.reduce((a, g) => a + num(g.seats), 0) : comSeatsTotal(comC); t.quorum = Math.ceil(t.seats / 3);
   } else if (v.kind === 'committee') {
     const com = comC; const m = com?.members || [];
     Object.entries(v.ballots || {}).forEach(([u, b]) => { if (m.includes(u) && t[b] != null) t[b]++; });
@@ -561,7 +570,7 @@ function board2000(v) {
   let rows = '';
   const comB = v.kind === 'committee' ? comById(v.committeeId) : null;
   if (comB && comByClub(comB)) {
-    rows = comGroups(comB).map(g => { const r = (v.results || {})[g.id] || {}; const z = num(r.za), p = num(r.przeciw), w = num(r.wstrz); return `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)} <span style="opacity:.6">(${g.seats})</span></td><td>${z}</td><td>${p}</td><td>${w}</td><td>${Math.max(0, g.seats - z - p - w)}</td></tr>`; }).join('');
+    rows = voteGroups(v).map(g => { const r = (v.results || {})[g.id] || {}; const z = num(r.za), p = num(r.przeciw), w = num(r.wstrz); return `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)} <span style="opacity:.6">(${g.seats})</span></td><td>${z}</td><td>${p}</td><td>${w}</td><td>${Math.max(0, g.seats - z - p - w)}</td></tr>`; }).join('');
     rows = `<table><tr><th>Klub w komisji</th><th>Za</th><th>Przeciw</th><th>Wstrz.</th><th>Nie głos.</th></tr>${rows}</table>`;
   } else if (v.kind === 'committee') {
     const com = comB;
@@ -569,7 +578,7 @@ function board2000(v) {
     rows = `<table><tr><th>Członek komisji</th><th colspan="4">Głos</th></tr>${rows}</table>`;
   } else {
     const term = S.d.terms.find(x => x.id === v.termId);
-    rows = groups(term, v.chamber).map(g => { const r = (v.results || {})[g.id] || {}; const z = num(r.za), p = num(r.przeciw), w = num(r.wstrz); return `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)} <span style="opacity:.6">(${g.seats})</span></td><td>${z}</td><td>${p}</td><td>${w}</td><td>${Math.max(0, g.seats - z - p - w)}</td></tr>`; }).join('');
+    rows = voteGroups(v).map(g => { const r = (v.results || {})[g.id] || {}; const z = num(r.za), p = num(r.przeciw), w = num(r.wstrz); return `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)} <span style="opacity:.6">(${g.seats})</span></td><td>${z}</td><td>${p}</td><td>${w}</td><td>${Math.max(0, g.seats - z - p - w)}</td></tr>`; }).join('');
     rows = `<table><tr><th>Klub / koło</th><th>Za</th><th>Przeciw</th><th>Wstrz.</th><th>Nie głos.</th></tr>${rows}</table>`;
   }
   const s = t.seats || 1, p = n => (100 * n / s).toFixed(2) + '%';
@@ -628,9 +637,11 @@ function render() {
   renderTicker(); syncNightTimer();
 }
 const noTerm = () => `<section class="panel"><div class="empty">Nie utworzono jeszcze żadnej kadencji.${isPrez() ? `<br><br><button class="btn primary" data-act="newTerm">+ Utwórz pierwszą kadencję</button>` : ' Kadencję tworzy Prezydent.'}</div></section>`;
-const person = (o, withClub = true) => {
+// nazwa i barwy klubu z danego dnia (z historii zmian nazwy)
+function clubAt(c, at) { if (!c || !at) return c; const h = (c.history || []).filter(x => x.until && String(at) < x.until).sort((a, b) => a.until.localeCompare(b.until))[0]; return h ? { ...c, name: h.name, short: h.short || h.name, color: h.color || c.color } : c; }
+const person = (o, withClub = true, at = '') => {
   if (!o || (!o.postac && !o.gracz)) return '<span class="muted">— nie obsadzono —</span>';
-  const c = withClub && o.club ? clubById(o.club) : null;
+  const c = withClub && o.club ? clubAt(clubById(o.club), at) : null;
   return `${esc(o.postac || '—')}${o.gracz ? ` <span class="muted small">(gra: ${esc(o.gracz)})</span>` : ''}${c ? ` <span class="badge"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.short)}</span>` : ''}`;
 };
 
@@ -638,7 +649,7 @@ const person = (o, withClub = true) => {
 function viewCentrum() {
   const t = curTerm(); if (!t) return noTerm();
   const of = t.offices || {};
-  const office = (lab, o, cls = '') => `<div class="card office ${cls}"><div class="lab">${lab}</div><div class="who">${esc(o?.postac || '—')}</div><div class="pl">${o?.gracz ? 'Gracz: ' + esc(o.gracz) : 'nie obsadzono'}${o?.club && clubById(o.club) ? ' · ' + esc(clubById(o.club).short) : ''}</div></div>`;
+  const office = (lab, o, cls = '') => `<div class="card office ${cls}"><div class="lab">${lab}</div><div class="who">${esc(o?.postac || '—')}</div><div class="pl">${o?.gracz ? 'Gracz: ' + esc(o.gracz) : o?.postac ? '' : 'nie obsadzono'}${o?.club && clubById(o.club) ? ' · ' + esc(clubById(o.club).short) : ''}</div></div>`;
   const cl = tclubs(t);
   const recent = S.d.votes.filter(v => v.termId === t.id && v.status === 'zamknięte').sort((a, b) => (b.closedAt || 0) - (a.closedAt || 0)).slice(0, 6);
   const live = S.d.votes.filter(v => v.termId === t.id && v.status === 'otwarte');
@@ -647,7 +658,7 @@ function viewCentrum() {
   <section class="panel"><div class="hero"><h2>Rzeczpospolita Polska · ${esc(t.name)}</h2>
     <div class="muted">${fmtDate(t.from)} – ${t.to ? fmtDate(t.to) : 'obecnie'} · Sejm: ${chamberTotal(t, 'sejm')} posłów · Senat: ${chamberTotal(t, 'senat')} senatorów</div></div>
     <div class="pb grid g4">
-      ${office('Prezydent Rzeczypospolitej Polskiej', of.prezydent, 'pr')}
+      ${office('Prezydent Rzeczypospolitej Polskiej', curPres(t), 'pr')}
       ${office('Marszałek Sejmu', of.marszalekSejmu)}
       ${office('Marszałek Senatu', of.marszalekSenatu)}
       ${office('Prezes Rady Ministrów', curGov(t)?.premier)}
@@ -655,13 +666,14 @@ function viewCentrum() {
   </section>
   ${live.length ? `<section class="panel"><div class="ph"><h2>Trwające głosowania</h2></div><div class="pb">${live.map(v => `<div class="vcard"><div class="vh"><h4>${esc(v.title)}</h4><span>${esc(voteWhere(v))} ${outBadge(v)}</span></div></div>`).join('')}</div></section>` : ''}
   <div class="grid g2">
+    ${presPanel(t)}
     <section class="panel"><div class="ph"><h2>Prezydium Sejmu</h2></div><div class="pb">
       <table class="tbl"><tr><th>Funkcja</th><th>Postać</th></tr>
       <tr><td>Marszałek Sejmu</td><td>${person(of.marszalekSejmu)}</td></tr>
       ${(of.wicemarszalkowie || []).map(w => `<tr><td>Wicemarszałek Sejmu</td><td>${person(w)}</td></tr>`).join('') || '<tr><td>Wicemarszałkowie</td><td class="muted">— brak —</td></tr>'}
       </table></div></section>
-    ${govPanel(t)}
   </div>
+  ${govPanel(t)}
   <div class="grid g2">
     <section class="panel"><div class="ph"><h2>Sejm – podział mandatów</h2></div><div class="pb">${hemicycle(groups(t, 'sejm'), chamberTotal(t, 'sejm'), 'posłów')}</div></section>
     <section class="panel"><div class="ph"><h2>Senat – podział mandatów</h2></div><div class="pb">${hemicycle(groups(t, 'senat'), chamberTotal(t, 'senat'), 'senatorów')}</div></section>
@@ -710,7 +722,7 @@ function viewSitting(s, t) {
   <div class="grid g2">
     <section class="panel"><div class="ph"><h3>Kworum</h3></div><div class="pb">
       ${q ? `<p style="font-size:18px;margin:0 0 6px">${q.ok ? '<span class="badge b-ok">Kworum jest</span>' : '<span class="badge b-no">Brak kworum</span>'} &nbsp;Obecnych: <b>${q.total}</b> / ${chamberTotal(t, s.chamber)} (wymagane ${q.required})</p>
-        <table class="tbl">${groups(t, s.chamber).map(g => `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</td><td class="num">${num(q.present?.[g.id])} / ${g.seats}</td></tr>`).join('')}</table>
+        <table class="tbl">${(q.groups || groups(t, s.chamber)).map(g => `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</td><td class="num">${num(q.present?.[g.id])} / ${g.seats}</td></tr>`).join('')}</table>
         <div class="muted small" style="margin-top:6px">Sprawdzono: ${fmtTime(q.at)}</div>` : '<div class="empty">Kworum nie było jeszcze sprawdzane.</div>'}
     </div></section>
     <section class="panel"><div class="ph"><h3>Tablica wyników</h3>${shown ? `<button class="btn small" data-act="dlBoard" data-id="${shown.id}">⬇ Pobierz PNG</button>` : ''}</div><div class="pb">${shown ? board(shown) : '<div class="empty">Brak głosowań.</div>'}</div></section>
@@ -799,11 +811,13 @@ function viewClubs() {
   return `<section class="panel"><div class="ph"><h2>Kluby i koła parlamentarne – ${esc(t.name)}</h2>${isPosel() ? `<button class="btn primary" data-act="newClub">+ Utwórz klub / koło</button>` : ''}</div>
   <div class="pb">${cl.length ? `<div class="grid g3">${cl.map(c => `<div class="card club" style="--c:${esc(c.color)}">
     <h3>${esc(c.name)}</h3><div class="muted small">${esc(c.short)} · ${esc(c.type || 'klub')} · klubem gra: <b>${esc(userById(c.owner)?.nick || '—')}</b></div>
+    ${(c.history || []).length ? `<div class="small muted" style="margin-top:3px">Wcześniej: ${[...c.history].reverse().map(h => `<span class="dot" style="background:${esc(h.color || '#888')}"></span>${esc(h.name)}${h.short ? ` (${esc(h.short)})` : ''} – do ${fmtDate(h.until)}`).join('; ')}</div>` : ''}
     <div class="seats"><span><b>${seatsOf(c, 'sejm')}</b> posłów</span><span><b>${seatsOf(c, 'senat')}</b> senatorów</span></div>
     <div class="small">Przewodniczący: ${person(c.leader, false)}</div>
     <ul class="members">${(c.members || []).map(m => `<li>${esc(m.postac)}${m.funkcja ? ` – <i>${esc(m.funkcja)}</i>` : ''}${m.gracz ? ` <span class="muted">(${esc(m.gracz)})</span>` : ''}</li>`).join('')}</ul>
     ${canClub(c) ? `<div class="btns" style="margin-top:10px"><button class="btn small" data-act="editClub" data-id="${c.id}">Zarządzaj</button><button class="btn small danger" data-act="delClub" data-id="${c.id}">Rozwiąż</button></div>` : ''}
   </div>`).join('')}</div>` : '<div class="empty">Brak klubów w tej kadencji.</div>'}
+  ${(() => { const old = S.d.clubs.filter(c => c.termId === t.id && c.dissolved); return old.length ? `<h3 style="margin:18px 0 8px">Kluby rozwiązane (archiwum)</h3><table class="tbl"><tr><th>Klub / koło</th><th class="num">Sejm</th><th class="num">Senat</th><th>Rozwiązany</th><th></th></tr>${old.map(c => `<tr><td><span class="dot" style="background:${esc(c.color)}"></span><b>${esc(c.short)}</b> ${esc(c.name)}${(c.history || []).length ? `<div class="small muted">wcześniej: ${c.history.map(h => esc(h.name)).join(', ')}</div>` : ''}</td><td class="num">${seatsOf(c, 'sejm')}</td><td class="num">${seatsOf(c, 'senat')}</td><td>${fmtDate(c.dissolvedAt)}</td><td>${isStaff() ? `<div class="btns"><button class="btn small" data-act="restoreClub" data-id="${c.id}">Przywróć</button><button class="btn small danger" data-act="purgeClub" data-id="${c.id}">Usuń na stałe</button></div>` : ''}</td></tr>`).join('')}</table><p class="small muted">Rozwiązane kluby zostają w archiwum, a ich nazwy są dalej widoczne w dawnych głosowaniach. Liczba ich mandatów to stan z chwili rozwiązania; w bieżących wynikach ich posłowie liczą się jako niezrzeszeni.</p>` : ''; })()}
   ${isPosel() && !isStaff() ? '<p class="muted small">Jako Poseł możesz zarządzać tylko klubami, które sam(a) utworzyłeś(-aś). Liczbę mandatów ustala Prezydent lub Marszałek.</p>' : ''}</div></section>`;
 }
 
@@ -819,7 +833,8 @@ function viewTerms() {
 /* ---------- ADMINISTRACJA ---------- */
 function viewAdmin() {
   const th = theme();
-  return `<section class="panel"><div class="ph"><h2>Motyw serwisu</h2></div><div class="pb">
+  return `${S.d.votes.some(v => !v.groups && v.status === 'zamknięte') ? `<section class="panel"><div class="ph"><h2>Utrwalenie składu klubów w starych głosowaniach</h2></div><div class="pb"><p style="margin-top:0">Nowe głosowania same zapisują nazwy i liczbę miejsc klubów. Głosowania sprzed tej zmiany jeszcze tego nie mają – kliknij raz, <b>zanim</b> zmienisz nazwę jakiegoś klubu.</p><button class="btn primary" data-act="snapAll">Utrwal skład klubów w dotychczasowych głosowaniach</button></div></section>` : ''}
+  <section class="panel"><div class="ph"><h2>Motyw serwisu</h2></div><div class="pb">
     <div class="theme-pick">
       <button class="${th === 'y90' ? 'on' : ''}" data-act="setTheme" data-v="y90"><div class="pv pv90">LATA '90</div><div class="cap"><b>Motyw '90</b> – papier, szeryfy, tablica świetlna LED</div></button>
       <button class="${th === 'y2000' ? 'on' : ''}" data-act="setTheme" data-v="y2000"><div class="pv pv2k">Lata 2000</div><div class="cap"><b>Motyw 2000</b> – gradienty, Tahoma, tablica z podziałem na kluby</div></button>
@@ -919,13 +934,13 @@ function officesModal(t) {
   const pc = [{ k: 'postac', label: 'Postać' }, { k: 'gracz', label: 'Gracz', list: true }, { k: 'club', label: '— klub —', options: co }];
   openModal({
     title: 'Skład władz – ' + t.name, wide: true,
-    body: one('Prezydent Rzeczypospolitej Polskiej', 'prezydent', false) + one('Marszałek Sejmu', 'marszalekSejmu') +
+    body: `<p class="small muted">Prezydenta RP zmieniasz w Centrum → panel „Prezydent Rzeczypospolitej Polskiej” (nowy prezydent, historia).</p>` + one('Marszałek Sejmu', 'marszalekSejmu') +
       `<fieldset><legend>Wicemarszałkowie Sejmu</legend>${rowsEditor('wice', pc, of.wicemarszalkowie || [])}</fieldset>` +
       one('Marszałek Senatu', 'marszalekSenatu') +
       `<p class="small muted">Premiera i ministrów zmieniasz w Centrum → panel „Rada Ministrów” (nowy rząd, zmiana ministra, historia).</p>`,
     async onSubmit(f) {
       const g = k => ({ postac: fv(f, k + '_postac'), gracz: fv(f, k + '_gracz'), club: fv(f, k + '_club') });
-      await DB.update('terms', t.id, { offices: { ...of, prezydent: g('prezydent'), marszalekSejmu: g('marszalekSejmu'), marszalekSenatu: g('marszalekSenatu'), wicemarszalkowie: readRows(f, 'wice') } });
+      await DB.update('terms', t.id, { offices: { ...of, marszalekSejmu: g('marszalekSejmu'), marszalekSenatu: g('marszalekSenatu'), wicemarszalkowie: readRows(f, 'wice') } });
       toast('Zapisano skład władz.');
     }
   });
@@ -957,10 +972,10 @@ function govPanel(t) {
     <table class="tbl"><tr><th>Urząd</th><th>Postać</th><th>Od</th></tr>
     <tr><td><b>Prezes Rady Ministrów</b></td><td>${person(g.premier)}</td><td class="small">${fmtDate(g.from)}</td></tr>
     ${cur.map(m => `<tr><td>${esc(m.stanowisko)}</td><td>${person(m)}</td><td class="small">${fmtDate(m.from || g.from)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Brak ministrów.</td></tr>'}</table>
-    ${former.length ? `<details style="margin-top:8px" open><summary class="small"><b>Byli członkowie tej Rady Ministrów (${former.length})</b></summary><table class="tbl small"><tr><th>Urząd</th><th>Postać</th><th>Okres</th></tr>${byOffice(former).map(m => `<tr><td>${esc(m.stanowisko)}</td><td>${person(m)}</td><td>${period(m.from || g.from, m.to)}</td></tr>`).join('')}</table></details>` : ''}`
+    ${former.length ? `<details style="margin-top:8px" open><summary class="small"><b>Byli członkowie tej Rady Ministrów (${former.length})</b></summary><table class="tbl small"><tr><th>Urząd</th><th>Postać</th><th>Okres</th></tr>${byOffice(former).map(m => `<tr><td>${esc(m.stanowisko)}</td><td>${person(m, true, m.to)}</td><td>${period(m.from || g.from, m.to)}</td></tr>`).join('')}</table></details>` : ''}`
     : '<div class="empty">Nie powołano jeszcze Rady Ministrów.</div>'}
     ${past.length ? `<details style="margin-top:10px"><summary class="small"><b>Poprzednie rządy w tej kadencji (${past.length})</b></summary>${past.map(x => `<div class="card" style="margin-top:8px"><div class="btns" style="justify-content:space-between"><span><b>${esc(govName(x))}</b> <span class="small muted">${period(x.from, x.to)}</span></span>${st ? `<span class="btns"><button class="btn small" data-act="govEdit" data-id="${esc(x.id)}">Edytuj</button><button class="btn small danger" data-act="govDel" data-id="${esc(x.id)}">Usuń</button></span>` : ''}</div>
-      <table class="tbl small" style="margin-top:6px"><tr><td><b>Prezes Rady Ministrów</b></td><td>${person(x.premier)}</td><td>${period(x.from, x.to)}</td></tr>${byOffice(x.members).map(m => `<tr><td>${esc(m.stanowisko)}</td><td>${person(m)}</td><td>${period(m.from || x.from, m.to || x.to)}</td></tr>`).join('')}</table></div>`).join('')}</details>` : ''}
+      <table class="tbl small" style="margin-top:6px"><tr><td><b>Prezes Rady Ministrów</b></td><td>${person(x.premier, true, x.to)}</td><td>${period(x.from, x.to)}</td></tr>${byOffice(x.members).map(m => `<tr><td>${esc(m.stanowisko)}</td><td>${person(m, true, m.to || x.to)}</td><td>${period(m.from || x.from, m.to || x.to)}</td></tr>`).join('')}</table></div>`).join('')}</details>` : ''}
   </div></section>`;
 }
 function govNewModal(t) {
@@ -1018,6 +1033,51 @@ function govEditModal(t, id) {
   });
 }
 
+
+/* ---------- PREZYDENT RP: historia urzędu w kadencji ---------- */
+const PRES_END = ['upływ kadencji', 'rezygnacja', 'śmierć', 'złożenie z urzędu', 'stwierdzenie trwałej niezdolności do sprawowania urzędu', 'inne'];
+function pres(t) {
+  if (Array.isArray(t?.presidents)) return t.presidents;
+  const p = t?.offices?.prezydent;   // zgodność ze starszym zapisem (offices.prezydent)
+  return p?.postac ? [{ id: 'p0', postac: p.postac, gracz: p.gracz || '', club: p.club || '', from: t.from || '', to: '', powod: '' }] : [];
+}
+const curPres = t => [...pres(t)].reverse().find(p => !p.to) || null;
+const savePres = (t, list) => DB.update('terms', t.id, { presidents: list });
+function presPanel(t) {
+  const all = pres(t), cur = curPres(t), past = all.filter(p => p.id !== cur?.id).reverse(), st = isStaff();
+  return `<section class="panel"><div class="ph"><h2>Prezydent Rzeczypospolitej Polskiej</h2>${st ? `<div class="btns"><button class="btn small primary" data-act="presNew">+ Nowy Prezydent RP</button>${all.length ? '<button class="btn small" data-act="presEdit">Edytuj historię</button>' : ''}</div>` : ''}</div><div class="pb">
+    ${cur ? `<div style="font-size:17px">${person(cur)}</div><div class="small muted">urzęduje od ${fmtDate(cur.from)}</div>` : '<div class="empty" style="padding:8px">Urząd nie jest obsadzony.</div>'}
+    ${past.length ? `<details style="margin-top:10px" open><summary class="small"><b>Poprzedni prezydenci w tej kadencji (${past.length})</b></summary><table class="tbl small"><tr><th>Postać</th><th>Okres</th><th>Koniec urzędu</th></tr>${past.map(p => `<tr><td>${person(p, true, p.to)}</td><td>${period(p.from, p.to)}</td><td>${esc(p.powod || '—')}</td></tr>`).join('')}</table></details>` : ''}
+  </div></section>`;
+}
+function presNewModal(t) {
+  const cur = curPres(t), co = clubOpts(t);
+  openModal({
+    title: 'Nowy Prezydent Rzeczypospolitej Polskiej', submit: 'Zapisz',
+    body: `${cur ? `<p class="small">Obecny prezydent (<b>${esc(cur.postac)}</b>) zakończy urzędowanie w dniu objęcia urzędu przez następcę i zostanie zapisany w historii kadencji.</p>${selectF('Powód zakończenia urzędu przez poprzednika', 'powod', PRES_END.map(x => [x, x]), 'upływ kadencji')}` : ''}
+    <div class="frow">${field('Postać', 'postac', '', 'required')}${field('Gracz', 'gracz', '', 'list="dl-users"')}${selectF('Klub / zaplecze', 'club', [['', '—'], ...co], '')}</div>
+    ${field('Data objęcia urzędu (zaprzysiężenia)', 'from', today(), 'type="date"')}`,
+    async onSubmit(f) {
+      const postac = fv(f, 'postac'), d = fv(f, 'from') || today();
+      if (!postac) { toast('Podaj nowego prezydenta.', 'err'); return false; }
+      const list = pres(t).map(p => p.id === cur?.id ? { ...p, to: d, powod: fv(f, 'powod') } : p);
+      list.push({ id: pid(), postac, gracz: fv(f, 'gracz'), club: fv(f, 'club'), from: d, to: '', powod: '' });
+      await savePres(t, list); toast('Zapisano nowego Prezydenta RP.');
+    }
+  });
+}
+function presEditModal(t) {
+  const cols = [{ k: 'postac', label: 'Postać' }, { k: 'gracz', label: 'Gracz', list: true }, { k: 'club', label: '— klub —', options: clubOpts(t) }, { k: 'from', label: 'Od', type: 'date' }, { k: 'to', label: 'Do', type: 'date' }, { k: 'powod', label: 'Powód zakończenia urzędu' }];
+  openModal({
+    title: 'Historia urzędu Prezydenta RP', wide: true,
+    body: `<p class="small muted">Prezydent bez daty „do” jest obecnym prezydentem. Kolejność: od najstarszego.</p>${rowsEditor('pres', cols, pres(t))}`,
+    async onSubmit(f) {
+      const old = pres(t);
+      await savePres(t, readRows(f, 'pres').map((r, i) => ({ id: old[i]?.id || pid(), ...r }))); toast('Zapisano historię urzędu.');
+    }
+  });
+}
+
 /* ---------- kluby ---------- */
 function clubModal(c) {
   const t = curTerm(), st = isStaff();
@@ -1027,12 +1087,14 @@ function clubModal(c) {
       <div class="frow">${field('Mandaty w Sejmie', 'seatsSejm', c?.seatsSejm ?? 0, `type="number" min="0" ${st ? '' : 'disabled'}`)}${field('Mandaty w Senacie', 'seatsSenat', c?.seatsSenat ?? 0, `type="number" min="0" ${st ? '' : 'disabled'}`)}
       ${st ? selectF('Klubem gra (zarządca)', 'owner', S.d.users.filter(u => u.role !== 'obywatel').map(u => [u.id, u.nick]), c?.owner || uid()) : ''}</div>
       ${!st ? '<p class="muted small">Liczbę mandatów ustala Prezydent lub Marszałek.</p>' : ''}
+      ${c ? `<div class="frow">${field('Data zmiany nazwy / barw (w grze) – zapisze się w historii klubu, jeśli je zmienisz', 'renameAt', today(), 'type="date"')}</div>` : ''}
       <fieldset><legend>Przewodniczący klubu</legend><div class="frow">${field('Postać', 'l_postac', c?.leader?.postac)}${field('Gracz', 'l_gracz', c?.leader?.gracz, 'list="dl-users"')}</div></fieldset>
       <fieldset><legend>Postacie w klubie</legend>${rowsEditor('members', [{ k: 'postac', label: 'Postać' }, { k: 'gracz', label: 'Gracz', list: true }, { k: 'funkcja', label: 'Funkcja (opcjonalnie)' }], c?.members || [])}</fieldset>`,
     async onSubmit(f) {
       const d = { name: fv(f, 'name'), short: fv(f, 'short') || fv(f, 'name').slice(0, 6), type: fv(f, 'type'), color: fv(f, 'color'), leader: { postac: fv(f, 'l_postac'), gracz: fv(f, 'l_gracz') }, members: readRows(f, 'members') };
       if (!d.name) { toast('Podaj nazwę klubu.', 'err'); return false; }
       if (st) { d.seatsSejm = num(fv(f, 'seatsSejm')); d.seatsSenat = num(fv(f, 'seatsSenat')); d.owner = fv(f, 'owner') || uid(); }
+      if (c && (c.name !== d.name || (c.short || '') !== d.short || (c.color || '') !== d.color)) d.history = [...(c.history || []), { name: c.name, short: c.short || '', color: c.color || '', until: fv(f, 'renameAt') || today() }];
       if (c) await DB.update('clubs', c.id, d);
       else await DB.add('clubs', { seatsSejm: 0, seatsSenat: 0, ...d, owner: d.owner || uid(), termId: t.id, createdAt: Date.now() });
       toast('Zapisano klub.');
@@ -1071,7 +1133,7 @@ function quorumModal(s) {
     },
     async onSubmit(f) {
       const present = {}; let total2 = 0; gs.forEach(g => { const v = Math.min(g.seats, num(f.elements['p_' + g.id].value)); present[g.id] = v; total2 += v; });
-      await DB.update('sittings', s.id, { quorum: { present, total: total2, required: req, ok: total2 >= req, at: Date.now() } });
+      await DB.update('sittings', s.id, { quorum: { present, total: total2, required: req, ok: total2 >= req, at: Date.now(), groups: snapG(gs) } });
       toast(total2 >= req ? 'Kworum jest.' : 'Brak kworum!');
     }
   });
@@ -1097,7 +1159,7 @@ function voteModal(ctx, v) {
 }
 function resultsModal(v) {
   const t = S.d.terms.find(x => x.id === v.termId), com = v.kind === 'committee' ? comById(v.committeeId) : null;
-  const gs = com ? comGroups(com) : groups(t, v.chamber), R = v.results || {};
+  const gs = voteGroups(v), R = v.results || {};
   const who = com ? 'członków komisji' : v.chamber === 'senat' ? 'senatorów' : 'posłów';
   const inp = (g, k) => `<input type="number" min="0" max="${g.seats}" name="${k}_${g.id}" value="${num(R[g.id]?.[k])}">`;
   openModal({
@@ -1120,7 +1182,7 @@ function resultsModal(v) {
     },
     async onSubmit(f) {
       const bad = [...f.querySelectorAll('.left.bad')]; if (bad.length) { toast(com ? 'Suma głosów w klubie przekracza liczbę jego członków w komisji.' : 'Suma głosów w klubie przekracza liczbę mandatów.', 'err'); return false; }
-      await DB.update('votes', v.id, { results: readRes(f) }); toast('Zapisano głosy.');
+      await DB.update('votes', v.id, { results: readRes(f), groups: snapG(gs) }); toast('Zapisano głosy.');
     }
   });
   function readRes(f) { const r = {}; gs.forEach(g => r[g.id] = { za: num(f.elements['za_' + g.id].value), przeciw: num(f.elements['przeciw_' + g.id].value), wstrz: num(f.elements['wstrz_' + g.id].value) }); return r; }
@@ -2129,7 +2191,22 @@ const ACT = {
   // kluby
   newClub: () => need(isPosel()) && (curTerm() ? clubModal() : toast('Najpierw utwórz kadencję.', 'err')),
   editClub: d => { const c = clubById(d.id); need(c && canClub(c)) && clubModal(c); },
-  delClub: d => { const c = clubById(d.id); need(c && canClub(c)) && confirmDo(`Rozwiązać ${c.name}?`, () => DB.remove('clubs', c.id), 'Klub rozwiązany.'); },
+  delClub: d => {
+    const c = clubById(d.id); if (!need(c && canClub(c))) return;
+    openModal({ title: `Rozwiązanie: ${c.name}`, submit: 'Rozwiąż klub',
+      body: `<p>Klub trafi do archiwum. Jego nazwa zostanie widoczna w dawnych głosowaniach, a jego posłowie i senatorowie będą odtąd liczeni jako niezrzeszeni.</p>${field('Data rozwiązania (w grze)', 'at', today(), 'type="date"')}`,
+      async onSubmit(f) { await DB.update('clubs', c.id, { dissolved: true, dissolvedAt: fv(f, 'at') || today() }); toast('Klub rozwiązany i przeniesiony do archiwum.'); } });
+  },
+  restoreClub: d => need(isStaff()) && DB.update('clubs', d.id, { dissolved: false, dissolvedAt: '' }).then(() => toast('Przywrócono klub.')).catch(e => toast(errMsg(e), 'err')),
+  purgeClub: d => { const c = clubById(d.id); need(isStaff()) && confirmDo(`Usunąć ${c.name} na stałe? Głosowania z utrwalonym składem zachowają jego nazwę.`, () => DB.remove('clubs', c.id), 'Usunięto klub.'); },
+  presNew: () => need(isStaff()) && presNewModal(curTerm()),
+  presEdit: () => need(isStaff()) && presEditModal(curTerm()),
+  snapAll: async () => {
+    if (!need(isPrez())) return;
+    const todo = S.d.votes.filter(v => !v.groups && (v.kind !== 'committee' || comByClub(comById(v.committeeId))));
+    if (!confirm(`Utrwalić obecne nazwy i skład klubów w ${todo.length} dotychczasowych głosowaniach? Zrób to przed zmianą nazw klubów.`)) return;
+    try { for (const v of todo) await DB.update('votes', v.id, { groups: snapGroups(v) }); toast(`Utrwalono skład klubów w ${todo.length} głosowaniach.`); } catch (e) { toast(errMsg(e), 'err'); }
+  },
   // posiedzenia
   newSitting: () => need(isStaff()) && sittingModal(),
   openSitting: d => { S.sittingId = d.id; render(); scrollTo(0, 0); },
@@ -2165,7 +2242,7 @@ const ACT = {
   voteStatus: async d => {
     const v = voteBy(d.id); const com = v.committeeId && S.d.committees.find(c => c.id === v.committeeId);
     if (!need(v.kind === 'committee' ? canCom(com) : isStaff())) return;
-    try { await DB.update('votes', v.id, d.v === 'zamknięte' ? { status: 'zamknięte', closedAt: Date.now() } : { status: 'otwarte' }); if (d.v === 'zamknięte') showBoard(v.id); } catch (e) { toast(errMsg(e), 'err'); }
+    try { await DB.update('votes', v.id, d.v === 'zamknięte' ? { status: 'zamknięte', closedAt: Date.now(), ...(v.groups ? {} : { groups: snapGroups(v) }) } : { status: 'otwarte' }); if (d.v === 'zamknięte') showBoard(v.id); } catch (e) { toast(errMsg(e), 'err'); }
   },
   delVote: d => { const v = voteBy(d.id); const com = v.committeeId && S.d.committees.find(c => c.id === v.committeeId); need(v.kind === 'committee' ? canCom(com) : isStaff()) && confirmDo('Usunąć głosowanie?', () => DB.remove('votes', v.id), 'Usunięto.'); },
   board: d => showBoard(d.id),
