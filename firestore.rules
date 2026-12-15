@@ -79,6 +79,12 @@ service cloud.firestore {
       allow write: if isPrez();
     }
 
+    // Dziennik Ustaw i Monitor Polski – publikują Prezydent i Marszałek.
+    match /journal/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
     // Głosowania (plenarne i komisyjne).
     function isChair(data) {
       return signed() && data.get('kind', '') == 'committee'

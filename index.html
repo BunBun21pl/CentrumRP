@@ -320,7 +320,7 @@ body.ticker-on main{padding-bottom:70px}
 /* Konfiguracja Firebase jest w osobnym pliku: firebase-config.js */
 const firebaseConfig = window.FIREBASE_CONFIG || {};
 const DEMO = !firebaseConfig.apiKey || String(firebaseConfig.apiKey).startsWith('TWOJ');
-const COLS = ['users','terms','clubs','sittings','votes','committees','settings','elections','districtMaps'];
+const COLS = ['users','terms','clubs','sittings','votes','committees','settings','elections','districtMaps','journal'];
 
 /* ============================ NARZĘDZIA ============================ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -455,7 +455,11 @@ function demoSeed() {
     e3: { type: 'referendum', title: 'Referendum ogólnokrajowe 1992', date: '1992-06-14', published: '1992-06-18', uprawnieni: 27600000, frekwencja: 42.1, signed: '', notes: '', createdAt: now, questions: [{ q: 'Czy jest Pan/Pani za przyjęciem nowej Konstytucji Rzeczypospolitej Polskiej?', tak: '61.4', nie: '38.6' }] }
   };
   const districtMaps = { m91: { name: 'Ordynacja 1991 (przykład)', from: '1991', to: '1991', desc: 'Przykładowa mapa – uzupełnij siedziby i mandaty okręgów.', method: 'hare', thr: 0, thrK: 0, natSeats: 69, natThr: 5, natMethod: 'msl', districts: genDistricts(37, 391), createdAt: now } };
-  return { cols: { users, terms, clubs, sittings, votes, committees, elections, districtMaps, settings: { global: { theme: 'y90' } }, meta: { bootstrap: { owner: 'uP' } } }, auth };
+  const journal = {
+    j1: { type: 'ustawa', journal: 'DU', organ: '', actDate: '1991-12-20', pubDate: '1992-01-03', przedm: 'o samorządzie gminnym', title: 'Ustawa z dnia 20 grudnia 1991 r. o samorządzie gminnym', year: 1992, nr: 1, poz: 1, link: '', status: 'obowiazuje', voteId: '', notes: '', createdAt: now },
+    j2: { type: 'uchwala', journal: 'MP', organ: 'Sejmu Rzeczypospolitej Polskiej', actDate: '1991-11-25', pubDate: '1991-11-27', przedm: 'w sprawie wyboru Marszałka Sejmu', title: 'Uchwała Sejmu Rzeczypospolitej Polskiej z dnia 25 listopada 1991 r. w sprawie wyboru Marszałka Sejmu', year: 1991, nr: 40, poz: 280, link: '', status: 'obowiazuje', voteId: 'v1', notes: '', createdAt: now }
+  };
+  return { cols: { users, terms, clubs, sittings, votes, committees, elections, districtMaps, journal, settings: { global: { theme: 'y90' } }, meta: { bootstrap: { owner: 'uP' } } }, auth };
 }
 
 /* ============================ STAN APLIKACJI ============================ */
@@ -614,7 +618,7 @@ function hemicycle(gs, total, label) {
 
 /* ============================ RENDEROWANIE ============================ */
 const TABS = [
-  ['centrum', 'Centrum'], ['posiedzenia', 'Posiedzenia'], ['komisje', 'Prace komisyjne'], ['glosowania', 'Wyniki głosowań'],
+  ['centrum', 'Centrum'], ['posiedzenia', 'Posiedzenia'], ['komisje', 'Prace komisyjne'], ['glosowania', 'Wyniki głosowań'], ['dziennik', 'Dz.U. i M.P.'],
   ['kluby', 'Kluby i koła'], ['pkw', 'PKW'], ['wieczor', 'Wieczór wyborczy', () => isPrez() || nightOn()], ['kadencje', 'Kadencje'], ['admin', 'Administracja', () => isPrez()]
 ];
 function render() {
@@ -632,7 +636,7 @@ function render() {
   if (!vis.find(x => x[0] === S.tab)) S.tab = 'centrum';
   $('#tabs').innerHTML = vis.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-id="${k}">${k === 'wieczor' && nightOn() ? '<span style="color:#d0021b">●</span> ' : ''}${l}</button>`).join('');
   $('#dl-users').innerHTML = S.d.users.map(u => `<option value="${esc(u.nick)}">`).join('');
-  const V = { centrum: viewCentrum, posiedzenia: viewSittings, komisje: viewCommittees, glosowania: viewVotes, kluby: viewClubs, pkw: viewPKW, wieczor: viewNight, kadencje: viewTerms, admin: viewAdmin }[S.tab];
+  const V = { centrum: viewCentrum, posiedzenia: viewSittings, komisje: viewCommittees, glosowania: viewVotes, kluby: viewClubs, dziennik: viewJournal, pkw: viewPKW, wieczor: viewNight, kadencje: viewTerms, admin: viewAdmin }[S.tab];
   $('#view').innerHTML = V();
   renderTicker(); syncNightTimer();
 }
@@ -738,6 +742,8 @@ function voteCard(v, manage) {
   <div class="btns" style="margin-top:6px">
     <button class="btn small" data-act="board" data-id="${v.id}">Tablica wyników</button>
     <button class="btn small" data-act="dlBoard" data-id="${v.id}">⬇ PNG</button>
+    ${journalFor(v).map(e => `<button class="btn small" data-act="jOpen" data-id="${e.id}">📕 ${esc(cite(e))}</button>`).join('')}
+    ${manage && v.status === 'zamknięte' && outcome(v).code === 'ok' && !journalFor(v).length ? `<button class="btn small" data-act="jFromVote" data-id="${v.id}">📕 Opublikuj w Dz.U. / M.P.</button>` : ''}
     ${manage ? `${v.kind !== 'committee' ? `<button class="btn small primary" data-act="enterResults" data-id="${v.id}">Wprowadź głosy klubów</button>` : ''}
       ${v.status === 'otwarte' ? `<button class="btn small" data-act="voteStatus" data-id="${v.id}" data-v="zamknięte">Zamknij głosowanie</button>` : `<button class="btn small" data-act="voteStatus" data-id="${v.id}" data-v="otwarte">Otwórz ponownie</button>`}
       <button class="btn small" data-act="editVote" data-id="${v.id}">Edytuj</button>
@@ -2159,6 +2165,120 @@ function viewScript(s, t) {
 }
 function scrLive() { const s = S.d.sittings.find(x => x.id === S.scr?.sid), p = $('#scrPrev'); if (s && p) p.innerHTML = scrHtml(scrBuild(s, S.scr.items)); }
 
+/* ============================ DZIENNIK USTAW I MONITOR POLSKI ============================ */
+// Wzory dokumentów (Google Docs) – podmień linki, jeśli zmienisz wzory
+const WZORY = {
+  ustawa: 'https://docs.google.com/document/d/1SadCEtOuv6FCcUglNyedOJKTivwgWVMq7hUnfrSGsko/edit',
+  uchwala: 'https://docs.google.com/document/d/1aO0UG1ElxCysLAxOgTeQK5qt07-UnhHu_GPlyEysurM/edit?usp=drive_link',
+  rozporzadzenie: 'https://docs.google.com/document/d/1_tFFKLD6EIBUClg9ofvm9VPXITA6CW0axHjZXf_x-cU/edit?usp=drive_link',
+  zarzadzenie: 'https://docs.google.com/document/d/1lfT0DrT8lT2XzfD7-1fWO9pIRROHYbX006OLiLBwDhQ/edit?usp=drive_link',
+  postanowienie: 'https://docs.google.com/document/d/1lfT0DrT8lT2XzfD7-1fWO9pIRROHYbX006OLiLBwDhQ/edit?usp=drive_link'
+};
+const JOURNALS = { DU: 'Dziennik Ustaw', MP: 'Monitor Polski' };
+const JSHORT = { DU: 'Dz.U.', MP: 'M.P.' };
+// rodzaj aktu: [nazwa w tytule, domyślny dziennik, domyślny organ (dopełniacz)]
+const ACTS = {
+  ustawa: ['Ustawa', 'DU', ''],
+  rozporzadzenie: ['Rozporządzenie', 'DU', 'Rady Ministrów'],
+  uchwala: ['Uchwała', 'MP', 'Sejmu Rzeczypospolitej Polskiej'],
+  zarzadzenie: ['Zarządzenie', 'MP', 'Prezydenta Rzeczypospolitej Polskiej'],
+  postanowienie: ['Postanowienie', 'MP', 'Prezydenta Rzeczypospolitej Polskiej'],
+  obwieszczenie: ['Obwieszczenie', 'MP', ''],
+  inne: ['', 'MP', '']
+};
+const ACT_LABEL = { ustawa: 'Ustawa', rozporzadzenie: 'Rozporządzenie', uchwala: 'Uchwała', zarzadzenie: 'Zarządzenie', postanowienie: 'Postanowienie', obwieszczenie: 'Obwieszczenie', inne: 'Inny akt' };
+const JSTATUS = { obowiazuje: 'obowiązuje', zmieniony: 'zmieniony', uchylony: 'uchylony', nieobowiazujacy: 'wygasł / nieobowiązujący' };
+const MIES = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+const dataSlownie = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[3]} ${MIES[+m[2] - 1]} ${m[1]} r.` : '…'; };
+const cite = e => `${JSHORT[e.journal] || ''} z ${e.year || '…'} r. Nr ${e.nr || '…'}, poz. ${e.poz || '…'}`;
+const actTitle = (type, organ, actDate, przedm) => { const [n] = ACTS[type] || ['']; return [n, n && organ ? organ : '', `z dnia ${dataSlownie(actDate)}`, przedm].filter(Boolean).join(' ').replace(/^z dnia/, 'Z dnia'); };
+const goodUrl = u => /^https?:\/\//i.test(String(u || '').trim());
+// następny numer i pozycja: pozycje kolejno w roku; nowy numer dziennika przy nowej dacie ogłoszenia
+function nextPos(journal, year, pubDate, exceptId) {
+  const es = S.d.journal.filter(e => e.journal === journal && num(e.year) === num(year) && e.id !== exceptId).sort((a, b) => num(b.poz) - num(a.poz));
+  const last = es[0];
+  return { poz: (last ? num(last.poz) : 0) + 1, nr: !last ? 1 : (pubDate && last.pubDate && pubDate !== last.pubDate ? Math.max(...es.map(e => num(e.nr))) + 1 : num(last.nr) || 1) };
+}
+const journalFor = v => S.d.journal.filter(e => e.voteId === v.id);
+
+S.jf = { j: 'all', type: 'all', year: 'all', q: '' };
+function viewJournal() {
+  let es = [...S.d.journal];
+  const years = [...new Set(es.map(e => num(e.year)).filter(Boolean))].sort((a, b) => b - a);
+  if (S.jf.j !== 'all') es = es.filter(e => e.journal === S.jf.j);
+  if (S.jf.type !== 'all') es = es.filter(e => e.type === S.jf.type);
+  if (S.jf.year !== 'all') es = es.filter(e => num(e.year) === num(S.jf.year));
+  if (S.jf.q) { const q = S.jf.q.toLowerCase(); es = es.filter(e => (e.title + ' ' + cite(e) + ' ' + (e.notes || '')).toLowerCase().includes(q)); }
+  es.sort((a, b) => num(b.year) - num(a.year) || (a.journal || '').localeCompare(b.journal || '') || num(b.poz) - num(a.poz));
+  const f = (k, l) => `<button class="btn small ${S.jf.j === k ? 'primary' : ''}" data-act="jfilter" data-k="j" data-v="${k}">${l}</button>`;
+  return `<section class="panel"><div class="ph"><h2>Dziennik Ustaw i Monitor Polski</h2>${isStaff() ? '<button class="btn primary" data-act="jNew">+ Nowa pozycja</button>' : ''}</div>
+  <div class="pb" style="padding-bottom:0"><div class="btns">${f('all', 'Wszystko')}${f('DU', 'Dziennik Ustaw')}${f('MP', 'Monitor Polski')}
+    <select data-jf="type" style="width:auto"><option value="all">wszystkie rodzaje aktów</option>${Object.entries(ACT_LABEL).map(([k, l]) => `<option value="${k}" ${S.jf.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <select data-jf="year" style="width:auto"><option value="all">wszystkie lata</option>${years.map(y => `<option value="${y}" ${String(S.jf.year) === String(y) ? 'selected' : ''}>${y}</option>`).join('')}</select>
+    <input id="jq" placeholder="Szukaj w tytułach…" value="${esc(S.jf.q)}" style="width:200px"></div></div>
+  ${es.length ? `<div style="overflow:auto"><table class="tbl" style="margin-top:10px"><tr><th>Publikacja</th><th>Tytuł aktu</th><th>Ogłoszono</th><th>Status</th><th></th></tr>
+  ${es.map(e => `<tr class="click" data-act="jOpen" data-id="${e.id}"><td style="white-space:nowrap"><b>${esc(cite(e))}</b><div class="small muted">${JOURNALS[e.journal] || ''}</div></td>
+    <td>${esc(e.title)}${e.notes ? `<div class="small muted">${esc(e.notes)}</div>` : ''}</td><td class="small">${fmtDate(e.pubDate)}</td>
+    <td><span class="badge ${e.status === 'uchylony' || e.status === 'nieobowiazujacy' ? 'b-no' : e.status === 'zmieniony' ? 'b-q' : 'b-ok'}">${JSTATUS[e.status] || 'obowiązuje'}</span></td>
+    <td>${goodUrl(e.link) ? `<a class="btn small" href="${esc(e.link)}" target="_blank" rel="noopener" data-stop>📄 Tekst</a>` : ''}</td></tr>`).join('')}</table></div>`
+    : '<div class="empty">Brak pozycji.</div>'}</section>`;
+}
+function journalModal(e, pre) {
+  const x = e || pre || {}, type0 = x.type || 'ustawa', [, j0, org0] = ACTS[type0];
+  const pub0 = x.pubDate || x.actDate || today(), y0 = x.year || pub0.slice(0, 4), np = nextPos(x.journal || j0, y0, pub0, e?.id);
+  const vs = S.d.votes.filter(v => v.status === 'zamknięte' && outcome(v).code === 'ok').sort((a, b) => (b.closedAt || 0) - (a.closedAt || 0));
+  openModal({
+    title: e ? 'Edycja pozycji' : 'Nowa pozycja w Dzienniku Ustaw / Monitorze Polskim', wide: true, submit: e ? 'Zapisz' : 'Opublikuj',
+    body: `<div class="frow">${selectF('Rodzaj aktu', 'type', Object.entries(ACT_LABEL), type0)}${selectF('Dziennik', 'journal', Object.entries(JOURNALS), x.journal || j0)}${field('Organ wydający (dopełniacz)', 'organ', x.organ ?? org0)}</div>
+    <div class="frow">${field('Data aktu (uchwalenia / wydania)', 'actDate', x.actDate || '', 'type="date"')}${field('Data ogłoszenia', 'pubDate', pub0, 'type="date"')}</div>
+    ${field('Przedmiot aktu, np. „o samorządzie terytorialnym” albo „w sprawie …”', 'przedm', x.przedm || '')}
+    ${field('Pełny tytuł (tworzy się sam – możesz go poprawić)', 'title', x.title || '')}
+    <fieldset><legend>Numeracja – <b id="jCite"></b></legend><div class="frow">${field('Rok', 'year', y0, 'type="number" min="1900"')}${field('Nr', 'nr', x.nr ?? np.nr, 'type="number" min="1"')}${field('Pozycja', 'poz', x.poz ?? np.poz, 'type="number" min="1"')}</div>
+      <label class="f small"><input type="checkbox" name="auto" ${e ? '' : 'checked'} style="width:auto"> Numeruj automatycznie (kolejna pozycja w roku; nowy numer dziennika przy nowej dacie ogłoszenia)</label></fieldset>
+    <div class="frow">${field('Link do tekstu (Google Docs)', 'link', x.link || '', 'type="url" placeholder="https://docs.google.com/document/d/…"')}${selectF('Status', 'status', Object.entries(JSTATUS), x.status || 'obowiazuje')}</div>
+    <p class="small" id="jWzor" style="margin-top:-4px"></p>
+    <div class="frow">${selectF('Powiązane głosowanie (opcjonalnie)', 'voteId', [['', '—'], ...vs.map(v => [v.id, `${voteWhere(v)} · ${v.title}`])], x.voteId || '')}${field('Uwagi (np. zmieniony przez …, uchyla …)', 'notes', x.notes || '')}</div>`,
+    onMount(f) {
+      let titleEdited = !!(e && e.title);
+      const g = n => f.elements[n];
+      g('title').addEventListener('input', () => titleEdited = true);
+      const upd = ev => {
+        const n = ev?.target?.name;
+        if (n === 'type') { const [, j, o] = ACTS[g('type').value]; g('journal').value = j; g('organ').value = o; }
+        if (n === 'pubDate' && g('pubDate').value) g('year').value = g('pubDate').value.slice(0, 4);
+        if (g('auto').checked && ['type', 'journal', 'pubDate', 'year', 'auto'].includes(n)) { const p = nextPos(g('journal').value, g('year').value, g('pubDate').value, e?.id); g('nr').value = p.nr; g('poz').value = p.poz; }
+        if (!titleEdited || n === 'type') { g('title').value = actTitle(g('type').value, fv(f, 'organ'), g('actDate').value, fv(f, 'przedm')); if (n === 'type') titleEdited = false; }
+        $('#jCite').textContent = cite({ journal: g('journal').value, year: g('year').value, nr: g('nr').value, poz: g('poz').value });
+        const w = WZORY[g('type').value]; $('#jWzor').innerHTML = w ? `Wzór dokumentu: <a href="${esc(w)}" target="_blank" rel="noopener">${ACT_LABEL[g('type').value]} – szablon w Google Docs</a> (skopiuj go, uzupełnij i wklej link powyżej).` : '';
+        if (n === 'voteId' && g('voteId').value && !fv(f, 'przedm')) { const v = voteBy(g('voteId').value), m = /\b(o|w sprawie)\s.+$/i.exec(v?.title || ''); if (m) { g('przedm').value = m[0].replace(/\s*[–-]\s*(I|II|III).*$/i, ''); upd({ target: { name: 'przedm' } }); } }
+      };
+      f.addEventListener('input', upd); f.addEventListener('change', upd); upd({ target: { name: e ? '' : 'auto' } });
+    },
+    async onSubmit(f) {
+      const d = { type: fv(f, 'type'), journal: fv(f, 'journal'), organ: fv(f, 'organ'), actDate: fv(f, 'actDate'), pubDate: fv(f, 'pubDate'), przedm: fv(f, 'przedm'), title: fv(f, 'title'), year: num(fv(f, 'year')), nr: num(fv(f, 'nr')), poz: num(fv(f, 'poz')), link: fv(f, 'link'), status: fv(f, 'status'), voteId: fv(f, 'voteId'), notes: fv(f, 'notes') };
+      if (!d.title) { toast('Podaj tytuł aktu.', 'err'); return false; }
+      if (d.link && !goodUrl(d.link)) { toast('Link musi zaczynać się od https://', 'err'); return false; }
+      const dup = S.d.journal.find(x => x.id !== e?.id && x.journal === d.journal && num(x.year) === d.year && num(x.poz) === d.poz);
+      if (dup && !confirm(`Pozycja ${cite(d)} jest już zajęta przez: ${dup.title}. Zapisać mimo to?`)) return false;
+      if (e) await DB.update('journal', e.id, d); else await DB.add('journal', { ...d, createdAt: Date.now() });
+      toast(`${e ? 'Zapisano' : 'Opublikowano'}: ${cite(d)}`);
+    }
+  });
+}
+function journalView(e) {
+  const v = e.voteId ? voteBy(e.voteId) : null;
+  openModal({
+    title: cite(e), wide: true,
+    body: `<div class="obw" style="max-width:none;padding:22px 28px"><div class="oh" style="margin-bottom:10px"><div class="pkw">${(JOURNALS[e.journal] || '').toUpperCase()}</div><h3 style="font-size:19px;letter-spacing:.04em;text-transform:none">${esc(cite(e))}</h3></div>
+      <p style="font-size:16px;text-align:center;margin:12px 0"><b>${esc(e.title)}</b></p>
+      <table><tr><th>Rodzaj aktu</th><td>${ACT_LABEL[e.type] || '—'}</td></tr><tr><th>Data aktu</th><td>${e.actDate ? fmtDate(e.actDate) : '—'}</td></tr><tr><th>Data ogłoszenia</th><td>${fmtDate(e.pubDate)}</td></tr>
+      <tr><th>Status</th><td>${JSTATUS[e.status] || 'obowiązuje'}</td></tr>${v ? `<tr><th>Głosowanie</th><td>${esc(voteWhere(v))}: ${esc(v.title)} – ${outcome(v).label}</td></tr>` : ''}${e.notes ? `<tr><th>Uwagi</th><td>${esc(e.notes)}</td></tr>` : ''}</table></div>
+    <div class="btns" style="margin-top:12px">${goodUrl(e.link) ? `<a class="btn primary" href="${esc(e.link)}" target="_blank" rel="noopener">📄 Otwórz tekst w Google Docs</a>` : '<span class="muted small">Brak linku do tekstu.</span>'}
+      <button type="button" class="btn" data-act="jCopy" data-id="${e.id}" data-v="cite">📋 Kopiuj publikator</button><button type="button" class="btn" data-act="jCopy" data-id="${e.id}" data-v="md">📋 Kopiuj na Discord</button>
+      ${isStaff() ? `<button type="button" class="btn" data-act="jEdit" data-id="${e.id}">Edytuj</button><button type="button" class="btn danger" data-act="jDel" data-id="${e.id}">Usuń</button>` : ''}</div>`
+  });
+}
+
 /* ============================ AKCJE ============================ */
 const need = (ok, msg = 'Brak uprawnień.') => { if (!ok) { toast(msg, 'err'); return false; } return true; };
 const confirmDo = async (q, fn, okMsg) => { if (!confirm(q)) return; try { await fn(); okMsg && toast(okMsg); } catch (e) { toast(errMsg(e), 'err'); } };
@@ -2246,6 +2366,15 @@ const ACT = {
   },
   delVote: d => { const v = voteBy(d.id); const com = v.committeeId && S.d.committees.find(c => c.id === v.committeeId); need(v.kind === 'committee' ? canCom(com) : isStaff()) && confirmDo('Usunąć głosowanie?', () => DB.remove('votes', v.id), 'Usunięto.'); },
   board: d => showBoard(d.id),
+  // Dziennik Ustaw i Monitor Polski
+  jNew: () => need(isStaff()) && journalModal(),
+  jOpen: d => { const e = S.d.journal.find(x => x.id === d.id); e && journalView(e); },
+  jEdit: d => { const e = S.d.journal.find(x => x.id === d.id); if (need(isStaff()) && e) { closeModal(); journalModal(e); } },
+  jDel: d => { const e = S.d.journal.find(x => x.id === d.id); need(isStaff()) && e && confirmDo(`Usunąć pozycję ${cite(e)}?`, async () => { await DB.remove('journal', e.id); closeModal(); }, 'Usunięto pozycję.'); },
+  jfilter: d => { S.jf[d.k] = d.v; render(); },
+  jCopy: async d => { const e = S.d.journal.find(x => x.id === d.id); if (!e) return; const txt = d.v === 'md' ? `**${cite(e)}**\n${e.title}${goodUrl(e.link) ? `\n${e.link}` : ''}` : cite(e); try { await navigator.clipboard.writeText(txt); toast('Skopiowano.'); } catch { toast('Przeglądarka zablokowała schowek.', 'err'); } },
+  jFromVote: d => { const v = voteBy(d.id); if (!need(isStaff()) || !v) return; const s = S.d.sittings.find(x => x.id === v.sittingId); const isUst = /ustaw/i.test(v.title), isUchw = /uchwał/i.test(v.title), m = /\b(o|w sprawie)\s.+$/i.exec(v.title || '');
+    journalModal(null, { type: isUst ? 'ustawa' : isUchw ? 'uchwala' : 'inne', journal: isUst ? 'DU' : 'MP', organ: isUst ? '' : isUchw ? (v.chamber === 'senat' ? 'Senatu Rzeczypospolitej Polskiej' : 'Sejmu Rzeczypospolitej Polskiej') : '', actDate: s?.date || '', voteId: v.id, przedm: m ? m[0].replace(/\s*[–-]\s*(I|II|III).*$/i, '') : '' }); },
   // PKW
   pkwTab: d => { S.pkwTab = d.v; S.electionId = null; render(); },
   efilter: d => { S.ef = d.v; render(); },
@@ -2385,12 +2514,14 @@ function downloadBoard(id, btn) {
   return downloadHtml(board(v), theme() === 'y90' ? 680 : 860, theme() === 'y90' ? '#e6dfcb' : '#dce6f3', `glosowanie-${v.number || ''}-${slug(v.title) || 'wynik'}.png`, btn);
 }
 document.addEventListener('click', e => {
+  if (e.target.closest('a[href]:not([data-act])')) return;
   const el = e.target.closest('[data-act]'); if (!el) return;
   const fn = ACT[el.dataset.act]; if (!fn) return;
   e.preventDefault(); fn(el.dataset, el);
 });
 document.addEventListener('change', async e => {
   if (e.target.id === 'termSel') { S.termId = e.target.value; localStorage.setItem('crp_term', S.termId); S.sittingId = S.committeeId = null; render(); }
+  if (e.target.dataset.jf) { S.jf[e.target.dataset.jf] = e.target.value; render(); return; }
   if (e.target.dataset.nclock !== undefined && e.target.value) { need(isPrez()) && nset({ clock: e.target.value }); return; }
   if (e.target.dataset.nspeed !== undefined) { need(isPrez()) && nset({ speed: e.target.value }); return; }
   if (e.target.dataset.ncount !== undefined) { need(isPrez()) && nightSetCount(e.target.dataset.ch, e.target.dataset.nr, e.target.value); return; }
@@ -2421,6 +2552,7 @@ document.addEventListener('input', e => {
   }
   else if (t.dataset.scoal) { S.scalc.coal[t.dataset.scoal] = t.checked; saveScalc(); scalcLive(); }
 });
+document.addEventListener('input', e => { if (e.target.id === 'jq') { S.jf.q = e.target.value; clearTimeout(S._jt); S._jt = setTimeout(() => { render(); const i = $('#jq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); } });
 document.addEventListener('input', e => { if (e.target.id === 'vq') { S.vf.q = e.target.value; clearTimeout(S._qt); S._qt = setTimeout(() => { render(); const i = $('#vq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== S.tab) { S.tab = h; S.sittingId = S.committeeId = null; render(); } });
