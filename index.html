@@ -238,6 +238,8 @@ body[data-theme="y2000"] .mhead{background:var(--head);color:#fff}
 .dtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px}
 .dtile{background:rgba(255,255,255,.08);border-left:5px solid #555;padding:3px 6px 4px;font-size:11px;line-height:1.35}
 .dtile .pc{height:4px;background:rgba(255,255,255,.15);margin-top:3px}.dtile .pc i{display:block;height:100%;background:#f5a623}
+.tvverdict{margin-top:12px;padding:10px 14px;border-radius:6px;background:rgba(245,166,35,.16);border:1px solid #f5a623;font-size:19px;font-weight:bold;text-align:center}
+.t90verd{margin:10px 0 4px;padding:6px 10px;border:2px solid #ffff55;color:#ffff55;font-weight:bold;font-size:18px;text-align:center;letter-spacing:.06em}
 #ticker{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#c8102e;color:#fff;font:bold 15px Tahoma,sans-serif;overflow:hidden;white-space:nowrap;height:32px;line-height:32px;display:none;box-shadow:0 -2px 8px rgba(0,0,0,.3)}
 #ticker.on{display:block}
 body.ticker-on main{padding-bottom:70px}
@@ -1745,7 +1747,7 @@ function nightSnapshot(withSejm, withSenat) {
   return out;
 }
 function nightPoll(n, ch, kind) {
-  const L = ch === 'sejm' ? n.sejm.lists : n.senat.units, amp = kind === 'exit' ? 2.2 : 0.9;
+  const L = ch === 'sejm' ? n.sejm.lists : n[ch].units, amp = kind === 'exit' ? 2.2 : 0.9;
   const raw = L.map(l => Math.max(0.1, l.pct + amp * hrand(n.seed + kind + ch + l.id) * (0.5 + l.pct / 40)));
   const k = L.reduce((a, l) => a + l.pct, 0) / (raw.reduce((a, b) => a + b, 0) || 1);
   return Object.fromEntries(L.map((l, i) => [l.id, raw[i] * k]));
@@ -1809,24 +1811,72 @@ function nightModel(n) {
     if (st) st.per.forEach((p, i) => { if (dv[i].c >= 100 || ph === 'koniec') p.win.forEach(w => sure[w.u]++); });
     M.senat = { L: U, nat, dv, counted, seats: st?.seats, per: st?.per, sure, total: sn.total, maj: Math.floor(sn.total / 2) + 1 };
   }
+  if (n.prez) {
+    const U = n.prez.units; let nat = null, dv = null, counted = 100;
+    if (ph === 'exit' || ph === 'late') { nat = nightPoll(n, 'prez', ph); dv = nightDist(n, 'prez', 'poll', nat); }
+    else if (ph === 'liczenie') {
+      dv = nightDist(n, 'prez', 'partial');
+      const cw = dv.reduce((a, x) => a + x.d.w * x.c / 100, 0); counted = 100 * cw;
+      nat = Object.fromEntries(U.map(u => [u.id, cw ? dv.reduce((a, x) => a + x.d.w * x.c / 100 * x.v[u.id], 0) / cw : 0]));
+      const t = sumV(nat) || 1; Object.keys(nat).forEach(k => nat[k] = 100 * nat[k] / t);
+    }
+    else if (ph === 'koniec') { dv = nightDist(n, 'prez', 'final'); nat = Object.fromEntries(U.map(u => [u.id, u.pct])); }
+    M.prez = { L: U, nat, dv, counted, round: n.prez.round || 1 };
+  }
   return M;
 }
 const lById = (L, id) => L.find(l => l.id === id) || { short: '?', color: '#888', name: '?' };
 const leaderOf = v => Object.entries(v).sort((a, b) => b[1] - a[1])[0]?.[0];
 
+
+/* ---------- wybory prezydenckie na wieczorze wyborczym ---------- */
+const pcDefault = () => [
+  { name: 'Kandydat A', short: 'A', komitet: 'Komitet A', color: '#1f5fbf', pct: 38, gosp: 5, swiat: 3, hist: 8, urb: 3 },
+  { name: 'Kandydat B', short: 'B', komitet: 'Komitet B', color: '#2f8a3a', pct: 24, gosp: -3, swiat: 6, hist: 1, urb: -8 },
+  { name: 'Kandydat C', short: 'C', komitet: 'Komitet C', color: '#c8102e', pct: 21, gosp: -5, swiat: -6, hist: -8, urb: 2 },
+  { name: 'Kandydat D', short: 'D', komitet: 'Komitet D', color: '#e08a00', pct: 17, gosp: 8, swiat: -4, hist: 5, urb: 8 }];
+S.pcand = (() => { try { const x = JSON.parse(localStorage.getItem('crp_pcand')); if (Array.isArray(x) && x.length) return x; } catch {} return pcDefault(); })();
+const savePc = () => { try { localStorage.setItem('crp_pcand', JSON.stringify(S.pcand)); } catch {} };
+S.nightKind = 'parl';
+const PCCOLS = [{ k: 'name', label: 'Kandydat (imię i nazwisko)' }, { k: 'short', label: 'Na ekranie (np. nazwisko)' }, { k: 'komitet', label: 'Komitet / poparcie' }, { k: 'color', label: 'Kolor', type: 'color' }, { k: 'pct', label: 'Wynik %', type: 'number' },
+  { k: 'gosp', label: 'Gosp.', type: 'signed' }, { k: 'swiat', label: 'Świat.', type: 'signed' }, { k: 'hist', label: 'PRL/Sol.', type: 'signed' }, { k: 'urb', label: 'Wieś/miasto', type: 'signed' }];
+// rozkład poparcia kandydatów na 49 województw – z porównania poglądów (jak w kalkulatorze Senatu)
+function prezSnapshot(rows, round, lam) {
+  const D = sen89();
+  const cs = rows.map((r, i) => ({ id: 'c' + i, name: r.name, short: r.short || String(r.name).trim().split(/\s+/).pop(), komitet: r.komitet || '', color: r.color || '#888888', pct: fl(r.pct), gosp: fl(r.gosp), swiat: fl(r.swiat), hist: fl(r.hist), urb: fl(r.urb) })).filter(c => c.name && c.pct > 0);
+  const tot = cs.reduce((a, c) => a + c.pct, 0) || 1; cs.forEach(c => c.pct = 100 * c.pct / tot);
+  const Wd = D.map(dW), W = Wd.reduce((a, b) => a + b, 0) || 1;
+  const s2 = D.map(d => cs.map(c => { let q = 0; AXES.forEach(([k]) => { const x = c[k] - fl(d[k]); q += x * x; }); return c.pct * Math.exp(-lam * q / 400); }));
+  const rowsTo100 = () => s2.forEach(row => { const t = row.reduce((a, b) => a + b, 0) || 1; row.forEach((v, j) => row[j] = 100 * v / t); });
+  for (let it = 0; it < 40; it++) { rowsTo100(); cs.forEach((c, j) => { let a = 0; s2.forEach((row, i) => a += Wd[i] * row[j]); a /= W; const f = a > 0 ? c.pct / a : 0; s2.forEach(row => row[j] *= f); }); }
+  rowsTo100();
+  return { round, units: cs.map(c => ({ id: c.id, name: c.name, short: c.short, komitet: c.komitet, color: c.color, pct: +c.pct.toFixed(3), need: 50 })),
+    districts: D.map((d, i) => ({ nr: d.nr, name: d.name, seats: d.seats, urb: fl(d.urb), w: +(Wd[i] / W).toFixed(6), v: Object.fromEntries(cs.map((c, j) => [c.id, +s2[i][j].toFixed(3)])) })) };
+}
+function prezVerdict(P, ph) {
+  const so = [...P.L].sort((a, b) => (P.nat[b.id] || 0) - (P.nat[a.id] || 0)), a = so[0], b = so[1], pa = P.nat[a?.id] || 0;
+  if (!a) return '';
+  const fin = ph === 'koniec', pre = ph === 'liczenie' ? 'Według wyników cząstkowych: ' : ph === 'exit' || ph === 'late' ? 'Prognoza: ' : '';
+  if (P.round === 2 || pa > 50) return fin ? `Prezydentem Rzeczypospolitej Polskiej wybrano: ${a.name}${P.round === 2 ? '' : ' – już w I turze'}` : `${pre}${ph === 'liczenie' ? 'prowadzi' : 'wygrywa'} ${a.name} (${fmtP(pa)})${P.round === 1 ? ' – bez II tury' : ''}`;
+  return fin ? `II tura: ${a.name} i ${b?.name || '…'}` : `${pre}II tura – ${a.name} i ${b?.name || '…'}`;
+}
+
 /* ---------- transmisja: styl lat 2000 ---------- */
 function night2k(n, M) {
-  const bars = (S2, thr) => { const max = Math.max(...S2.L.map(l => S2.nat[l.id] || 0), 1); return [...S2.L].sort((a, b) => (S2.nat[b.id] || 0) - (S2.nat[a.id] || 0)).map(l => `<div class="hb"><span>${esc(l.short)}</span><div class="bar"><i style="width:${(100 * (S2.nat[l.id] || 0) / max).toFixed(2)}%;background:linear-gradient(180deg,${esc(l.color)},${esc(l.color)})"></i>${thr ? `<span class="thr" style="left:${(100 * (l.need ?? 5) / max).toFixed(2)}%"></span>` : ''}</div><b>${fmtP(S2.nat[l.id] || 0)}</b></div>`).join(''); };
+  const bars = (S2, thr) => { const max = Math.max(...S2.L.map(l => S2.nat[l.id] || 0), 1, ...(thr ? S2.L.map(l => (l.need ?? 5) * 1.08) : [])); return [...S2.L].sort((a, b) => (S2.nat[b.id] || 0) - (S2.nat[a.id] || 0)).map(l => `<div class="hb"><span>${esc(l.short)}</span><div class="bar"><i style="width:${(100 * (S2.nat[l.id] || 0) / max).toFixed(2)}%;background:linear-gradient(180deg,${esc(l.color)},${esc(l.color)})"></i>${thr ? `<span class="thr" style="left:${(100 * (l.need ?? 5) / max).toFixed(2)}%"></span>` : ''}</div><b>${fmtP(S2.nat[l.id] || 0)}</b></div>`).join(''); };
   const seatsBlock = (S2, label) => { if (!S2.seats) return '<div class="small" style="opacity:.7">Za mało danych do prognozy mandatów.</div>'; const gs = [...S2.L].filter(l => S2.seats[l.id] > 0).sort((a, b) => S2.seats[b.id] - S2.seats[a.id]).map(l => ({ short: l.short, color: l.color, seats: S2.seats[l.id] })); return hemicycle(gs, S2.total, label) + `<div class="small" style="text-align:center;opacity:.8">Większość: ${S2.maj}</div>`; };
-  const phaseTxt = NPH2K[M.ph] + (M.ph === 'liczenie' && M.sejm ? ` – przeliczono ${fmtP(M.sejm.counted)} głosów` : M.ph === 'liczenie' && M.senat ? ` – przeliczono ${fmtP(M.senat.counted)}` : '');
+  const cnt = M.sejm || M.senat || M.prez;
+  const phaseTxt = NPH2K[M.ph] + (M.ph === 'liczenie' && cnt ? ` – przeliczono ${fmtP(cnt.counted)} głosów` : '');
   let body = '';
   if (M.ph === 'przed') body = `<div class="tvbig">Lokale wyborcze są jeszcze otwarte.<br><span>Pierwsze wyniki sondażu po zamknięciu lokali.</span></div>`;
   else body = `<div class="tvgrid">
     ${M.sejm ? `<div class="tvcard"><h3>Sejm – ${M.ph === 'koniec' ? 'wyniki' : M.ph === 'liczenie' ? 'wyniki cząstkowe' : 'sondaż'}</h3>${bars(M.sejm, true)}</div><div class="tvcard"><h3>Sejm – ${M.ph === 'koniec' ? 'podział mandatów' : 'prognoza mandatów'}</h3>${seatsBlock(M.sejm, 'posłów')}</div>` : ''}
+    ${M.prez && M.prez.nat ? `<div class="tvcard" style="grid-column:1/-1"><h3>Wybory Prezydenta RP – ${M.prez.round === 2 ? 'II tura' : 'I tura'} – ${M.ph === 'koniec' ? 'wyniki' : M.ph === 'liczenie' ? 'wyniki cząstkowe' : 'sondaż'}</h3>${bars(M.prez, true)}<div class="small" style="opacity:.75">Przerywana linia – 50% głosów</div><div class="tvverdict">${esc(prezVerdict(M.prez, M.ph))}</div></div>` : ''}
     ${M.senat ? `<div class="tvcard"><h3>Senat – ${M.ph === 'koniec' ? 'wyniki' : M.ph === 'liczenie' ? 'wyniki cząstkowe' : 'sondaż'}</h3>${bars(M.senat, false)}</div><div class="tvcard"><h3>Senat – ${M.ph === 'koniec' ? 'mandaty' : 'prognoza mandatów'}</h3>${seatsBlock(M.senat, 'senatorów')}${M.ph === 'liczenie' && M.senat.sure ? `<div class="small" style="text-align:center">Pewne mandaty: ${M.senat.L.filter(u => M.senat.sure[u.id]).map(u => `<span class="dot" style="background:${esc(u.color)}"></span>${esc(u.short)} ${M.senat.sure[u.id]}`).join(' · ') || '—'}</div>` : ''}</div>` : ''}
   </div>`;
   if (M.ph === 'liczenie' || M.ph === 'koniec') {
     if (M.sejm) body += `<div class="tvcard" style="margin-top:14px"><h3>Sejm – okręgi wyborcze</h3><div class="dtiles">${M.sejm.dv.map(x => { const ld = x.c > 0 || M.ph === 'koniec' ? lById(M.sejm.L, leaderOf(x.v)) : null; const ann = n.ann?.sejm?.[x.d.nr]; return `<div class="dtile" style="border-left-color:${esc(ld?.color || '#555')}"><b>${x.d.nr}. ${esc(x.d.name)}</b><div>${ld ? `prowadzi: <b>${esc(ld.short)}</b>` : '<i>brak danych</i>'}${ann ? ` · ${esc(ann)}` : ''}</div><div class="pc"><i style="width:${M.ph === 'koniec' ? 100 : x.c}%"></i></div></div>`; }).join('')}</div></div>`;
+    if (M.prez) body += `<div class="tvcard" style="margin-top:14px"><h3>Województwa – kto prowadzi</h3><div class="dtiles">${M.prez.dv.map(x => { const done = x.c >= 100 || M.ph === 'koniec'; const ld = x.c > 0 || done ? lById(M.prez.L, leaderOf(x.v)) : null; const t = sumV(x.v) || 1; const ann = n.ann?.prez?.[x.d.nr]; return `<div class="dtile" style="border-left-color:${esc(ld?.color || '#555')}"><b>${x.d.nr}. ${esc(x.d.name)}</b><div>${ld ? `${done ? 'wygrywa' : 'prowadzi'}: <b>${esc(ld.short)}</b> ${fmtP(100 * x.v[ld.id] / t)}` : '<i>brak danych</i>'}${ann ? ` · ${esc(ann)}` : ''}</div><div class="pc"><i style="width:${done ? 100 : x.c}%"></i></div></div>`; }).join('')}</div></div>`;
     if (M.senat) body += `<div class="tvcard" style="margin-top:14px"><h3>Senat – okręgi</h3><div class="dtiles">${M.senat.dv.map((x, i) => { const done = x.c >= 100 || M.ph === 'koniec'; const w = (x.c > 0 || done) ? M.senat.per[i].win : []; return `<div class="dtile" style="border-left-color:${esc(w[0] ? lById(M.senat.L, w[0].u).color : '#555')}"><b>${x.d.nr}. ${esc(x.d.name)}</b><div>${w.length ? w.map(o => `<i class="sq" style="background:${esc(lById(M.senat.L, o.u).color)};width:11px;height:11px"></i>`).join('') + (done ? ' <b>wybrani</b>' : ' prowadzą') : '<i>brak danych</i>'}</div><div class="pc"><i style="width:${done ? 100 : x.c}%"></i></div></div>`; }).join('')}</div></div>`;
   }
   return `<div class="tv2k"><div class="tvh"><span class="live">● NA ŻYWO</span><b style="font-size:18px">WIECZÓR WYBORCZY</b><span style="opacity:.85">${esc(n.title || '')}</span><span class="clk">${esc(n.clock || '')}</span></div>
@@ -1842,10 +1892,11 @@ function night90(n, M) {
   if (M.ph === 'przed') body = `<div class="t90big">LOKALE WYBORCZE<br>SĄ JESZCZE OTWARTE</div><div style="text-align:center;color:#55ffff">PIERWSZE DANE PO ZAMKNIĘCIU LOKALI</div>`;
   else {
     if (M.sejm) body += `<div class="t90sec">SEJM – ${M.ph === 'liczenie' ? `POLICZONO ${M.sejm.counted.toFixed(1).replace('.', ',')}% GŁOSÓW` : M.ph === 'koniec' ? 'WYNIKI' : 'SONDAŻ'}</div>${rows(M.sejm)}${seats(M.sejm, 'PODZIAŁ MANDATÓW W SEJMIE' + prog)}`;
+    if (M.prez && M.prez.nat) body += `<div class="t90sec">WYBORY PREZYDENTA – ${M.prez.round === 2 ? 'II TURA' : 'I TURA'} – ${M.ph === 'liczenie' ? `POLICZONO ${M.prez.counted.toFixed(1).replace('.', ',')}%` : M.ph === 'koniec' ? 'WYNIKI' : 'SONDAŻ'}</div>${rows(M.prez)}<div class="t90verd">${esc(prezVerdict(M.prez, M.ph).toUpperCase())}</div>`;
     if (M.senat) body += `<div class="t90sec">SENAT – ${M.ph === 'liczenie' ? `POLICZONO ${M.senat.counted.toFixed(1).replace('.', ',')}%` : M.ph === 'koniec' ? 'WYNIKI' : 'SONDAŻ'}</div>${rows(M.senat)}${seats(M.senat, 'MANDATY W SENACIE' + prog)}`;
     if (M.ph === 'liczenie' || M.ph === 'koniec') {
-      const C = M.senat || M.sejm, isSen = !!M.senat;
-      body += `<div class="t90sec">${isSen ? 'WOJEWÓDZTWA – SENAT' : 'OKRĘGI WYBORCZE – SEJM'}</div><div class="t90cols">${C.dv.map((x, i) => { const done = x.c >= 100 || M.ph === 'koniec'; const lead = !(x.c > 0 || done) ? null : isSen ? C.per[i].win.map(w => lById(C.L, w.u)) : [lById(C.L, leaderOf(x.v))]; return `<div>${esc(pad(x.d.name.toUpperCase(), 18))} ${String(Math.round(done ? 100 : x.c)).padStart(3, ' ')}% ${lead ? lead.map(l => `<span style="color:${esc(l.color)}">█</span>${esc(l.short.toUpperCase())}`).join(' ') : '<span style="color:#888">---</span>'}</div>`; }).join('')}</div>`;
+      const C = M.prez || M.senat || M.sejm, isSen = !M.prez && !!M.senat;
+      body += `<div class="t90sec">${M.prez ? 'WOJEWÓDZTWA – PREZYDENT' : isSen ? 'WOJEWÓDZTWA – SENAT' : 'OKRĘGI WYBORCZE – SEJM'}</div><div class="t90cols">${C.dv.map((x, i) => { const done = x.c >= 100 || M.ph === 'koniec'; const lead = !(x.c > 0 || done) ? null : isSen ? C.per[i].win.map(w => lById(C.L, w.u)) : [lById(C.L, leaderOf(x.v))]; return `<div>${esc(pad(x.d.name.toUpperCase(), 18))} ${String(Math.round(done ? 100 : x.c)).padStart(3, ' ')}% ${lead ? lead.map(l => `<span style="color:${esc(l.color)}">█</span>${esc(l.short.toUpperCase())}`).join(' ') : '<span style="color:#888">---</span>'}</div>`; }).join('')}</div>`;
     }
   }
   const kom = (n.ticker || []).slice(-3).reverse();
@@ -1858,8 +1909,16 @@ function night90(n, M) {
 S.nightCh = 'sejm';
 function nightControl(n) {
   if (!n?.active) {
-    const sj = computeCalc(S.calc), sn = senateCompute(S.scalc);
-    return `<section class="panel"><div class="ph"><h2>Reżyserka wieczoru wyborczego</h2></div><div class="pb">
+    const sj = computeCalc(S.calc), sn = senateCompute(S.scalc), kind = (k, l) => `<button class="btn ${S.nightKind === k ? 'primary' : ''}" data-act="nightKind" data-v="${k}">${l}</button>`;
+    const head = `<section class="panel"><div class="ph"><h2>Reżyserka wieczoru wyborczego</h2></div><div class="pb"><div class="btns" style="margin-bottom:12px"><b class="small">Rodzaj wyborów:</b>${kind('parl', 'Parlamentarne (Sejm i Senat)')}${kind('prez', 'Prezydenckie')}</div>`;
+    if (S.nightKind === 'prez') return head + `
+      <p style="margin-top:0">Wpisz kandydatów, ich <b>wynik końcowy</b> i poglądy (−10…+10). Symulator rozłoży poparcie na 49 województw według ich profili (jak w kalkulatorze Senatu), a potem wygeneruje exit poll, late poll i wyniki cząstkowe.</p>
+      <div class="frow">${field('Tytuł wieczoru', 'nt_title', 'Wybory Prezydenta RP – I tura')}${field('Godzina na start', 'nt_clock', '19:30', 'type="time"')}${selectF('Tura', 'nt_round', [['1', 'I tura'], ['2', 'II tura (dwóch kandydatów)']], '1')}</div>
+      <div class="frow">${field('Frekwencja %', 'nt_frek', '60', 'type="number" step="0.1" min="1" max="100"')}${field('Uprawnieni', 'nt_upr', '27500000', 'type="number" min="1"')}${field('Wpływ poglądów na wynik w województwach (0–3)', 'nt_lam', '1', 'type="number" step="0.1" min="0" max="3"')}</div>
+      <fieldset><legend>Kandydaci – wynik końcowy i poglądy</legend>${rowsEditor('pc', PCCOLS, S.pcand)}
+        <p class="small muted" style="margin-bottom:0">Poglądy: gospodarka (socjalna → wolnorynkowa), światopogląd (liberalny → konserwatywny), stosunek do PRL (postkomunistyczny → solidarnościowy), elektorat (wiejski → wielkomiejski). Wyniki zostaną przeliczone tak, żeby sumowały się do 100%.</p></fieldset>
+      <div class="btns"><button class="btn primary" data-act="nightPrep">Przygotuj wieczór wyborczy</button><button class="btn" data-act="pcReset">Przywróć przykładowych kandydatów</button></div></div></section>`;
+    return head + `
       <p style="margin-top:0">Wyniki końcowe wieczoru zostaną wzięte z <b>Twoich kalkulatorów</b> w PKW. Na ich podstawie symulator wygeneruje exit poll, late poll i wyniki cząstkowe. W trakcie wieczoru możesz zmienić, kto wygrywa w danym okręgu.</p>
       <div class="frow">${field('Tytuł wieczoru', 'nt_title', 'Wybory do Sejmu i Senatu RP')}${field('Godzina na start', 'nt_clock', '19:30', 'type="time"')}</div>
       <label class="f"><input type="checkbox" name="nt_sejm" ${sj.ps.length ? 'checked' : 'disabled'} style="width:auto"> Sejm – ${esc(sj.m.name)}, ${sj.ps.length} komitetów (kalkulator Sejmu)</label>
@@ -1867,9 +1926,10 @@ function nightControl(n) {
       <div class="btns"><button class="btn primary" data-act="nightPrep">Przygotuj wieczór wyborczy</button><button class="btn" data-act="tab" data-id="pkw">Ustaw kalkulatory w PKW</button></div></div></section>`;
   }
   const ph = (k, l) => `<button class="btn ${n.phase === k ? 'primary' : ''}" data-act="nightPhase" data-v="${k}">${l}</button>`;
-  const ch = n[S.nightCh] ? S.nightCh : (n.sejm ? 'sejm' : 'senat'), C = n[ch], L = ch === 'sejm' ? C.lists : C.units;
+  const chs = ['sejm', 'senat', 'prez'].filter(k => n[k]), ch = chs.includes(S.nightCh) ? S.nightCh : chs[0], C = n[ch], L = ch === 'sejm' ? C.lists : C.units;
+  const CHL = { sejm: 'Sejm', senat: 'Senat', prez: 'Prezydent' };
   const fin = ch === 'senat' ? senWinnersN(n, nightDist(n, 'senat', 'final')).per : null;
-  const allDone = ['sejm', 'senat'].every(k => !n[k] || n[k].districts.every(d => fl(n.counted?.[k]?.[d.nr]) >= 100));
+  const allDone = ['sejm', 'senat', 'prez'].every(k => !n[k] || n[k].districts.every(d => fl(n.counted?.[k]?.[d.nr]) >= 100));
   return `<section class="panel"><div class="ph"><h2>Reżyserka wieczoru wyborczego</h2><div class="btns"><button class="btn small" data-act="nightFull">⛶ Transmisja na pełnym ekranie</button><button class="btn small danger" data-act="nightEnd">Zakończ wieczór</button></div></div><div class="pb">
     <div class="btns"><b class="small">Etap:</b>${ph('przed', '1. Głosowanie trwa')}${ph('exit', '2. Exit poll')}${ph('late', '3. Late poll')}${ph('liczenie', '4. Liczenie głosów')}${ph('koniec', '5. Wyniki oficjalne')}</div>
     <div class="btns" style="margin-top:10px"><b class="small">Godzina na ekranie:</b><input type="time" data-nclock value="${esc(n.clock || '')}" style="width:120px">
@@ -1882,15 +1942,15 @@ function nightControl(n) {
       ${allDone ? '<span class="badge b-ok">policzono wszystko</span>' : ''}</div>
     <div class="btns" style="margin-top:10px"><b class="small">Komunikat na pasku:</b><input name="nt_msg" placeholder="np. Frekwencja o 17:00 wyniosła 34,2%" style="max-width:420px"><button class="btn small" data-act="nightMsg">Dodaj</button>
       ${(n.ticker || []).map((t, i) => `<span class="badge">${esc(t)} <a href="#" data-act="nightMsgDel" data-i="${i}">✕</a></span>`).join('')}</div>
-    <fieldset style="margin-top:12px"><legend>Okręgi – liczenie, ogłoszenie wyniku i zwycięzca ${n.sejm && n.senat ? `<button class="btn small ${ch === 'sejm' ? 'primary' : ''}" data-act="nightCh" data-v="sejm">Sejm</button> <button class="btn small ${ch === 'senat' ? 'primary' : ''}" data-act="nightCh" data-v="senat">Senat</button>` : ''}</legend>
-      <div style="overflow:auto;max-height:420px"><table class="tbl entry"><tr><th>Okręg</th><th class="num">Policzono %</th><th></th><th>${ch === 'senat' ? 'Wygrywa (wynik końcowy)' : 'Prowadzi (wynik końcowy)'}</th><th>Zmień zwycięzcę</th><th>Ogłoszono</th></tr>
+    <fieldset style="margin-top:12px"><legend>${ch === 'prez' ? 'Województwa' : 'Okręgi'} – liczenie, ogłoszenie wyniku i zwycięzca ${chs.length > 1 ? chs.map(k => `<button class="btn small ${ch === k ? 'primary' : ''}" data-act="nightCh" data-v="${k}">${CHL[k]}</button>`).join(' ') : ''}</legend>
+      <div style="overflow:auto;max-height:420px"><table class="tbl entry"><tr><th>Okręg</th><th class="num">Policzono %</th><th></th><th>${ch === 'sejm' ? 'Prowadzi (wynik końcowy)' : 'Wygrywa (wynik końcowy)'}</th><th>Zmień zwycięzcę</th><th>Ogłoszono</th></tr>
       ${C.districts.map((d, i) => { const c = fl(n.counted?.[ch]?.[d.nr]); const lead = ch === 'senat' ? fin[i].win.map(w => lById(L, w.u)) : [lById(L, leaderOf(d.v))];
         return `<tr><td>${d.nr}. ${esc(d.name)}${ch === 'senat' ? ` <span class="muted small">(${d.seats})</span>` : ''}</td><td class="num"><input type="number" min="0" max="100" step="1" data-ncount data-ch="${ch}" data-nr="${d.nr}" value="${Math.round(c)}"></td>
         <td><button class="btn small" data-act="nightAnn" data-ch="${ch}" data-nr="${d.nr}" ${c >= 100 ? 'disabled' : ''}>Ogłoś wynik</button></td>
-        <td>${lead.map(l => `<span class="badge" style="background:${hexA(l.color, .22)};border-color:${esc(l.color)}">${esc(l.short)}</span>`).join(' ')}</td>
+        <td>${lead.map(l => `<span class="badge" style="background:${hexA(l.color, .22)};border-color:${esc(l.color)}">${esc(l.short)}${ch === 'prez' ? ' ' + fmtP(d.v[l.id] || 0) : ''}</span>`).join(' ')}</td>
         <td><select data-nover data-ch="${ch}" data-nr="${d.nr}" style="width:auto"><option value="">— bez zmian —</option>${L.map(l => `<option value="${l.id}">${esc(l.short)}</option>`).join('')}</select></td>
         <td class="small">${esc(n.ann?.[ch]?.[d.nr] || '')}</td></tr>`; }).join('')}</table></div>
-      <p class="small muted" style="margin-bottom:0">„Zmień zwycięzcę” przestawia wynik końcowy w okręgu – ${ch === 'senat' ? 'wybrany komitet zdobywa w nim mandat' : 'wybrany komitet zajmuje w nim pierwsze miejsce (zamienia się wynikiem z dotychczasowym liderem)'}. „Ogłoś wynik” kończy liczenie w okręgu o godzinie z ekranu.</p></fieldset>
+      <p class="small muted" style="margin-bottom:0">„Zmień zwycięzcę” przestawia wynik końcowy – ${ch === 'prez' ? 'wybrany kandydat wygrywa w tym województwie' : ch === 'senat' ? 'wybrany komitet zdobywa w okręgu mandat' : 'wybrany komitet zajmuje w nim pierwsze miejsce (zamienia się wynikiem z dotychczasowym liderem)'}. „Ogłoś wynik” kończy liczenie w okręgu o godzinie z ekranu.</p></fieldset>
     <div class="btns" style="margin-top:10px"><button class="btn" data-act="nightObw" ${n.phase !== 'koniec' ? 'disabled title="Dostępne na etapie „Wyniki oficjalne”"' : ''}>Opublikuj obwieszczenie PKW z wyników</button></div>
   </div></section>`;
 }
@@ -1913,7 +1973,7 @@ function nightTick() {
   const n = night(); if (!n?.active || !n.auto) return;
   const counted = structuredClone(n.counted || {}), ann = structuredClone(n.ann || {}), clock = addMin(n.clock, 5);
   let done = true;
-  ['sejm', 'senat'].forEach(ch => { if (!n[ch]) return; counted[ch] ||= {}; ann[ch] ||= {};
+  ['sejm', 'senat', 'prez'].forEach(ch => { if (!n[ch]) return; counted[ch] ||= {}; ann[ch] ||= {};
     const avg = n[ch].districts.reduce((a, d) => a + d.seats, 0) / n[ch].districts.length;
     n[ch].districts.forEach(d => { let c = fl(counted[ch][d.nr]); if (c >= 100) return;
       const fast = (d.seats <= avg ? 1.3 : 0.85) * (fl(d.urb) < 0 ? 1.25 : 1);
@@ -1940,6 +2000,11 @@ function nightOverride(ch, nr, id) {
   return nset({ [ch]: C }).then(() => toast('Zmieniono zwycięzcę w okręgu.'));
 }
 function nightToObw() {
+  if (night()?.prez) {
+    const n = night(), P = n.prez, cands = P.units.map(c => ({ name: c.name, komitet: c.komitet, color: c.color, votes: '', pct: +c.pct.toFixed(2) }));
+    const r = { date: '', frekwencja: fl(n.frek), candidates: cands };
+    return electionModal('prezydenckie', null, { title: n.title, uprawnieni: Math.round(fl(n.upr)), rounds: P.round === 2 ? [{ date: '', frekwencja: '', candidates: [] }, r] : [r] });
+  }
   const n = night(), M = nightModel({ ...n, phase: 'koniec' }), key = s => String(s || '').trim().toLowerCase(), out = [];
   if (M.sejm) M.sejm.L.forEach(l => out.push({ name: l.name, short: l.short, color: l.color, votes: '', pct: +l.pct.toFixed(2), sejm: M.sejm.seats[l.id] || 0, senat: '' }));
   if (M.senat) M.senat.L.forEach(u => { const o = out.find(x => key(x.name) === key(u.name)); if (o) o.senat = M.senat.seats[u.id] || 0; else if (M.senat.seats[u.id]) out.push({ name: u.name, short: u.short, color: u.color, votes: '', pct: '', sejm: '', senat: M.senat.seats[u.id] }); });
@@ -2428,10 +2493,23 @@ const ACT = {
   },
   scalcToObw: () => ACT.calcToObw(),
   // wieczór wyborczy
+  nightKind: d => { S.nightKind = d.v; render(); },
+  pcReset: () => { if (confirm('Przywrócić przykładowych kandydatów?')) { S.pcand = pcDefault(); savePc(); render(); } },
   nightPrep: (d, el) => {
     if (!need(isPrez())) return; const f = el.closest('section'), q = n => f.querySelector(`[name=${n}]`);
+    if (S.nightKind === 'prez') {
+      const rows = readRows(f, 'pc').filter(r => r.name && fl(r.pct) > 0), round = +q('nt_round').value;
+      S.pcand = readRows(f, 'pc'); savePc();
+      if (rows.length < 2) { toast('Wpisz co najmniej dwóch kandydatów z wynikiem.', 'err'); return; }
+      if (round === 2 && rows.length !== 2) { toast('W II turze startuje dokładnie dwóch kandydatów.', 'err'); return; }
+      DB.set('settings', 'night', { active: true, kind: 'prez', title: q('nt_title').value.trim() || 'Wybory Prezydenta RP', phase: 'przed', clock: q('nt_clock').value || '19:30', seed: pid(), ticker: [], auto: false, speed: '2',
+        counted: { prez: {} }, ann: { prez: {} }, startedAt: Date.now(), frek: fl(q('nt_frek').value) || 60, upr: fl(q('nt_upr').value) || 0, sejm: null, senat: null,
+        prez: prezSnapshot(rows, round, Math.max(0, fl(q('nt_lam').value))) }, false)
+        .then(() => toast('Wieczór wyborczy przygotowany – widzowie widzą go w zakładce „Wieczór wyborczy”.')).catch(e => toast(errMsg(e), 'err'));
+      return;
+    }
     const ws = q('nt_sejm').checked, wn = q('nt_senat').checked; if (!ws && !wn) { toast('Wybierz Sejm i/lub Senat.', 'err'); return; }
-    DB.set('settings', 'night', { active: true, title: q('nt_title').value.trim() || 'Wieczór wyborczy', phase: 'przed', clock: q('nt_clock').value || '19:30', seed: pid(), ticker: [], auto: false, speed: '2', counted: { sejm: {}, senat: {} }, ann: { sejm: {}, senat: {} }, startedAt: Date.now(), ...nightSnapshot(ws, wn) }, false)
+    DB.set('settings', 'night', { active: true, kind: 'parl', prez: null, title: q('nt_title').value.trim() || 'Wieczór wyborczy', phase: 'przed', clock: q('nt_clock').value || '19:30', seed: pid(), ticker: [], auto: false, speed: '2', counted: { sejm: {}, senat: {} }, ann: { sejm: {}, senat: {} }, startedAt: Date.now(), ...nightSnapshot(ws, wn) }, false)
       .then(() => toast('Wieczór wyborczy przygotowany – widzowie widzą go w zakładce „Wieczór wyborczy”.')).catch(e => toast(errMsg(e), 'err'));
   },
   nightPhase: d => need(isPrez()) && nset({ phase: d.v, ...(d.v !== 'liczenie' ? { auto: false } : {}) }),
@@ -2440,7 +2518,7 @@ const ACT = {
   nightAuto: () => { const n = night(); need(isPrez()) && nset({ auto: !n.auto }); },
   nightStep: d => {
     if (!need(isPrez())) return; const n = night(), v = +d.v, counted = {}, ann = structuredClone(n.ann || {});
-    ['sejm', 'senat'].forEach(ch => { if (!n[ch]) return; counted[ch] = {}; ann[ch] ||= {}; if (v === 0) ann[ch] = {};
+    ['sejm', 'senat', 'prez'].forEach(ch => { if (!n[ch]) return; counted[ch] = {}; ann[ch] ||= {}; if (v === 0) ann[ch] = {};
       n[ch].districts.forEach(x => { const c = v === 0 ? 0 : Math.min(100, fl(n.counted?.[ch]?.[x.nr]) + v); counted[ch][x.nr] = c; if (c >= 100 && !ann[ch][x.nr]) ann[ch][x.nr] = n.clock || ''; }); });
     nset({ counted, ann, ...(v === 0 ? { auto: false } : {}) });
   },
@@ -2475,7 +2553,7 @@ const ACT = {
   ballot: async d => { if (!need(S.user, 'Zaloguj się, aby głosować.')) return; try { await DB.update('votes', d.id, { ['ballots.' + uid()]: d.v }); toast('Oddano głos.'); } catch (e) { toast(errMsg(e), 'err'); } },
   // edytor wierszy
   addRow: (d, el) => { const box = el.previousElementSibling; box.insertAdjacentHTML('beforeend', rowHtml(JSON.parse(box.dataset.cols))); },
-  delRow: (d, el) => el.closest('.row').remove()
+  delRow: (d, el) => { const box = el.closest('[data-rows]'); el.closest('.row').remove(); if (box?.dataset.rows === 'pc') { S.pcand = readRows(box.parentElement, 'pc'); savePc(); } }
 };
 function showBoard(id) {
   const v = voteBy(id); if (!v) return;
@@ -2541,6 +2619,7 @@ document.addEventListener('input', e => {
   else if (t.dataset.sp) { const p = S.scalc.parties[+t.dataset.i]; if (!p) return; p[t.dataset.sp] = t.value; saveScalc(); scalcLive(); }
   else if (t.dataset.ss) { const k = t.dataset.ss; S.scalc[k] = t.type === 'checkbox' ? t.checked : t.value; if (k === 'mapId') S.scalc.mods = {}; saveScalc(); if (k === 'mapId') render(); else scalcLive(); }
   else if (t.dataset.smod) { const m = (S.scalc.mods[t.dataset.smod] ||= {}); if (t.value === '') delete m[t.dataset.nr]; else m[t.dataset.nr] = t.value; saveScalc(); scalcLive(); }
+  else if (t.closest?.('[data-rows="pc"]')) { const box = t.closest('[data-rows="pc"]'); S.pcand = readRows(box.parentElement, 'pc'); savePc(); }
   else if (t.dataset.sblk !== undefined && S.scr) {
     const b = S.scr.items[+t.dataset.sblk]; if (!b) return; const set = new Set(b.pkts || []); t.checked ? set.add(t.dataset.pid) : set.delete(t.dataset.pid);
     b.pkts = [...set]; S.scr.dirty = true; render();
