@@ -306,6 +306,7 @@ body.ticker-on main{padding-bottom:70px}
     <div><h1 id="brandTitle">Centrum RP</h1><small id="brandSub">Rzeczpospolita Polska</small></div>
   </div>
   <div class="topctl">
+    <span class="small" id="gameDateBox"></span>
     <label class="split small">Kadencja: <select id="termSel"></select></label>
     <div class="userbox" id="userBox"></div>
   </div>
@@ -322,7 +323,7 @@ body.ticker-on main{padding-bottom:70px}
 /* Konfiguracja Firebase jest w osobnym pliku: firebase-config.js */
 const firebaseConfig = window.FIREBASE_CONFIG || {};
 const DEMO = !firebaseConfig.apiKey || String(firebaseConfig.apiKey).startsWith('TWOJ');
-const COLS = ['users','terms','clubs','sittings','votes','committees','settings','elections','districtMaps','journal'];
+const COLS = ['users','terms','clubs','sittings','votes','committees','settings','elections','districtMaps','journal','requests','speakers'];
 
 /* ============================ NARZĘDZIA ============================ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -419,7 +420,7 @@ function demoSeed() {
   };
   const auth = { 'prezydent@demo.pl': { pass: 'demo123', uid: 'uP' }, 'marszalek@demo.pl': { pass: 'demo123', uid: 'uM' }, 'posel@demo.pl': { pass: 'demo123', uid: 'uS' }, 'posel2@demo.pl': { pass: 'demo123', uid: 'uS2' }, 'obywatel@demo.pl': { pass: 'demo123', uid: 'uO' } };
   const clubs = {
-    cRO: { termId: T, name: 'Klub Parlamentarny Ruch Odnowy', short: 'RO', type: 'klub', color: '#1f5fbf', seatsSejm: 170, seatsSenat: 45, owner: 'uS', leader: { postac: 'Marek Wójcik', gracz: 'Bartek' }, members: [{ postac: 'Jan Lis', gracz: 'Bartek', funkcja: 'wiceprzewodniczący' }, { postac: 'Anna Sowa', gracz: 'Bartek', funkcja: 'sekretarz' }], createdAt: now },
+    cRO: { termId: T, name: 'Klub Parlamentarny Ruch Odnowy', short: 'RO', type: 'klub', color: '#1f5fbf', seatsSejm: 170, seatsSenat: 45, owner: 'uS', owners: ['uS2'], leader: { postac: 'Marek Wójcik', gracz: 'Bartek' }, members: [{ postac: 'Jan Lis', gracz: 'Bartek', funkcja: 'wiceprzewodniczący' }, { postac: 'Anna Sowa', gracz: 'Bartek', funkcja: 'sekretarz' }], createdAt: now },
     cLP: { termId: T, name: 'Klub Lewicy Pracy', short: 'LP', type: 'klub', color: '#c8102e', seatsSejm: 150, seatsSenat: 20, owner: 'uS2', leader: { postac: 'Ewa Kamińska', gracz: 'Ola' }, members: [{ postac: 'Piotr Gajda', gracz: 'Ola', funkcja: 'rzecznik' }], createdAt: now },
     cSW: { termId: T, name: 'Klub Stronnictwa Wiejskiego', short: 'SW', type: 'klub', color: '#2f8a3a', seatsSejm: 80, seatsSenat: 15, owner: 'uM', leader: { postac: 'Józef Kurek', gracz: 'Kasia' }, members: [], createdAt: now },
     cBO: { termId: T, name: 'Koło Bloku Obywatelskiego', short: 'BO', type: 'koło', color: '#e08a00', seatsSejm: 45, seatsSenat: 12, owner: 'uP', leader: { postac: 'Irena Mazur', gracz: 'Admin' }, members: [], createdAt: now }
@@ -461,7 +462,7 @@ function demoSeed() {
     j1: { type: 'ustawa', journal: 'DU', organ: '', actDate: '1991-12-20', pubDate: '1992-01-03', przedm: 'o samorządzie gminnym', title: 'Ustawa z dnia 20 grudnia 1991 r. o samorządzie gminnym', year: 1992, nr: 1, poz: 1, link: '', status: 'obowiazuje', voteId: '', notes: '', createdAt: now },
     j2: { type: 'uchwala', journal: 'MP', organ: 'Sejmu Rzeczypospolitej Polskiej', actDate: '1991-11-25', pubDate: '1991-11-27', przedm: 'w sprawie wyboru Marszałka Sejmu', title: 'Uchwała Sejmu Rzeczypospolitej Polskiej z dnia 25 listopada 1991 r. w sprawie wyboru Marszałka Sejmu', year: 1991, nr: 40, poz: 280, link: '', status: 'obowiazuje', voteId: 'v1', notes: '', createdAt: now }
   };
-  return { cols: { users, terms, clubs, sittings, votes, committees, elections, districtMaps, journal, settings: { global: { theme: 'y90' } }, meta: { bootstrap: { owner: 'uP' } } }, auth };
+  return { cols: { users, terms, clubs, sittings, votes, committees, elections, districtMaps, journal, settings: { global: { theme: 'y90', gameDate: '1992-12-10' } }, meta: { bootstrap: { owner: 'uP' } } }, auth };
 }
 
 /* ============================ STAN APLIKACJI ============================ */
@@ -481,7 +482,9 @@ const role = () => S.me?.role || (S.user ? 'obywatel' : 'gosc');
 const isPrez = () => role() === 'prezydent';
 const isStaff = () => ['prezydent', 'marszalek'].includes(role());
 const isPosel = () => ['prezydent', 'marszalek', 'posel'].includes(role());
-const canClub = c => isStaff() || (isPosel() && c.owner === uid());
+const clubMgrs = c => [...new Set([c?.owner, ...(c?.owners || [])].filter(Boolean))];
+const canClub = c => isStaff() || (isPosel() && clubMgrs(c).includes(uid()));
+const mgrNames = c => clubMgrs(c).map(u => userById(u)?.nick).filter(Boolean).join(', ') || '—';
 const userById = id => S.d.users.find(u => u.id === id);
 const clubById = id => S.d.clubs.find(c => c.id === id);
 const theme = () => S.d.settings.find(s => s.id === 'global')?.theme || 'y2000';
@@ -568,7 +571,7 @@ function board90(v) {
     <div class="ti">GŁOSOWANIE NR ${esc(v.number || '')} — ${esc(v.title)}</div>
     ${r('GŁOSOWAŁO', t.voting)}${r('ZA', t.za, 'za')}${r('PRZECIW', t.przeciw)}${r('WSTRZYMAŁO SIĘ', t.wstrz)}${r('NIE GŁOSOWAŁO', t.absent)}${r('WIĘKSZOŚĆ', o.req)}
     <div class="res ${o.code === 'ok' ? '' : o.code === 'live' ? 'live' : 'no'}">${resTxt}</div>
-    <div class="meta"><span>${esc(MAJ[v.majority] || '').toUpperCase()}</span><span>${v.closedAt ? fmtTime(v.closedAt) : ''}</span></div>
+    <div class="meta"><span>${esc(MAJ[v.majority] || '').toUpperCase()}</span><span>${voteDate(v) ? fmtDate(voteDate(v)) : ''}</span></div>
   </div>`;
 }
 function board2000(v) {
@@ -629,6 +632,7 @@ function render() {
   $('#brandTitle').textContent = y90 ? 'CENTRUM RP' : 'Centrum RP';
   $('#brandSub').textContent = y90 ? 'Biuletyn Informacyjny Rzeczypospolitej Polskiej' : 'Serwis internetowy Rzeczypospolitej Polskiej';
   $('#demoBar').innerHTML = DEMO ? `<div class="demo-bar">TRYB DEMO – dane są zapisywane tylko w tej przeglądarce. Uzupełnij plik <code>firebase-config.js</code>, aby połączyć z Firebase.</div>` : '';
+  $('#gameDateBox').innerHTML = gameDate() ? `Data w grze: <b>${esc(dataSlownie(gameDate()))}</b>${isPrez() ? ' <button class="btn small" data-act="setGameDate">zmień</button>' : ''}` : isPrez() ? '<button class="btn small primary" data-act="setGameDate">Ustaw datę w grze</button>' : '';
   const t = curTerm();
   $('#termSel').innerHTML = terms().length ? terms().map(x => `<option value="${x.id}" ${x.id === t?.id ? 'selected' : ''}>${esc(x.name)}${x.active ? ' ★' : ''}</option>`).join('') : '<option>— brak kadencji —</option>';
   $('#userBox').innerHTML = S.user
@@ -636,7 +640,7 @@ function render() {
     : `<button class="btn primary" data-act="login">Zaloguj / Załóż konto</button>`;
   const vis = TABS.filter(x => !x[2] || x[2]());
   if (!vis.find(x => x[0] === S.tab)) S.tab = 'centrum';
-  $('#tabs').innerHTML = vis.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-id="${k}">${k === 'wieczor' && nightOn() ? '<span style="color:#d0021b">●</span> ' : ''}${l}</button>`).join('');
+  $('#tabs').innerHTML = vis.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-id="${k}">${k === 'wieczor' && nightOn() ? '<span style="color:#d0021b">●</span> ' : ''}${l}${k === 'admin' && S.d.requests.some(r => r.status === 'oczekuje') ? ` <span class="badge b-q">${S.d.requests.filter(r => r.status === 'oczekuje').length}</span>` : ''}</button>`).join('');
   $('#dl-users').innerHTML = S.d.users.map(u => `<option value="${esc(u.nick)}">`).join('');
   const V = { centrum: viewCentrum, posiedzenia: viewSittings, komisje: viewCommittees, glosowania: viewVotes, kluby: viewClubs, dziennik: viewJournal, pkw: viewPKW, wieczor: viewNight, kadencje: viewTerms, admin: viewAdmin }[S.tab];
   $('#view').innerHTML = V();
@@ -686,10 +690,10 @@ function viewCentrum() {
   </div>
   <section class="panel"><div class="ph"><h2>Kluby i koła – kto kim gra</h2><button class="btn small" data-act="tab" data-id="kluby">Wszystkie kluby →</button></div>
     <div class="pb">${cl.length ? `<table class="tbl"><tr><th>Klub / koło</th><th class="num">Sejm</th><th class="num">Senat</th><th>Przewodniczący</th><th>Klubem gra</th><th>Postacie</th></tr>
-    ${cl.map(c => `<tr><td><span class="dot" style="background:${esc(c.color)}"></span><b>${esc(c.short)}</b> ${esc(c.name)}</td><td class="num">${seatsOf(c, 'sejm')}</td><td class="num">${seatsOf(c, 'senat')}</td><td>${person(c.leader, false)}</td><td>${esc(userById(c.owner)?.nick || '—')}</td><td class="small">${(c.members || []).map(m => esc(m.postac) + (m.gracz ? ` <span class="muted">(${esc(m.gracz)})</span>` : '')).join(', ') || '—'}</td></tr>`).join('')}</table>` : '<div class="empty">Brak klubów w tej kadencji.</div>'}</div></section>
+    ${cl.map(c => `<tr><td><span class="dot" style="background:${esc(c.color)}"></span><b>${esc(c.short)}</b> ${esc(c.name)}</td><td class="num">${seatsOf(c, 'sejm')}</td><td class="num">${seatsOf(c, 'senat')}</td><td>${person(c.leader, false)}</td><td>${esc(mgrNames(c))}</td><td class="small">${(c.members || []).map(m => esc(m.postac) + (m.gracz ? ` <span class="muted">(${esc(m.gracz)})</span>` : '')).join(', ') || '—'}</td></tr>`).join('')}</table>` : '<div class="empty">Brak klubów w tej kadencji.</div>'}</div></section>
   <div class="grid g2">
     <section class="panel"><div class="ph"><h2>Ostatnie wyniki głosowań</h2><button class="btn small" data-act="tab" data-id="glosowania">Archiwum →</button></div><div class="pb">
-      ${recent.length ? recent.map(v => `<div class="vcard"><div class="vh"><h4>${esc(v.title)}</h4><span>${outBadge(v)}</span></div>${tbar(tally(v))}<div class="btns" style="margin-top:6px"><span class="muted small">${esc(voteWhere(v))} · ${fmtTime(v.closedAt)}</span><button class="btn small" data-act="board" data-id="${v.id}">Tablica wyników</button></div></div>`).join('') : '<div class="empty">Brak zakończonych głosowań.</div>'}
+      ${recent.length ? recent.map(v => `<div class="vcard"><div class="vh"><h4>${esc(v.title)}</h4><span>${outBadge(v)}</span></div>${tbar(tally(v))}<div class="btns" style="margin-top:6px"><span class="muted small">${esc(voteWhere(v))}${voteDate(v) ? ' · ' + fmtDate(voteDate(v)) : ''}</span><button class="btn small" data-act="board" data-id="${v.id}">Tablica wyników</button></div></div>`).join('') : '<div class="empty">Brak zakończonych głosowań.</div>'}
     </div></section>
     <section class="panel"><div class="ph"><h2>Gracze i postacie</h2></div><div class="pb">
       ${players.length ? `<table class="tbl"><tr><th>Gracz</th><th>Postać</th><th>Profil</th></tr>${players.map(u => `<tr><td>${esc(u.nick)}</td><td>${esc(u.postac || '—')}</td><td><span class="badge role-${u.role}">${ROLES[u.role] || u.role}</span></td></tr>`).join('')}</table>` : '<div class="empty">Brak graczy.</div>'}
@@ -729,10 +733,11 @@ function viewSitting(s, t) {
     <section class="panel"><div class="ph"><h3>Kworum</h3></div><div class="pb">
       ${q ? `<p style="font-size:18px;margin:0 0 6px">${q.ok ? '<span class="badge b-ok">Kworum jest</span>' : '<span class="badge b-no">Brak kworum</span>'} &nbsp;Obecnych: <b>${q.total}</b> / ${chamberTotal(t, s.chamber)} (wymagane ${q.required})</p>
         <table class="tbl">${(q.groups || groups(t, s.chamber)).map(g => `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</td><td class="num">${num(q.present?.[g.id])} / ${g.seats}</td></tr>`).join('')}</table>
-        <div class="muted small" style="margin-top:6px">Sprawdzono: ${fmtTime(q.at)}</div>` : '<div class="empty">Kworum nie było jeszcze sprawdzane.</div>'}
+        <div class="muted small" style="margin-top:6px">Sprawdzono: ${fmtDate(q.date || s.date)}</div>` : '<div class="empty">Kworum nie było jeszcze sprawdzane.</div>'}
     </div></section>
     <section class="panel"><div class="ph"><h3>Tablica wyników</h3>${shown ? `<button class="btn small" data-act="dlBoard" data-id="${shown.id}">⬇ Pobierz PNG</button>` : ''}</div><div class="pb">${shown ? board(shown) : '<div class="empty">Brak głosowań.</div>'}</div></section>
   </div>
+  ${agendaPanel(s, t)}
   <section class="panel"><div class="ph"><h3>Głosowania na posiedzeniu</h3></div><div class="pb">
     ${vs.length ? vs.map(v => voteCard(v, st)).join('') : '<div class="empty">Nie przeprowadzono jeszcze głosowań.</div>'}
   </div></section>`;
@@ -751,6 +756,43 @@ function voteCard(v, manage) {
       <button class="btn small" data-act="editVote" data-id="${v.id}">Edytuj</button>
       <button class="btn small danger" data-act="delVote" data-id="${v.id}">Usuń</button>` : ''}
   </div></div>`;
+}
+
+
+/* ---------- mówcy zgłaszani przez kluby do punktów porządku dziennego ---------- */
+const SPK_FORMY = ['w imieniu klubu', 'w imieniu koła', 'pytanie', 'oświadczenie', 'sprostowanie', 'wniosek formalny', 'w imieniu wnioskodawców'];
+const agendaOf = s => (s?.script?.items || []).filter(x => x.type === 'punkt' || x.type === 'oswiadczenia');
+function spkFor(sid, pid) {
+  const s = S.d.sittings.find(x => x.id === sid);
+  return S.d.speakers.filter(x => x.sittingId === sid && x.pointId === pid).sort((a, b) => seatsOf(clubById(b.clubId) || {}, s?.chamber) - seatsOf(clubById(a.clubId) || {}, s?.chamber) || (a.createdAt || 0) - (b.createdAt || 0));
+}
+const spkLine = x => { const c = clubById(x.clubId); return `${x.postac}${c ? ` – ${c.name}` : ''}`; };
+const myClubs = t => tclubs(t).filter(c => canClub(c));
+function agendaPanel(s, t) {
+  const ag = agendaOf(s), mine = myClubs(t);
+  const lbl = it => it.type === 'oswiadczenia' ? (s.chamber === 'senat' ? 'Oświadczenia senatorskie' : 'Oświadczenia poselskie') : pktLabel(it);
+  return `<section class="panel"><div class="ph"><h3>Porządek dzienny i mówcy klubów</h3></div><div class="pb">
+    ${ag.length ? ag.map((it, i) => { const sp = spkFor(s.id, it.id); return `<div class="vcard"><div class="vh"><h4>${i + 1}. ${esc(lbl(it))}</h4>${S.user && mine.length ? `<button class="btn small" data-act="spkAdd" data-sid="${s.id}" data-pid="${it.id}">+ Zgłoś mówcę</button>` : ''}</div>
+      ${sp.length ? `<ul class="members">${sp.map(x => { const c = clubById(x.clubId); return `<li><span class="dot" style="background:${esc(c?.color || '#888')}"></span><b>${esc(c?.short || '?')}</b> · ${esc(x.postac)} <span class="muted">– ${esc(x.forma || '')}${x.minutes ? `, ${x.minutes} min` : ''}</span>${isStaff() || x.uid === uid() ? ` <a href="#" data-act="spkDel" data-id="${x.id}" title="Wycofaj">✕</a>` : ''}</li>`; }).join('')}</ul>` : '<div class="small muted">Brak zgłoszonych mówców.</div>'}</div>`; }).join('')
+      : `<div class="empty">Porządek dzienny pojawi się tutaj, gdy Marszałek zapisze scenariusz posiedzenia (punkty porządku dziennego).</div>`}
+    ${ag.length && S.user && !mine.length ? '<p class="small muted" style="margin-bottom:0">Mówców zgłaszają zarządcy klubów i kół.</p>' : ''}
+  </div></section>`;
+}
+function spkModal(sid, pid) {
+  const s = S.d.sittings.find(x => x.id === sid), t = S.d.terms.find(x => x.id === s?.termId), mine = myClubs(t), it = agendaOf(s).find(x => x.id === pid);
+  if (!s || !it) return;
+  openModal({
+    title: 'Zgłoszenie mówcy', submit: 'Zgłoś',
+    body: `<p class="small" style="margin-top:0">${esc(it.type === 'oswiadczenia' ? 'Oświadczenia' : pktLabel(it))}</p>
+    <div class="frow">${selectF('Klub / koło', 'clubId', mine.map(c => [c.id, c.short + ' – ' + c.name]), mine[0]?.id)}${selectF('Forma wystąpienia', 'forma', SPK_FORMY.map(x => [x, x]), it.type === 'oswiadczenia' ? 'oświadczenie' : 'w imieniu klubu')}${field('Czas (min, opcjonalnie)', 'minutes', '', 'type="number" min="1"')}</div>
+    ${field(s.chamber === 'senat' ? 'Mówca (mianownik), np. pan senator Jan Kowalski' : 'Mówca (mianownik), np. pan poseł Jan Kowalski', 'postac', '', 'required')}
+    <p class="small muted" style="margin-bottom:0">Zgłoszeni mówcy trafią automatycznie do scenariusza Marszałka (kluby w kolejności od największego).</p>`,
+    async onSubmit(f) {
+      if (!fv(f, 'postac')) { toast('Podaj mówcę.', 'err'); return false; }
+      await DB.add('speakers', { sittingId: sid, pointId: pid, clubId: fv(f, 'clubId'), postac: fv(f, 'postac'), forma: fv(f, 'forma'), minutes: num(fv(f, 'minutes')) || '', uid: uid(), createdAt: Date.now() });
+      toast('Zgłoszono mówcę.');
+    }
+  });
 }
 
 /* ---------- KOMISJE ---------- */
@@ -809,7 +851,7 @@ function viewVotes() {
   return `<section class="panel"><div class="ph"><h2>Wyniki głosowań – ${esc(t.name)}</h2>
     <div class="btns">${f('all', 'Wszystkie')}${f('sejm', 'Sejm')}${f('senat', 'Senat')}${f('kom', 'Komisje')}<input id="vq" placeholder="Szukaj…" value="${esc(S.vf.q)}" style="width:180px"></div></div>
   ${vs.length ? `<table class="tbl"><tr><th>Data</th><th>Gdzie</th><th>Nr</th><th>Przedmiot głosowania</th><th class="num">Za</th><th class="num">Przeciw</th><th class="num">Wstrz.</th><th>Wynik</th></tr>
-  ${vs.map(v => { const tt = tally(v); return `<tr class="click" data-act="board" data-id="${v.id}"><td>${fmtTime(v.closedAt || v.createdAt)}</td><td>${esc(voteWhere(v))}</td><td>${esc(v.number)}</td><td><b>${esc(v.title)}</b><div class="muted small">${esc(MAJ[v.majority])}</div></td><td class="num">${tt.za}</td><td class="num">${tt.przeciw}</td><td class="num">${tt.wstrz}</td><td>${outBadge(v)}</td></tr>`; }).join('')}</table>` : '<div class="empty">Brak głosowań spełniających kryteria.</div>'}</section>`;
+  ${vs.map(v => { const tt = tally(v); return `<tr class="click" data-act="board" data-id="${v.id}"><td>${voteDate(v) ? fmtDate(voteDate(v)) : '—'}</td><td>${esc(voteWhere(v))}</td><td>${esc(v.number)}</td><td><b>${esc(v.title)}</b><div class="muted small">${esc(MAJ[v.majority])}</div></td><td class="num">${tt.za}</td><td class="num">${tt.przeciw}</td><td class="num">${tt.wstrz}</td><td>${outBadge(v)}</td></tr>`; }).join('')}</table>` : '<div class="empty">Brak głosowań spełniających kryteria.</div>'}</section>`;
 }
 
 /* ---------- KLUBY ---------- */
@@ -818,12 +860,14 @@ function viewClubs() {
   const cl = tclubs(t);
   return `<section class="panel"><div class="ph"><h2>Kluby i koła parlamentarne – ${esc(t.name)}</h2>${isPosel() ? `<button class="btn primary" data-act="newClub">+ Utwórz klub / koło</button>` : ''}</div>
   <div class="pb">${cl.length ? `<div class="grid g3">${cl.map(c => `<div class="card club" style="--c:${esc(c.color)}">
-    <h3>${esc(c.name)}</h3><div class="muted small">${esc(c.short)} · ${esc(c.type || 'klub')} · klubem gra: <b>${esc(userById(c.owner)?.nick || '—')}</b></div>
+    <h3>${esc(c.name)}</h3><div class="muted small">${esc(c.short)} · ${esc(c.type || 'klub')} · ${clubMgrs(c).length > 1 ? 'klubem grają' : 'klubem gra'}: <b>${esc(mgrNames(c))}</b></div>
     ${(c.history || []).length ? `<div class="small muted" style="margin-top:3px">Wcześniej: ${[...c.history].reverse().map(h => `<span class="dot" style="background:${esc(h.color || '#888')}"></span>${esc(h.name)}${h.short ? ` (${esc(h.short)})` : ''} – do ${fmtDate(h.until)}`).join('; ')}</div>` : ''}
     <div class="seats"><span><b>${seatsOf(c, 'sejm')}</b> posłów</span><span><b>${seatsOf(c, 'senat')}</b> senatorów</span></div>
     <div class="small">Przewodniczący: ${person(c.leader, false)}</div>
     <ul class="members">${(c.members || []).map(m => `<li>${esc(m.postac)}${m.funkcja ? ` – <i>${esc(m.funkcja)}</i>` : ''}${m.gracz ? ` <span class="muted">(${esc(m.gracz)})</span>` : ''}</li>`).join('')}</ul>
-    ${canClub(c) ? `<div class="btns" style="margin-top:10px"><button class="btn small" data-act="editClub" data-id="${c.id}">Zarządzaj</button><button class="btn small danger" data-act="delClub" data-id="${c.id}">Rozwiąż</button></div>` : ''}
+    ${(c.joins || []).length ? `<div class="small muted" style="margin-top:4px">Przyjęci z niezrzeszonych: ${c.joins.map(j => `${j.count} ${j.chamber === 'senat' ? 'sen.' : 'pos.'} (${fmtDate(j.date)})`).join(', ')}</div>` : ''}
+    ${S.d.requests.filter(r => r.clubId === c.id && r.status === 'oczekuje').map(r => `<div class="small" style="margin-top:4px"><span class="badge b-q">wniosek czeka na akceptację</span> +${r.count} ${r.chamber === 'senat' ? 'senatorów' : 'posłów'}${r.names ? `: ${esc(r.names.split('\n').filter(Boolean).join(', '))}` : ''}</div>`).join('')}
+    ${canClub(c) ? `<div class="btns" style="margin-top:10px"><button class="btn small" data-act="editClub" data-id="${c.id}">Zarządzaj</button><button class="btn small" data-act="joinReq" data-id="${c.id}">➕ Przyjmij niezrzeszonych</button><button class="btn small danger" data-act="delClub" data-id="${c.id}">Rozwiąż</button></div>` : ''}
   </div>`).join('')}</div>` : '<div class="empty">Brak klubów w tej kadencji.</div>'}
   ${(() => { const old = S.d.clubs.filter(c => c.termId === t.id && c.dissolved); return old.length ? `<h3 style="margin:18px 0 8px">Kluby rozwiązane (archiwum)</h3><table class="tbl"><tr><th>Klub / koło</th><th class="num">Sejm</th><th class="num">Senat</th><th>Rozwiązany</th><th></th></tr>${old.map(c => `<tr><td><span class="dot" style="background:${esc(c.color)}"></span><b>${esc(c.short)}</b> ${esc(c.name)}${(c.history || []).length ? `<div class="small muted">wcześniej: ${c.history.map(h => esc(h.name)).join(', ')}</div>` : ''}</td><td class="num">${seatsOf(c, 'sejm')}</td><td class="num">${seatsOf(c, 'senat')}</td><td>${fmtDate(c.dissolvedAt)}</td><td>${isStaff() ? `<div class="btns"><button class="btn small" data-act="restoreClub" data-id="${c.id}">Przywróć</button><button class="btn small danger" data-act="purgeClub" data-id="${c.id}">Usuń na stałe</button></div>` : ''}</td></tr>`).join('')}</table><p class="small muted">Rozwiązane kluby zostają w archiwum, a ich nazwy są dalej widoczne w dawnych głosowaniach. Liczba ich mandatów to stan z chwili rozwiązania; w bieżących wynikach ich posłowie liczą się jako niezrzeszeni.</p>` : ''; })()}
   ${isPosel() && !isStaff() ? '<p class="muted small">Jako Poseł możesz zarządzać tylko klubami, które sam(a) utworzyłeś(-aś). Liczbę mandatów ustala Prezydent lub Marszałek.</p>' : ''}</div></section>`;
@@ -842,6 +886,9 @@ function viewTerms() {
 function viewAdmin() {
   const th = theme();
   return `${S.d.votes.some(v => !v.groups && v.status === 'zamknięte') ? `<section class="panel"><div class="ph"><h2>Utrwalenie składu klubów w starych głosowaniach</h2></div><div class="pb"><p style="margin-top:0">Nowe głosowania same zapisują nazwy i liczbę miejsc klubów. Głosowania sprzed tej zmiany jeszcze tego nie mają – kliknij raz, <b>zanim</b> zmienisz nazwę jakiegoś klubu.</p><button class="btn primary" data-act="snapAll">Utrwal skład klubów w dotychczasowych głosowaniach</button></div></section>` : ''}
+  ${adminRequests()}
+  <section class="panel"><div class="ph"><h2>Data w grze</h2></div><div class="pb"><p style="margin-top:0">Ta data podpowiada się we wszystkich formularzach (posiedzenia, głosowania, zmiany w rządzie, klubach, Dz.U.). Strona nigdy nie wstawia prawdziwej dzisiejszej daty.</p>
+    <div class="btns"><input type="date" id="gdInput" value="${esc(gameDate())}" style="width:180px"><button class="btn primary" data-act="saveGameDate">Zapisz datę w grze</button>${gameDate() ? `<span class="muted">${esc(dataSlownie(gameDate()))}</span>` : '<span class="badge b-q">nie ustawiono</span>'}</div></div></section>
   <section class="panel"><div class="ph"><h2>Motyw serwisu</h2></div><div class="pb">
     <div class="theme-pick">
       <button class="${th === 'y90' ? 'on' : ''}" data-act="setTheme" data-v="y90"><div class="pv pv90">LATA '90</div><div class="cap"><b>Motyw '90</b> – papier, szeryfy, tablica świetlna LED</div></button>
@@ -956,7 +1003,10 @@ function officesModal(t) {
 
 
 /* ---------- RADA MINISTRÓW: historia rządów i ministrów ---------- */
-const today = () => new Date().toISOString().slice(0, 10);
+// Daty domyślne = data w grze (ustawia Prezydent), nigdy prawdziwa dzisiejsza data
+const gameDate = () => S.d.settings.find(x => x.id === 'global')?.gameDate || '';
+const today = () => gameDate();
+const voteDate = v => v.gameDate || S.d.sittings.find(x => x.id === v.sittingId)?.date || '';
 // Rządy kadencji: [{id, name, premier:{postac,gracz,club}, from, to, members:[{stanowisko,postac,gracz,club,from,to}]}]
 // Rząd bez daty "to" jest obecny; minister z datą "to" jest byłym członkiem.
 function govs(t) {
@@ -995,8 +1045,9 @@ function govNewModal(t) {
     <fieldset><legend>Prezes Rady Ministrów</legend><div class="frow">${field('Postać', 'p_postac', '', 'required')}${field('Gracz', 'p_gracz', '', 'list="dl-users"')}${selectF('Klub', 'p_club', [['', '—'], ...co], '')}</div></fieldset>
     <fieldset><legend>Ministrowie</legend>${g ? `<div style="margin-bottom:8px"><button type="button" class="btn small" data-act="govCopy">Przepisz ministrów z obecnego rządu</button></div>` : ''}${rowsEditor('mem', govCols(t), [{}])}</fieldset>`,
     async onSubmit(f) {
-      const pp = fv(f, 'p_postac'), d = fv(f, 'from') || today();
+      const pp = fv(f, 'p_postac'), d = fv(f, 'from');
       if (!pp) { toast('Podaj premiera.', 'err'); return false; }
+      if (!d) { toast('Podaj datę powołania (w grze).', 'err'); return false; }
       const list = govs(t).map(x => x.id === g?.id ? { ...x, to: d, members: x.members.map(m => m.to ? m : { ...m, to: d }) } : x);
       list.push({ id: pid(), name: fv(f, 'name'), premier: { postac: pp, gracz: fv(f, 'p_gracz'), club: fv(f, 'p_club') }, from: d, to: '', members: readRows(f, 'mem').map(m => ({ ...m, from: d, to: '' })) });
       await saveGovs(t, list); toast('Powołano nową Radę Ministrów.');
@@ -1014,7 +1065,8 @@ function govChangeModal(t) {
     ${field('Data zmiany', 'date', today(), 'type="date"')}
     <p class="small muted">Odwołany minister zostaje w historii jako były członek tej Rady Ministrów. Aby tylko odwołać ministra bez następcy, zostaw pole „Postać” puste.</p>`,
     async onSubmit(f) {
-      const idx = fv(f, 'idx'), postac = fv(f, 'postac'), d = fv(f, 'date') || today(), members = structuredClone(g.members);
+      const idx = fv(f, 'idx'), postac = fv(f, 'postac'), d = fv(f, 'date'), members = structuredClone(g.members);
+      if (!d) { toast('Podaj datę zmiany (w grze).', 'err'); return false; }
       const old = idx !== '' ? members[+idx] : null, stan = fv(f, 'stanowisko') || old?.stanowisko;
       if (!old && !postac) { toast('Wybierz ministra do odwołania albo wpisz nowego ministra.', 'err'); return false; }
       if (postac && !stan) { toast('Podaj nazwę urzędu.', 'err'); return false; }
@@ -1066,8 +1118,9 @@ function presNewModal(t) {
     <div class="frow">${field('Postać', 'postac', '', 'required')}${field('Gracz', 'gracz', '', 'list="dl-users"')}${selectF('Klub / zaplecze', 'club', [['', '—'], ...co], '')}</div>
     ${field('Data objęcia urzędu (zaprzysiężenia)', 'from', today(), 'type="date"')}`,
     async onSubmit(f) {
-      const postac = fv(f, 'postac'), d = fv(f, 'from') || today();
+      const postac = fv(f, 'postac'), d = fv(f, 'from');
       if (!postac) { toast('Podaj nowego prezydenta.', 'err'); return false; }
+      if (!d) { toast('Podaj datę objęcia urzędu (w grze).', 'err'); return false; }
       const list = pres(t).map(p => p.id === cur?.id ? { ...p, to: d, powod: fv(f, 'powod') } : p);
       list.push({ id: pid(), postac, gracz: fv(f, 'gracz'), club: fv(f, 'club'), from: d, to: '', powod: '' });
       await savePres(t, list); toast('Zapisano nowego Prezydenta RP.');
@@ -1086,6 +1139,51 @@ function presEditModal(t) {
   });
 }
 
+
+/* ---------- wnioski klubów o przyjęcie posłów / senatorów niezrzeszonych ---------- */
+const niezOf = (t, ch) => (groups(t, ch).find(g => g.id === '_niez') || {}).seats || 0;
+function joinReqModal(c) {
+  const t = S.d.terms.find(x => x.id === c.termId);
+  openModal({
+    title: `Przyjęcie niezrzeszonych – ${c.name}`, submit: 'Złóż wniosek',
+    body: `<p class="small" style="margin-top:0">Niezrzeszonych obecnie: <b>${niezOf(t, 'sejm')}</b> posłów i <b>${niezOf(t, 'senat')}</b> senatorów. Wniosek musi zaakceptować Prezydent (administrator) – dopiero wtedy liczba mandatów klubu się zmieni.</p>
+    <div class="frow">${selectF('Izba', 'chamber', [['sejm', 'Sejm – posłowie'], ['senat', 'Senat – senatorowie']], 'sejm')}${field('Ilu przyjmujecie', 'count', '1', 'type="number" min="1"')}${field('Data przystąpienia (w grze)', 'date', gameDate(), 'type="date" required')}</div>
+    <label class="f"><span>Postacie (każda w osobnej linii, opcjonalnie)</span><textarea name="names"></textarea></label>
+    ${field('Uzasadnienie / uwagi (opcjonalnie)', 'note', '')}`,
+    async onSubmit(f) {
+      const ch = fv(f, 'chamber'), count = num(fv(f, 'count')), av = niezOf(t, ch);
+      if (count < 1) { toast('Podaj liczbę przyjmowanych.', 'err'); return false; }
+      if (count > av) { toast(`Niezrzeszonych w tej izbie jest tylko ${av}.`, 'err'); return false; }
+      if (!fv(f, 'date')) { toast('Podaj datę przystąpienia (w grze).', 'err'); return false; }
+      await DB.add('requests', { type: 'join', clubId: c.id, termId: c.termId, chamber: ch, count, names: fv(f, 'names'), note: fv(f, 'note'), date: fv(f, 'date'), uid: uid(), status: 'oczekuje', createdAt: Date.now() });
+      toast('Złożono wniosek – czeka na akceptację Prezydenta.');
+    }
+  });
+}
+function adminRequests() {
+  const rs = S.d.requests.filter(r => r.status === 'oczekuje').sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const done = S.d.requests.filter(r => r.status !== 'oczekuje').sort((a, b) => (b.decidedAt || 0) - (a.decidedAt || 0)).slice(0, 8);
+  if (!rs.length && !done.length) return '';
+  const row = r => { const c = clubById(r.clubId); return `<tr><td><span class="dot" style="background:${esc(c?.color || '#888')}"></span><b>${esc(c?.short || '?')}</b> ${esc(c?.name || '(klub usunięty)')}</td><td>+${r.count} ${r.chamber === 'senat' ? 'senatorów' : 'posłów'}${r.names ? `<div class="small muted">${esc(r.names.split('\n').filter(Boolean).join(', '))}</div>` : ''}${r.note ? `<div class="small muted">${esc(r.note)}</div>` : ''}</td><td>${fmtDate(r.date)}</td><td>${esc(userById(r.uid)?.nick || '?')}</td>`; };
+  return `<section class="panel"><div class="ph"><h2>Wnioski klubów o przyjęcie niezrzeszonych${rs.length ? ` <span class="badge b-q">${rs.length}</span>` : ''}</h2></div>
+  ${rs.length ? `<table class="tbl"><tr><th>Klub</th><th>Wniosek</th><th>Data (w grze)</th><th>Złożył</th><th></th></tr>${rs.map(r => row(r) + `<td><div class="btns"><button class="btn small primary" data-act="reqOk" data-id="${r.id}">Akceptuj</button><button class="btn small danger" data-act="reqNo" data-id="${r.id}">Odrzuć</button></div></td></tr>`).join('')}</table>` : '<div class="empty">Brak oczekujących wniosków.</div>'}
+  ${done.length ? `<details class="pb"><summary class="small">Rozpatrzone wnioski (${done.length})</summary><table class="tbl small">${done.map(r => row(r) + `<td><span class="badge ${r.status === 'przyjęty' ? 'b-ok' : 'b-no'}">${esc(r.status)}</span></td></tr>`).join('')}</table></details>` : ''}</section>`;
+}
+async function reqDecide(id, ok) {
+  const r = S.d.requests.find(x => x.id === id), c = r && clubById(r.clubId); if (!r) return;
+  try {
+    if (ok) {
+      if (!c) { toast('Klub już nie istnieje.', 'err'); return; }
+      const t = S.d.terms.find(x => x.id === c.termId), av = niezOf(t, r.chamber);
+      if (r.count > av) { toast(`Za mało niezrzeszonych (zostało ${av}). Odrzuć wniosek albo popraw liczby mandatów.`, 'err'); return; }
+      const k = r.chamber === 'senat' ? 'seatsSenat' : 'seatsSejm', names = String(r.names || '').split('\n').map(x => x.trim()).filter(Boolean);
+      await DB.update('clubs', c.id, { [k]: num(c[k]) + r.count, members: [...(c.members || []), ...names.map(n => ({ postac: n, gracz: '', funkcja: '' }))], joins: [...(c.joins || []), { date: r.date || '', count: r.count, chamber: r.chamber, names: names.join(', ') }] });
+    }
+    await DB.update('requests', id, { status: ok ? 'przyjęty' : 'odrzucony', decidedAt: Date.now(), decidedBy: uid() });
+    toast(ok ? 'Wniosek przyjęty – mandaty klubu zaktualizowane.' : 'Wniosek odrzucony.');
+  } catch (e) { toast(errMsg(e), 'err'); }
+}
+
 /* ---------- kluby ---------- */
 function clubModal(c) {
   const t = curTerm(), st = isStaff();
@@ -1093,7 +1191,9 @@ function clubModal(c) {
     title: c ? 'Zarządzanie klubem' : 'Nowy klub / koło', wide: true,
     body: `<div class="frow">${field('Pełna nazwa', 'name', c?.name, 'required')}${field('Skrót', 'short', c?.short)}${selectF('Rodzaj', 'type', [['klub', 'Klub parlamentarny'], ['koło', 'Koło poselskie']], c?.type)}<label class="f"><span>Kolor</span><input type="color" name="color" value="${esc(c?.color || '#1f5fbf')}" style="height:32px;padding:2px"></label></div>
       <div class="frow">${field('Mandaty w Sejmie', 'seatsSejm', c?.seatsSejm ?? 0, `type="number" min="0" ${st ? '' : 'disabled'}`)}${field('Mandaty w Senacie', 'seatsSenat', c?.seatsSenat ?? 0, `type="number" min="0" ${st ? '' : 'disabled'}`)}
-      ${st ? selectF('Klubem gra (zarządca)', 'owner', S.d.users.filter(u => u.role !== 'obywatel').map(u => [u.id, u.nick]), c?.owner || uid()) : ''}</div>
+      ${st ? selectF('Główny zarządca klubu', 'owner', S.d.users.filter(u => u.role !== 'obywatel').map(u => [u.id, u.nick]), c?.owner || uid()) : ''}</div>
+      <fieldset><legend>Współzarządcy (np. kilka frakcji w klubie koalicyjnym)</legend><div class="grid g3" style="gap:4px">${S.d.users.filter(u => u.role !== 'obywatel' && u.id !== (c?.owner || uid())).map(u => `<label class="small"><input type="checkbox" name="coown" value="${u.id}" ${(c?.owners || []).includes(u.id) ? 'checked' : ''} style="width:auto"> ${esc(u.nick)}${u.postac ? ` <span class="muted">${esc(u.postac)}</span>` : ''}</label>`).join('') || '<span class="muted small">Brak innych graczy z rolą Poseł lub wyższą.</span>'}</div>
+      <p class="small muted" style="margin-bottom:0">Współzarządcy mogą edytować klub, zgłaszać mówców i składać wnioski o przyjęcie niezrzeszonych – tak jak główny zarządca.</p></fieldset>
       ${!st ? '<p class="muted small">Liczbę mandatów ustala Prezydent lub Marszałek.</p>' : ''}
       ${c ? `<div class="frow">${field('Data zmiany nazwy / barw (w grze) – zapisze się w historii klubu, jeśli je zmienisz', 'renameAt', today(), 'type="date"')}</div>` : ''}
       <fieldset><legend>Przewodniczący klubu</legend><div class="frow">${field('Postać', 'l_postac', c?.leader?.postac)}${field('Gracz', 'l_gracz', c?.leader?.gracz, 'list="dl-users"')}</div></fieldset>
@@ -1102,7 +1202,9 @@ function clubModal(c) {
       const d = { name: fv(f, 'name'), short: fv(f, 'short') || fv(f, 'name').slice(0, 6), type: fv(f, 'type'), color: fv(f, 'color'), leader: { postac: fv(f, 'l_postac'), gracz: fv(f, 'l_gracz') }, members: readRows(f, 'members') };
       if (!d.name) { toast('Podaj nazwę klubu.', 'err'); return false; }
       if (st) { d.seatsSejm = num(fv(f, 'seatsSejm')); d.seatsSenat = num(fv(f, 'seatsSenat')); d.owner = fv(f, 'owner') || uid(); }
-      if (c && (c.name !== d.name || (c.short || '') !== d.short || (c.color || '') !== d.color)) d.history = [...(c.history || []), { name: c.name, short: c.short || '', color: c.color || '', until: fv(f, 'renameAt') || today() }];
+      d.owners = [...f.querySelectorAll('input[name=coown]:checked')].map(i => i.value).filter(x => x !== (d.owner || c?.owner || uid()));
+      if (c && (c.name !== d.name || (c.short || '') !== d.short || (c.color || '') !== d.color) && !fv(f, 'renameAt')) { toast('Zmieniasz nazwę lub barwy – podaj datę zmiany (w grze).', 'err'); return false; }
+      if (c && (c.name !== d.name || (c.short || '') !== d.short || (c.color || '') !== d.color)) d.history = [...(c.history || []), { name: c.name, short: c.short || '', color: c.color || '', until: fv(f, 'renameAt') }];
       if (c) await DB.update('clubs', c.id, d);
       else await DB.add('clubs', { seatsSejm: 0, seatsSenat: 0, ...d, owner: d.owner || uid(), termId: t.id, createdAt: Date.now() });
       toast('Zapisano klub.');
@@ -1115,7 +1217,7 @@ function sittingModal(s) {
   const t = curTerm(), n = Math.max(0, ...S.d.sittings.filter(x => x.termId === t.id).map(x => num(x.number))) + 1;
   openModal({
     title: s ? 'Edycja posiedzenia' : 'Nowe posiedzenie',
-    body: `<div class="frow">${selectF('Izba', 'chamber', [['sejm', 'Sejm'], ['senat', 'Senat']], s?.chamber)}${field('Numer', 'number', s?.number ?? n, 'type="number" min="1"')}${field('Data', 'date', s?.date ?? new Date().toISOString().slice(0, 10), 'type="date"')}</div>
+    body: `<div class="frow">${selectF('Izba', 'chamber', [['sejm', 'Sejm'], ['senat', 'Senat']], s?.chamber)}${field('Numer', 'number', s?.number ?? n, 'type="number" min="1"')}${field('Data (w grze)', 'date', s?.date ?? gameDate(), 'type="date" required')}</div>
       ${field('Tytuł', 'title', s?.title ?? '')}<label class="f"><span>Porządek obrad (opcjonalnie)</span><textarea name="agenda">${esc(s?.agenda || '')}</textarea></label>`,
     async onSubmit(f) {
       const ch = fv(f, 'chamber'), nr = num(fv(f, 'number'));
@@ -1141,7 +1243,7 @@ function quorumModal(s) {
     },
     async onSubmit(f) {
       const present = {}; let total2 = 0; gs.forEach(g => { const v = Math.min(g.seats, num(f.elements['p_' + g.id].value)); present[g.id] = v; total2 += v; });
-      await DB.update('sittings', s.id, { quorum: { present, total: total2, required: req, ok: total2 >= req, at: Date.now(), groups: snapG(gs) } });
+      await DB.update('sittings', s.id, { quorum: { present, total: total2, required: req, ok: total2 >= req, at: Date.now(), date: s.date || gameDate(), groups: snapG(gs) } });
       toast(total2 >= req ? 'Kworum jest.' : 'Brak kworum!');
     }
   });
@@ -1154,9 +1256,9 @@ function voteModal(ctx, v) {
   openModal({
     title: v ? 'Edycja głosowania' : 'Nowe głosowanie',
     body: `${field('Przedmiot głosowania', 'title', v?.title, 'required')}${field('Opis / uwagi (opcjonalnie)', 'desc', v?.desc)}
-      <div class="frow">${field('Numer', 'number', v?.number ?? n, 'type="number" min="1"')}${selectF('Wymagana większość', 'majority', Object.entries(MAJ), v?.majority || 'zwykla')}</div>`,
+      <div class="frow">${field('Numer', 'number', v?.number ?? n, 'type="number" min="1"')}${selectF('Wymagana większość', 'majority', Object.entries(MAJ), v?.majority || 'zwykla')}${field('Data głosowania (w grze)', 'gameDate', v?.gameDate ?? (ctx.sitting?.date || gameDate()), 'type="date"')}</div>`,
     async onSubmit(f) {
-      const d = { title: fv(f, 'title'), desc: fv(f, 'desc'), number: num(fv(f, 'number')), majority: fv(f, 'majority') };
+      const d = { title: fv(f, 'title'), desc: fv(f, 'desc'), number: num(fv(f, 'number')), majority: fv(f, 'majority'), gameDate: fv(f, 'gameDate') };
       if (!d.title) { toast('Podaj przedmiot głosowania.', 'err'); return false; }
       if (v) await DB.update('votes', v.id, d);
       else if (ctx.kind === 'committee') await DB.add('votes', { ...d, kind: 'committee', termId: t.id, committeeId: ctx.committee.id, chamber: ctx.committee.chamber || 'sejm', status: 'otwarte', ballots: {}, createdAt: Date.now() });
@@ -1544,7 +1646,7 @@ function electionModal(type, e, pre) {
   openModal({
     title: (e ? 'Edycja: ' : 'Nowe obwieszczenie: ') + ETYPES[type], wide: true, body, submit: 'Opublikuj obwieszczenie',
     async onSubmit(f) {
-      const d = { type, title: fv(f, 'title') || defTitle(type), date: fv(f, 'date'), published: fv(f, 'published') || new Date().toISOString().slice(0, 10), uprawnieni: num(fv(f, 'uprawnieni')), signed: fv(f, 'signed'), notes: fv(f, 'notes') };
+      const d = { type, title: fv(f, 'title') || defTitle(type), date: fv(f, 'date'), published: fv(f, 'published'), uprawnieni: num(fv(f, 'uprawnieni')), signed: fv(f, 'signed'), notes: fv(f, 'notes') };
       if (type !== 'prezydenckie') d.frekwencja = fl(fv(f, 'frekwencja'));
       if (type === 'parlamentarne') Object.assign(d, { mapId: fv(f, 'mapId'), method: fv(f, 'method'), sejmSeats: num(fv(f, 'sejmSeats')), senatSeats: num(fv(f, 'senatSeats')), committees: readRows(f, 'com') });
       if (type === 'samorzadowe') Object.assign(d, { level: fv(f, 'level'), committees: readRows(f, 'com') });
@@ -2070,11 +2172,12 @@ function scrVerdict(W, x, ok) {
     default: return opt(`${W.N} wniosek przyjął.`, `${W.N} wniosek odrzucił.`);
   }
 }
-function scrDebate(L, W, it) {
+function scrDebate(L, W, it, sid) {
   if (it.debata) L.push(['say', `${W.N} ustalił w dyskusji ${it.debata}.`]);
   L.push(['say', 'Otwieram dyskusję.']);
-  const ms = String(it.mowcy || '').split('\n').map(x => x.trim()).filter(Boolean);
-  if (ms.length) { ms.forEach(m => L.push(['say', `Głos zabierze ${m}.`], ['note', 'wystąpienie'], ['say', 'Dziękuję.'])); L.push(['say', 'Lista mówców została wyczerpana.']); }
+  const cs = sid ? spkFor(sid, it.id) : [], ms = String(it.mowcy || '').split('\n').map(x => x.trim()).filter(Boolean);
+  cs.forEach(x => L.push(['say', `Głos zabierze ${spkLine(x)}.`], ['note', `${x.forma || 'wystąpienie'}${x.minutes ? `, ${x.minutes} min` : ''}`], ['say', 'Dziękuję.']));
+  if (cs.length || ms.length) { ms.forEach(m => L.push(['say', `Głos zabierze ${m}.`], ['note', 'wystąpienie'], ['say', 'Dziękuję.'])); L.push(['say', 'Lista mówców została wyczerpana.']); }
   else L.push(['note', 'wystąpienia mówców']);
   L.push(['say', 'Zamykam dyskusję.']);
 }
@@ -2119,21 +2222,21 @@ function scrBuild(s, items) {
         L.push(['head', `Punkt ${nr}. porządku dziennego`]);
         L.push(['say', `Przystępujemy do rozpatrzenia punktu ${nr}. porządku dziennego: ${it.rodz === 'pyt' ? 'Pytania w sprawach bieżących' : lab}.`]);
         if (it.rodz === 'i') {
-          L.push(['say', `Proszę ${kto} o przedstawienie uzasadnienia projektu.`], ['note', 'uzasadnienie projektu'], ['say', 'Dziękuję.']); scrDebate(L, W, it);
+          L.push(['say', `Proszę ${kto} o przedstawienie uzasadnienia projektu.`], ['note', 'uzasadnienie projektu'], ['say', 'Dziękuję.']); scrDebate(L, W, it, s.id);
           L.push(['say', it.flag ? `W dyskusji zgłoszono wniosek o skierowanie projektu do ${it.komisja || 'komisji'}. Wniosek ten poddam pod głosowanie.` : 'W dyskusji nie zgłoszono wniosku o skierowanie projektu do komisji, w związku z czym przystąpimy do głosowania nad przyjęciem projektu w całości.']);
         } else if (it.rodz === 'ii') {
-          L.push(['say', `Proszę ${kto} o przedstawienie sprawozdania komisji.`], ['note', 'sprawozdanie'], ['say', 'Dziękuję.']); scrDebate(L, W, it);
+          L.push(['say', `Proszę ${kto} o przedstawienie sprawozdania komisji.`], ['note', 'sprawozdanie'], ['say', 'Dziękuję.']); scrDebate(L, W, it, s.id);
           if (it.flag) L.push(['say', 'W trakcie dyskusji zgłoszono poprawki. Poddam je pod głosowanie przed głosowaniem nad całością projektu.']);
         } else if (it.rodz === 'iii') {
           L.push(['say', `Przypominam, że Senat podjął uchwałę o odrzuceniu ${it.tytul || 'ustawy …'}.`]);
           if (it.kto) L.push(['say', `Proszę ${kto} o przedstawienie stanowiska w sprawie uchwały Senatu.`], ['note', 'wystąpienie'], ['say', 'Dziękuję.']);
-          if (it.debata || it.mowcy) scrDebate(L, W, it);
+          if (it.debata || it.mowcy) scrDebate(L, W, it, s.id);
           L.push(['say', 'Przystąpimy do głosowania nad odrzuceniem uchwały Senatu. Przyjęcie tego wniosku oznacza ponowne uchwalenie ustawy.']);
-        } else if (it.rodz === 'uchw') { L.push(['say', `Proszę ${kto} o przedstawienie projektu uchwały.`], ['note', 'przedstawienie projektu'], ['say', 'Dziękuję.']); scrDebate(L, W, it); }
-        else if (it.rodz === 'info') { L.push(['say', `Proszę ${kto} o przedstawienie informacji.`], ['note', 'informacja'], ['say', 'Dziękuję.']); scrDebate(L, W, it); }
-        else if (it.rodz === 'wybor') { L.push(['say', `Informuję, że zgłoszono kandydaturę ${kto}.`], ['say', 'Czy są inne kandydatury? Nie widzę.']); if (it.debata || it.mowcy) scrDebate(L, W, it); }
-        else if (it.rodz === 'pyt') { const ms = String(it.mowcy || '').split('\n').map(x => x.trim()).filter(Boolean); ms.forEach((m, i) => L.push(['say', `${i ? 'Kolejne' : 'Pierwsze'} pytanie zada ${m}.`], ['note', 'pytanie i odpowiedź'], ['say', 'Dziękuję.'])); if (!ms.length) L.push(['note', 'pytania i odpowiedzi']); }
-        else { if (it.kto) L.push(['say', `Proszę ${kto} o zabranie głosu.`], ['note', 'wystąpienie'], ['say', 'Dziękuję.']); if (it.debata || it.mowcy) scrDebate(L, W, it); }
+        } else if (it.rodz === 'uchw') { L.push(['say', `Proszę ${kto} o przedstawienie projektu uchwały.`], ['note', 'przedstawienie projektu'], ['say', 'Dziękuję.']); scrDebate(L, W, it, s.id); }
+        else if (it.rodz === 'info') { L.push(['say', `Proszę ${kto} o przedstawienie informacji.`], ['note', 'informacja'], ['say', 'Dziękuję.']); scrDebate(L, W, it, s.id); }
+        else if (it.rodz === 'wybor') { L.push(['say', `Informuję, że zgłoszono kandydaturę ${kto}.`], ['say', 'Czy są inne kandydatury? Nie widzę.']); if (it.debata || it.mowcy) scrDebate(L, W, it, s.id); }
+        else if (it.rodz === 'pyt') { const ms = [...spkFor(s.id, it.id).map(spkLine), ...String(it.mowcy || '').split('\n').map(x => x.trim()).filter(Boolean)]; ms.forEach((m, i) => L.push(['say', `${i ? 'Kolejne' : 'Pierwsze'} pytanie zada ${m}.`], ['note', 'pytanie i odpowiedź'], ['say', 'Dziękuję.'])); if (!ms.length) L.push(['note', 'pytania i odpowiedzi']); }
+        else { if (it.kto) L.push(['say', `Proszę ${kto} o zabranie głosu.`], ['note', 'wystąpienie'], ['say', 'Dziękuję.']); if (it.debata || it.mowcy) scrDebate(L, W, it, s.id); }
         const vv = pktVotes(it);
         if (vv.length && (it.glos || 'blok') === 'teraz') vv.forEach(x => scrVote(L, W, x));
         else if (vv.length) L.push(['say', 'Głosowanie w tej sprawie przeprowadzimy w bloku głosowań.']);
@@ -2150,7 +2253,7 @@ function scrBuild(s, items) {
       case 'glosowanie': L.push(['head', 'Głosowanie']); scrVote(L, W, { v, phrase: it.fraza, verd: it.verd, tytul: it.tytul }); break;
       case 'przerwa': L.push(['head', 'Przerwa']); L.push(['say', `Ogłaszam przerwę${it.do ? ` do godz. ${it.do.replace(':', '.')}` : ''}${it.powod ? ` ${it.powod}` : ''}.`], ['note', 'przerwa'], ['say', 'Wznawiam obrady.']); break;
       case 'oswiadczenia': { const nr = nrOf[it.id]; L.push(['head', `Punkt ${nr}. porządku dziennego`]); L.push(['say', `Przystępujemy do rozpatrzenia punktu ${nr}. porządku dziennego: ${W.osw}.`]);
-        const ms = String(it.mowcy || '').split('\n').map(x => x.trim()).filter(Boolean); ms.forEach(m => L.push(['say', `Głos zabierze ${m}.`], ['note', 'oświadczenie'], ['say', 'Dziękuję.'])); if (!ms.length) L.push(['note', 'oświadczenia']); L.push(['say', 'Na tym zakończyliśmy rozpatrywanie tego punktu porządku dziennego.']);
+        const cs = spkFor(s.id, it.id), ms = String(it.mowcy || '').split('\n').map(x => x.trim()).filter(Boolean); cs.forEach(x => L.push(['say', `Głos zabierze ${spkLine(x)}.`], ['note', x.forma || 'oświadczenie'], ['say', 'Dziękuję.'])); ms.forEach(m => L.push(['say', `Głos zabierze ${m}.`], ['note', 'oświadczenie'], ['say', 'Dziękuję.'])); if (!ms.length && !cs.length) L.push(['note', 'oświadczenia']); L.push(['say', 'Na tym zakończyliśmy rozpatrywanie tego punktu porządku dziennego.']);
         break; }
       case 'zamkniecie': L.push(['head', it.nextDate ? 'Zakończenie dnia obrad' : 'Zamknięcie posiedzenia']);
         if (it.nextDate) L.push(['say', 'Na tym kończymy dzisiejsze obrady.'], ['say', `Zarządzam przerwę w posiedzeniu do dnia ${fmtDate(it.nextDate)}${it.nextTime ? `, do godz. ${it.nextTime.replace(':', '.')}` : ''}.`]);
@@ -2194,7 +2297,7 @@ function viewScript(s, t) {
         ${it.rodz === 'iii' ? '<p class="small muted" style="margin:-4px 0 8px">Ustaw w głosowaniu wymaganą większość. Według noweli kwietniowej z 1989 r. Sejm odrzuca uchwałę Senatu większością 2/3, a według Małej Konstytucji z 1992 r. – bezwzględną większością (w obu przypadkach w obecności co najmniej połowy posłów).</p>' : ''}
         <div class="frow">${it.rodz === 'pyt' ? '' : F(i, 'kto', it.rodz === 'wybor' ? 'Kandydat (dopełniacz), np. pana posła Jana Kowalskiego' : it.rodz === 'iii' ? 'Kto przedstawia stanowisko (biernik, opcjonalnie)' : 'Kto przedstawia (biernik), np. pana posła Jana Kowalskiego', it.kto)}${['i', 'ii'].includes(it.rodz) ? F(i, 'komisja', it.rodz === 'i' ? 'Komisja, jeśli będzie wniosek (dopełniacz), np. Komisji Ustawodawczej' : 'Komisja (dopełniacz), np. Komisji Ustawodawczej', it.komisja) : ''}</div>
         ${it.rodz === 'pyt' ? '' : F(i, 'debata', 'Formuła debaty (opcjonalnie), np. 5-minutowe oświadczenia w imieniu klubów', it.debata)}
-        ${F(i, 'mowcy', it.rodz === 'pyt' ? 'Pytający – każdy w osobnej linii (mianownik), np. pan poseł Jan Kowalski' : 'Lista mówców – każdy w osobnej linii (mianownik), np. pan poseł Jan Kowalski', it.mowcy, '', true)}
+        ${spkInfo(s, it)}${F(i, 'mowcy', it.rodz === 'pyt' ? 'Dodatkowi pytający – każdy w osobnej linii (mianownik), np. pan poseł Jan Kowalski' : 'Dodatkowi mówcy – każdy w osobnej linii (mianownik), np. pan poseł Jan Kowalski', it.mowcy, '', true)}
         ${it.rodz === 'i' ? C(i, 'flag', 'Zgłoszono wniosek o skierowanie projektu do komisji', it.flag, true) : it.rodz === 'ii' ? C(i, 'flag', 'Zgłoszono poprawki', it.flag) : ''}
         <div class="frow">${SEL(i, 'glos', 'Kiedy głosujemy', [['blok', 'w bloku głosowań'], ['teraz', 'od razu po punkcie']], it.glos || 'blok', true)}
           ${SEL(i, 'voteId', it.rodz === 'i' && it.flag ? 'Głosowanie nad wnioskiem o skierowanie do komisji' : 'Powiązane głosowanie (wyniki wstawią się same)', vOpts, it.voteId)}
@@ -2210,7 +2313,7 @@ function viewScript(s, t) {
       }
       case 'glosowanie': return `<div class="frow">${SEL(i, 'voteId', 'Powiązane głosowanie', vOpts, it.voteId)}${SEL(i, 'verd', 'Rozstrzygnięcie dotyczy', Object.entries(VERD), it.verd)}</div>${F(i, 'fraza', 'Formuła: „Przystępujemy do głosowania …”, np. nad wnioskiem o odrzucenie projektu', it.fraza)}${F(i, 'tytul', 'Nazwa ustawy/uchwały do ogłoszenia wyniku (opcjonalnie), np. projektu ustawy o samorządzie gminnym', it.tytul)}`;
       case 'przerwa': return `<div class="frow">${F(i, 'do', 'Do godziny', it.do, 'type="time"')}${F(i, 'powod', 'Dopisek (opcjonalnie), np. w celu zebrania się Konwentu Seniorów', it.powod)}</div>`;
-      case 'oswiadczenia': return F(i, 'mowcy', 'Kto wygłasza oświadczenia – każdy w osobnej linii (mianownik)', it.mowcy, '', true);
+      case 'oswiadczenia': return spkInfo(s, it) + F(i, 'mowcy', 'Dodatkowe oświadczenia – każdy w osobnej linii (mianownik)', it.mowcy, '', true);
       case 'zamkniecie': return `<p class="small muted" style="margin:0 0 6px">Zostaw datę pustą, aby zamknąć posiedzenie. Podaj datę, jeśli obrady będą kontynuowane kolejnego dnia.</p><div class="frow">${F(i, 'nextDate', 'Kontynuacja obrad – data', it.nextDate, 'type="date"')}${F(i, 'nextTime', 'godzina', it.nextTime, 'type="time"')}</div>`;
       case 'tekst': return F(i, 'tytul', 'Nagłówek (opcjonalnie)', it.tytul) + F(i, 'txt', 'Tekst – każda kwestia w osobnej linii; [w nawiasie] = uwaga dla prowadzącego', it.txt, '', true);
     }
@@ -2227,6 +2330,10 @@ function viewScript(s, t) {
     </div></section>
     <section class="panel scr-side"><div class="ph"><h2>Tekst do odczytania</h2><span class="small muted">${CH[s.chamber]} · ${fmtDate(s.date)}</span></div><div class="pb"><div id="scrPrev" class="scrprev">${scrHtml(scrBuild(s, its))}</div></div></section>
   </div>`;
+}
+function spkInfo(s, it) {
+  const sp = spkFor(s.id, it.id);
+  return `<div class="small" style="margin:-2px 0 8px">${sp.length ? `<b>Zgłoszeni przez kluby (${sp.length}):</b> ${sp.map(x => `<span class="dot" style="background:${esc(clubById(x.clubId)?.color || '#888')}"></span>${esc(clubById(x.clubId)?.short || '?')}: ${esc(x.postac)}`).join(' · ')}` : '<span class="muted">Kluby nie zgłosiły jeszcze mówców (po zapisaniu scenariusza mogą to zrobić w widoku posiedzenia).</span>'}</div>`;
 }
 function scrLive() { const s = S.d.sittings.find(x => x.id === S.scr?.sid), p = $('#scrPrev'); if (s && p) p.innerHTML = scrHtml(scrBuild(s, S.scr.items)); }
 
@@ -2380,11 +2487,18 @@ const ACT = {
     const c = clubById(d.id); if (!need(c && canClub(c))) return;
     openModal({ title: `Rozwiązanie: ${c.name}`, submit: 'Rozwiąż klub',
       body: `<p>Klub trafi do archiwum. Jego nazwa zostanie widoczna w dawnych głosowaniach, a jego posłowie i senatorowie będą odtąd liczeni jako niezrzeszeni.</p>${field('Data rozwiązania (w grze)', 'at', today(), 'type="date"')}`,
-      async onSubmit(f) { await DB.update('clubs', c.id, { dissolved: true, dissolvedAt: fv(f, 'at') || today() }); toast('Klub rozwiązany i przeniesiony do archiwum.'); } });
+      async onSubmit(f) { if (!fv(f, 'at')) { toast('Podaj datę rozwiązania (w grze).', 'err'); return false; } await DB.update('clubs', c.id, { dissolved: true, dissolvedAt: fv(f, 'at') }); toast('Klub rozwiązany i przeniesiony do archiwum.'); } });
   },
   restoreClub: d => need(isStaff()) && DB.update('clubs', d.id, { dissolved: false, dissolvedAt: '' }).then(() => toast('Przywrócono klub.')).catch(e => toast(errMsg(e), 'err')),
   purgeClub: d => { const c = clubById(d.id); need(isStaff()) && confirmDo(`Usunąć ${c.name} na stałe? Głosowania z utrwalonym składem zachowają jego nazwę.`, () => DB.remove('clubs', c.id), 'Usunięto klub.'); },
   presNew: () => need(isStaff()) && presNewModal(curTerm()),
+  setGameDate: () => need(isPrez()) && openModal({ title: 'Data w grze', body: `${field('Aktualna data w grze', 'gd', gameDate(), 'type="date" required')}<p class="small muted">Podpowiada się we wszystkich formularzach zamiast prawdziwej daty.</p>`, async onSubmit(f) { if (!fv(f, 'gd')) { toast('Podaj datę.', 'err'); return false; } await DB.set('settings', 'global', { gameDate: fv(f, 'gd') }); toast('Zapisano datę w grze.'); } }),
+  saveGameDate: () => { if (!need(isPrez())) return; const v = $('#gdInput')?.value; if (!v) { toast('Podaj datę.', 'err'); return; } DB.set('settings', 'global', { gameDate: v }).then(() => toast('Zapisano datę w grze.')).catch(e => toast(errMsg(e), 'err')); },
+  joinReq: d => { const c = clubById(d.id); need(c && canClub(c)) && joinReqModal(c); },
+  reqOk: d => need(isPrez()) && reqDecide(d.id, true),
+  reqNo: d => need(isPrez()) && confirm('Odrzucić wniosek?') && reqDecide(d.id, false),
+  spkAdd: d => need(S.user, 'Zaloguj się.') && spkModal(d.sid, d.pid),
+  spkDel: d => { const x = S.d.speakers.find(y => y.id === d.id); need(x && (isStaff() || x.uid === uid())) && confirmDo('Wycofać zgłoszenie mówcy?', () => DB.remove('speakers', x.id), 'Wycofano zgłoszenie.'); },
   presEdit: () => need(isStaff()) && presEditModal(curTerm()),
   snapAll: async () => {
     if (!need(isPrez())) return;
@@ -2427,7 +2541,7 @@ const ACT = {
   voteStatus: async d => {
     const v = voteBy(d.id); const com = v.committeeId && S.d.committees.find(c => c.id === v.committeeId);
     if (!need(v.kind === 'committee' ? canCom(com) : isStaff())) return;
-    try { await DB.update('votes', v.id, d.v === 'zamknięte' ? { status: 'zamknięte', closedAt: Date.now(), ...(v.groups ? {} : { groups: snapGroups(v) }) } : { status: 'otwarte' }); if (d.v === 'zamknięte') showBoard(v.id); } catch (e) { toast(errMsg(e), 'err'); }
+    try { await DB.update('votes', v.id, d.v === 'zamknięte' ? { status: 'zamknięte', closedAt: Date.now(), ...(v.gameDate ? {} : { gameDate: voteDate(v) || gameDate() }), ...(v.groups ? {} : { groups: snapGroups(v) }) } : { status: 'otwarte' }); if (d.v === 'zamknięte') showBoard(v.id); } catch (e) { toast(errMsg(e), 'err'); }
   },
   delVote: d => { const v = voteBy(d.id); const com = v.committeeId && S.d.committees.find(c => c.id === v.committeeId); need(v.kind === 'committee' ? canCom(com) : isStaff()) && confirmDo('Usunąć głosowanie?', () => DB.remove('votes', v.id), 'Usunięto.'); },
   board: d => showBoard(d.id),

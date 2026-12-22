@@ -44,19 +44,37 @@ service cloud.firestore {
       allow update: if isStaff();
     }
 
-    // Kluby: tworzą Prezydent, Marszałek, Poseł. Poseł zarządza tylko swoim klubem
-    // i nie może sam zmieniać liczby mandatów ani właściciela.
+    // Kluby: tworzą Prezydent, Marszałek, Poseł. Klubem może zarządzać kilku graczy (owner + owners).
+    // Zarządca-poseł nie zmienia sam liczby mandatów ani głównego zarządcy.
+    function isClubMgr(data) { return signed() && (data.owner == request.auth.uid || request.auth.uid in data.get('owners', [])); }
     match /clubs/{id} {
       allow read: if true;
       allow create: if isStaff() || (isPosel()
         && request.resource.data.owner == request.auth.uid
         && request.resource.data.seatsSejm == 0 && request.resource.data.seatsSenat == 0);
-      allow update: if isStaff() || (isPosel()
-        && resource.data.owner == request.auth.uid
+      allow update: if isStaff() || (isPosel() && isClubMgr(resource.data)
         && request.resource.data.owner == resource.data.owner
         && request.resource.data.seatsSejm == resource.data.seatsSejm
         && request.resource.data.seatsSenat == resource.data.seatsSenat);
-      allow delete: if isStaff() || (isPosel() && resource.data.owner == request.auth.uid);
+      allow delete: if isStaff() || (isPosel() && isClubMgr(resource.data));
+    }
+
+    // Wnioski klubów o przyjęcie niezrzeszonych – składa zarządca klubu, rozpatruje Prezydent.
+    match /requests/{id} {
+      allow read: if true;
+      allow create: if isPosel() && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'oczekuje'
+        && (isStaff() || isClubMgr(get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data));
+      allow update: if isPrez();
+      allow delete: if isPrez() || (signed() && resource.data.uid == request.auth.uid && resource.data.status == 'oczekuje');
+    }
+
+    // Mówcy zgłaszani przez kluby do punktów porządku dziennego.
+    match /speakers/{id} {
+      allow read: if true;
+      allow create: if isPosel() && request.resource.data.uid == request.auth.uid
+        && (isStaff() || isClubMgr(get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data));
+      allow update: if isStaff();
+      allow delete: if isStaff() || (signed() && resource.data.uid == request.auth.uid);
     }
 
     // Posiedzenia i komisje: Prezydent i Marszałek.
