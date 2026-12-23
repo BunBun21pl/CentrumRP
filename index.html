@@ -2321,7 +2321,7 @@ function viewScript(s, t) {
   };
   return `<div class="btns" style="margin-bottom:10px"><button class="btn" data-act="scrClose">← Wróć do posiedzenia</button>
     <button class="btn primary" data-act="scrSave">💾 Zapisz scenariusz</button><span id="scrState" class="badge ${S.scr.dirty ? 'b-q' : 'b-ok'}">${S.scr.dirty ? 'niezapisane zmiany' : 'zapisano'}</span>
-    <button class="btn" data-act="scrCopy" data-v="md">📋 Kopiuj (Discord)</button><button class="btn" data-act="scrCopy" data-v="txt">📋 Kopiuj tekst</button><button class="btn" data-act="scrTxt">⬇ Pobierz .txt</button><button class="btn" data-act="scrRead">📖 Tryb czytania</button>
+    <button class="btn" data-act="scrCopy" data-v="md">📋 Kopiuj (Discord)</button><button class="btn" data-act="scrCopy" data-v="txt">📋 Kopiuj tekst</button><button class="btn" data-act="scrTxt">⬇ Pobierz .txt</button><button class="btn" data-act="scrPrint">🖨 Drukuj</button><button class="btn" data-act="scrRead">📖 Tryb czytania</button>
     <button class="btn danger" data-act="scrAuto">↺ Ułóż od nowa z posiedzenia</button></div>
   <div class="grid scr-grid">
     <section class="panel"><div class="ph"><h2>Scenariusz – ${esc(s.title)}</h2></div><div class="pb">
@@ -2334,6 +2334,29 @@ function viewScript(s, t) {
 function spkInfo(s, it) {
   const sp = spkFor(s.id, it.id);
   return `<div class="small" style="margin:-2px 0 8px">${sp.length ? `<b>Zgłoszeni przez kluby (${sp.length}):</b> ${sp.map(x => `<span class="dot" style="background:${esc(clubById(x.clubId)?.color || '#888')}"></span>${esc(clubById(x.clubId)?.short || '?')}: ${esc(x.postac)}`).join(' · ')}` : '<span class="muted">Kluby nie zgłosiły jeszcze mówców (po zapisaniu scenariusza mogą to zrobić w widoku posiedzenia).</span>'}</div>`;
+}
+// wydruk scenariusza: osobny, czysty dokument A4 (także „Zapisz jako PDF” w oknie drukowania)
+function scrPrint(s, items, big) {
+  const t = S.d.terms.find(x => x.id === s.termId), L = scrBuild(s, items);
+  const body = L.map(([k, x]) => k === 'head' ? `<h2>${esc(x)}</h2>` : k === 'sub' ? `<h3>${esc(x)}</h3>` : k === 'note' ? `<p class="note">[${esc(x)}]</p>` : k === 'list' ? `<p class="list">${esc(x)}</p>` : `<p>${esc(x)}</p>`).join('');
+  const doc = `<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>Scenariusz – ${esc(s.title)}</title><style>
+    @page{size:A4;margin:18mm 18mm 20mm}
+    body{font-family:"Times New Roman",Times,Georgia,serif;font-size:${big ? 16 : 12.5}pt;line-height:1.5;color:#000;margin:0}
+    .top{text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px}
+    .top .k{letter-spacing:.25em;font-size:9.5pt}.top h1{font-size:${big ? 20 : 16}pt;margin:4px 0;letter-spacing:.08em;text-transform:uppercase}.top .m{font-size:10.5pt}
+    h2{font-size:${big ? 13 : 10.5}pt;text-transform:uppercase;letter-spacing:.12em;border-bottom:1px solid #000;margin:18px 0 8px;padding-bottom:2px;break-after:avoid;page-break-after:avoid}
+    h3{font-size:${big ? 14 : 11.5}pt;margin:12px 0 6px;padding-left:8px;border-left:3px solid #000;break-after:avoid;page-break-after:avoid}
+    p{margin:0 0 7px;break-inside:avoid;page-break-inside:avoid}.list{margin-left:18px}.note{font-style:italic;color:#444;font-size:${big ? 13 : 10.5}pt}
+    .foot{margin-top:24px;border-top:1px solid #000;padding-top:6px;font-size:9pt;text-align:center;color:#333}
+  </style></head><body>
+    <div class="top"><div class="k">${s.chamber === 'senat' ? 'SENAT' : 'SEJM'} RZECZYPOSPOLITEJ POLSKIEJ${t ? ' · ' + esc(t.name).toUpperCase() : ''}</div><h1>Scenariusz posiedzenia</h1>
+    <div class="m">${esc(s.title)} · ${s.date ? fmtDate(s.date) : ''}</div></div>${body}
+    <div class="foot">Tekst do odczytania przez prowadzącego obrady · [w nawiasach] – uwagi dla prowadzącego</div></body></html>`;
+  const fr = document.createElement('iframe');
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.append(fr);
+  const w = fr.contentWindow; w.document.open(); w.document.write(doc); w.document.close();
+  setTimeout(() => { try { w.focus(); w.print(); } catch (e) { toast('Nie udało się otworzyć drukowania.', 'err'); } setTimeout(() => fr.remove(), 60000); }, 250);
 }
 function scrLive() { const s = S.d.sittings.find(x => x.id === S.scr?.sid), p = $('#scrPrev'); if (s && p) p.innerHTML = scrHtml(scrBuild(s, S.scr.items)); }
 
@@ -2523,6 +2546,9 @@ const ACT = {
   scrAuto: () => { if (!confirm('Ułożyć scenariusz od nowa na podstawie głosowań posiedzenia? Obecna treść zostanie zastąpiona.')) return; S.scr.items = scrAuto(S.d.sittings.find(x => x.id === S.scr.sid)); S.scr.dirty = true; render(); },
   scrCopy: async d => { const s = S.d.sittings.find(x => x.id === S.scr.sid), txt = scrText(scrBuild(s, S.scr.items), d.v === 'md'); try { await navigator.clipboard.writeText(txt); toast(d.v === 'md' ? 'Skopiowano (formatowanie Discorda).' : 'Skopiowano tekst.'); } catch { toast('Przeglądarka zablokowała schowek – użyj „Pobierz .txt”.', 'err'); } },
   scrTxt: () => { const s = S.d.sittings.find(x => x.id === S.scr.sid), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([scrText(scrBuild(s, S.scr.items), false)], { type: 'text/plain;charset=utf-8' })); a.download = `scenariusz-${s.number}-posiedzenie-${CH[s.chamber].toLowerCase()}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
+  scrPrint: () => { const s = S.d.sittings.find(x => x.id === S.scr?.sid); if (!s) return;
+    openModal({ title: 'Drukowanie scenariusza', submit: 'Drukuj', body: `<label class="f small"><input type="radio" name="sz" value="n" checked style="width:auto"> Zwykła czcionka (12,5 pt) – mniej stron</label><label class="f small"><input type="radio" name="sz" value="b" style="width:auto"> Duża czcionka (16 pt) – wygodniej czytać na mównicy</label><p class="small muted">W oknie drukowania możesz też wybrać „Zapisz jako PDF”.</p>`,
+      onSubmit(f) { scrPrint(s, S.scr.items, f.querySelector('input[name=sz]:checked')?.value === 'b'); } }); },
   scrRead: () => { const p = $('#scrPrev'); p?.requestFullscreen ? p.requestFullscreen().catch(() => toast('Przeglądarka nie pozwoliła na pełny ekran.', 'err')) : null; },
   editSitting: () => need(isStaff()) && sittingModal(curSitting()),
   delSitting: () => need(isStaff()) && confirmDo('Usunąć posiedzenie wraz z jego głosowaniami?', async () => { const s = curSitting(); for (const v of S.d.votes.filter(v => v.sittingId === s.id)) await DB.remove('votes', v.id); await DB.remove('sittings', s.id); S.sittingId = null; }, 'Usunięto posiedzenie.'),
