@@ -269,6 +269,7 @@ body.ticker-on main{padding-bottom:70px}
 .scrprev .scr-say{margin:0 0 8px}
 .scrprev .scr-sub{font-size:14px;margin:14px 0 6px;color:#141414;border-left:3px solid #9e1020;padding-left:8px}
 .scr-blok{border-left:4px solid var(--accent)}
+.scr-popr{border:1px dashed var(--line);padding:6px 8px;margin-bottom:8px;background:var(--panel)}
 .scrprev .scr-list{margin:0 0 4px 18px}
 .scrprev .scr-note{margin:0 0 8px;color:#7a7160;font-style:italic;font-size:13px}
 .scrprev:fullscreen{max-height:none;font-size:28px;padding:50px 12vw;overflow:auto}
@@ -2120,27 +2121,42 @@ const VERD = { ustawa: 'ustawa', uchwala: 'uchwała', wniosek: 'wniosek', popraw
 const scrWords = ch => ch === 'senat'
   ? { N: 'Senat', G: 'Senatu', M: 'senatorów', MP: 'pań i panów senatorów', m1: 'senatora', osw: 'Oświadczenia senatorskie' }
   : { N: 'Sejm', G: 'Sejmu', M: 'posłów', MP: 'pań i panów posłów', m1: 'posła', osw: 'Oświadczenia poselskie' };
-const scrNew = type => ({ id: pid(), type, rodz: type === 'punkt' ? 'i' : 'inne', tytul: '', druk: '', kto: '', komisja: '', debata: '', mowcy: '', flag: false, voteId: '', voteId2: '', glos: 'blok', pkts: [], kworum: false, verd: 'wniosek', fraza: '', wzn: false, sekr: '', prot: '', prevProt: true, kom: '', do: '', powod: '', nextDate: '', nextTime: '', txt: '' });
+const scrNew = type => ({ id: pid(), type, rodz: type === 'punkt' ? 'i' : 'inne', tytul: '', druk: '', kto: '', komisja: '', debata: '', mowcy: '', flag: false, voteId: '', voteId2: '', glos: 'blok', popr: [], pkts: [], kworum: false, verd: 'wniosek', fraza: '', wzn: false, sekr: '', prot: '', prevProt: true, kom: '', do: '', powod: '', nextDate: '', nextTime: '', txt: '' });
 const pktLabel = it => {
   const dr = it.druk ? ` (${/[,i]/.test(it.druk) ? 'druki' : 'druk'} nr ${it.druk})` : '', t = it.tytul || '…';
   return { i: `Pierwsze czytanie ${t}${dr}`, ii: `Sprawozdanie ${it.komisja || 'Komisji …'} w sprawie ${t}${dr}`, iii: `Trzecie czytanie – ponowne uchwalenie ${t} odrzuconej przez Senat${dr}`, uchw: `Projekt uchwały ${t}${dr}`, info: `${t}${dr}`, wybor: `Wybór ${t}`, pyt: 'Pytania w sprawach bieżących', inne: `${t}${dr}` }[it.rodz] || t;
 };
 const ustawaName = t => (String(t || '').match(/ustawy\s+(.*)$/) || [])[1];
 // lista głosowań, które wynikają z danego punktu
+// poprawki do projektu – głosowane przed głosowaniem nad całością
+const POPR_REKOM = { '': '— bez rekomendacji —', kp: 'Komisja wnosi o przyjęcie poprawki', ko: 'Komisja wnosi o odrzucenie poprawki', wp: 'Wnioskodawca projektu popiera poprawkę', wo: 'Wnioskodawca projektu wnosi o odrzucenie poprawki' };
+const hasPopr = it => ['i', 'ii', 'uchw'].includes(it.rodz) && (it.popr || []).some(p => p.opis || p.voteId);
+function poprVotes(it, cond) {
+  if (!hasPopr(it)) return [];
+  return it.popr.filter(p => p.opis || p.voteId).map((p, j) => {
+    const intro = [];
+    if (j === 0) intro.push('Przechodzimy do głosowania nad poprawkami.');
+    intro.push(`Poprawka nr ${j + 1}${p.opis ? ` – ${p.opis}` : ''}.`);
+    if (p.wn) intro.push(`Wnioskodawca: ${p.wn}.`);
+    if (p.rekom && POPR_REKOM[p.rekom]) intro.push(POPR_REKOM[p.rekom] + '.');
+    return { v: p.voteId ? voteBy(p.voteId) : null, phrase: `nad przyjęciem poprawki nr ${j + 1}`, verd: 'poprawka', intro, cond: j === 0 ? cond : '', post: p.uw ? p.uw : '' };
+  });
+}
 function pktVotes(it) {
   if (it.type !== 'punkt') return [];
   const t = it.tytul || '…', v1 = it.voteId ? voteBy(it.voteId) : null, v2 = it.voteId2 ? voteBy(it.voteId2) : null;
+  const wz = hasPopr(it) ? ', wraz z przyjętymi poprawkami' : '';
   switch (it.rodz) {
     case 'i': {
-      if (!it.flag) return [{ v: v1, phrase: it.fraza || `nad przyjęciem w całości ${t}`, verd: 'ustawa', tytul: t }];
-      const o1 = v1?.status === 'zamknięte' ? outcome(v1).code : null;
+      if (!it.flag) return [...poprVotes(it), { v: v1, phrase: it.fraza || `nad przyjęciem w całości ${t}${wz}`, verd: 'ustawa', tytul: t }];
+      const o1 = v1?.status === 'zamknięte' ? outcome(v1).code : null, cond = o1 ? '' : 'jeżeli wniosek o skierowanie do komisji zostanie odrzucony';
       const out = [{ v: v1, phrase: `nad wnioskiem o skierowanie ${t} do ${it.komisja || 'komisji'}`, verd: 'komisja', extra: it.komisja || 'komisji' }];
-      if (o1 !== 'ok') out.push({ v: v2, phrase: it.fraza || `nad przyjęciem w całości ${t}`, verd: 'ustawa', tytul: t, cond: o1 ? '' : 'jeżeli wniosek o skierowanie do komisji zostanie odrzucony' });
+      if (o1 !== 'ok') { const pv = poprVotes(it, cond); out.push(...pv, { v: v2, phrase: it.fraza || `nad przyjęciem w całości ${t}${wz}`, verd: 'ustawa', tytul: t, cond: pv.length ? '' : cond }); }
       return out;
     }
-    case 'ii': return [{ v: v1, phrase: it.fraza || `nad przyjęciem w całości ${t}`, verd: 'ustawa', tytul: t, pre: it.flag ? 'najpierw głosowania nad zgłoszonymi poprawkami' : '' }];
+    case 'ii': return [...poprVotes(it), { v: v1, phrase: it.fraza || `nad przyjęciem w całości ${t} w brzmieniu proponowanym przez komisję${wz}`, verd: 'ustawa', tytul: t, pre: it.flag && !hasPopr(it) ? 'najpierw głosowania nad zgłoszonymi poprawkami' : '' }];
     case 'iii': return [{ v: v1, phrase: it.fraza || `nad odrzuceniem uchwały Senatu w sprawie ${t}`, verd: 'senatrej', tytul: t }];
-    case 'uchw': return [{ v: v1, phrase: it.fraza || `nad przyjęciem projektu uchwały ${t}`, verd: 'uchwala', tytul: t }];
+    case 'uchw': return [...poprVotes(it), { v: v1, phrase: it.fraza || `nad przyjęciem projektu uchwały ${t}${wz}`, verd: 'uchwala', tytul: t }];
     case 'wybor': return [{ v: v1, phrase: it.fraza || `nad wyborem ${t}`, verd: 'wybor', tytul: t }];
     default: return v1 || it.fraza ? [{ v: v1, phrase: it.fraza || `nad ${v1.title}`, verd: 'wniosek', tytul: t }] : [];
   }
@@ -2149,14 +2165,16 @@ function pktVotes(it) {
 function scrVote(L, W, x) {
   const v = x.v, phrase = x.phrase || (v ? `nad ${v.title}` : 'nad …'), za = phrase.replace(/^nad\s+/, '');
   if (x.cond) L.push(['note', x.cond]);
+  (x.intro || []).forEach(t => L.push(['say', t]));
   if (x.pre) L.push(['note', x.pre]);
   L.push(['say', `Przystępujemy do głosowania ${phrase}.`]);
   L.push(['say', `Kto z ${W.MP} jest za ${za}, zechce podnieść rękę i nacisnąć przycisk.`], ['say', 'Kto jest przeciw?'], ['say', 'Kto się wstrzymał?']);
   const o = v && v.status === 'zamknięte' ? outcome(v) : null;
-  if (!o) { L.push(['say', `Głosowało … ${W.M}. Za głosowało …, przeciw – …, wstrzymało się … .`], ['note', 'wyniki odczytaj z tablicy – wstawią się same po zamknięciu powiązanego głosowania']); L.push(['say', scrVerdict(W, x, null)]); return; }
+  if (!o) { L.push(['say', `Głosowało … ${W.M}. Za głosowało …, przeciw – …, wstrzymało się … .`], ['note', 'wyniki odczytaj z tablicy – wstawią się same po zamknięciu powiązanego głosowania']); L.push(['say', scrVerdict(W, x, null)]); if (x.post) L.push(['note', x.post]); return; }
   const t = o.t, maj = { bezwzgl: `Większość bezwzględna wynosi ${o.req}. `, ustawowa: `Bezwzględna większość ustawowej liczby ${W.M} wynosi ${o.req}. `, trzy5: `Większość 3/5 wynosi ${o.req}. `, dwie3: `Większość 2/3 wynosi ${o.req}. ` }[v.majority] || '';
   L.push(['say', `Głosowało ${t.voting} ${W.M}. ${maj}Za głosowało ${t.za}, przeciw – ${t.przeciw}, wstrzymało się ${t.wstrz}.`]);
   L.push(['say', o.code === 'q' ? 'Stwierdzam brak kworum. Głosowanie jest nieważne.' : scrVerdict(W, x, o.code === 'ok')]);
+  if (x.post) L.push(['note', x.post]);
 }
 function scrVerdict(W, x, ok) {
   const u = ustawaName(x.tytul), tyt = x.tytul && x.tytul !== '…' ? x.tytul : '';
@@ -2223,16 +2241,17 @@ function scrBuild(s, items) {
         L.push(['say', `Przystępujemy do rozpatrzenia punktu ${nr}. porządku dziennego: ${it.rodz === 'pyt' ? 'Pytania w sprawach bieżących' : lab}.`]);
         if (it.rodz === 'i') {
           L.push(['say', `Proszę ${kto} o przedstawienie uzasadnienia projektu.`], ['note', 'uzasadnienie projektu'], ['say', 'Dziękuję.']); scrDebate(L, W, it, s.id);
+          if (hasPopr(it)) L.push(['say', 'W dyskusji zgłoszono poprawki. Poddam je pod głosowanie przed głosowaniem nad całością projektu.']);
           L.push(['say', it.flag ? `W dyskusji zgłoszono wniosek o skierowanie projektu do ${it.komisja || 'komisji'}. Wniosek ten poddam pod głosowanie.` : 'W dyskusji nie zgłoszono wniosku o skierowanie projektu do komisji, w związku z czym przystąpimy do głosowania nad przyjęciem projektu w całości.']);
         } else if (it.rodz === 'ii') {
           L.push(['say', `Proszę ${kto} o przedstawienie sprawozdania komisji.`], ['note', 'sprawozdanie'], ['say', 'Dziękuję.']); scrDebate(L, W, it, s.id);
-          if (it.flag) L.push(['say', 'W trakcie dyskusji zgłoszono poprawki. Poddam je pod głosowanie przed głosowaniem nad całością projektu.']);
+          if (it.flag || hasPopr(it)) L.push(['say', 'W trakcie dyskusji zgłoszono poprawki. Poddam je pod głosowanie przed głosowaniem nad całością projektu.']);
         } else if (it.rodz === 'iii') {
           L.push(['say', `Przypominam, że Senat podjął uchwałę o odrzuceniu ${it.tytul || 'ustawy …'}.`]);
           if (it.kto) L.push(['say', `Proszę ${kto} o przedstawienie stanowiska w sprawie uchwały Senatu.`], ['note', 'wystąpienie'], ['say', 'Dziękuję.']);
           if (it.debata || it.mowcy) scrDebate(L, W, it, s.id);
           L.push(['say', 'Przystąpimy do głosowania nad odrzuceniem uchwały Senatu. Przyjęcie tego wniosku oznacza ponowne uchwalenie ustawy.']);
-        } else if (it.rodz === 'uchw') { L.push(['say', `Proszę ${kto} o przedstawienie projektu uchwały.`], ['note', 'przedstawienie projektu'], ['say', 'Dziękuję.']); scrDebate(L, W, it, s.id); }
+        } else if (it.rodz === 'uchw') { L.push(['say', `Proszę ${kto} o przedstawienie projektu uchwały.`], ['note', 'przedstawienie projektu'], ['say', 'Dziękuję.']); scrDebate(L, W, it, s.id); if (hasPopr(it)) L.push(['say', 'W dyskusji zgłoszono poprawki. Poddam je pod głosowanie przed głosowaniem nad projektem uchwały.']); }
         else if (it.rodz === 'info') { L.push(['say', `Proszę ${kto} o przedstawienie informacji.`], ['note', 'informacja'], ['say', 'Dziękuję.']); scrDebate(L, W, it, s.id); }
         else if (it.rodz === 'wybor') { L.push(['say', `Informuję, że zgłoszono kandydaturę ${kto}.`], ['say', 'Czy są inne kandydatury? Nie widzę.']); if (it.debata || it.mowcy) scrDebate(L, W, it, s.id); }
         else if (it.rodz === 'pyt') { const ms = [...spkFor(s.id, it.id).map(spkLine), ...String(it.mowcy || '').split('\n').map(x => x.trim()).filter(Boolean)]; ms.forEach((m, i) => L.push(['say', `${i ? 'Kolejne' : 'Pierwsze'} pytanie zada ${m}.`], ['note', 'pytanie i odpowiedź'], ['say', 'Dziękuję.'])); if (!ms.length) L.push(['note', 'pytania i odpowiedzi']); }
@@ -2302,7 +2321,8 @@ function viewScript(s, t) {
         <div class="frow">${SEL(i, 'glos', 'Kiedy głosujemy', [['blok', 'w bloku głosowań'], ['teraz', 'od razu po punkcie']], it.glos || 'blok', true)}
           ${SEL(i, 'voteId', it.rodz === 'i' && it.flag ? 'Głosowanie nad wnioskiem o skierowanie do komisji' : 'Powiązane głosowanie (wyniki wstawią się same)', vOpts, it.voteId)}
           ${it.rodz === 'i' && it.flag ? SEL(i, 'voteId2', 'Głosowanie nad całością (gdy wniosek odrzucony)', vOpts, it.voteId2) : ''}</div>
-        ${F(i, 'fraza', 'Własna formuła głosowania (opcjonalnie), np. nad przyjęciem w całości projektu ustawy o …', it.fraza)}
+        ${['i', 'ii', 'uchw'].includes(it.rodz) ? poprEditor(it, i, vOpts) : ''}
+        ${F(i, 'fraza', 'Własna formuła głosowania nad całością (opcjonalnie), np. nad przyjęciem w całości projektu ustawy o …', it.fraza)}
         ${!hasV && !it.voteId && !it.fraza ? '<p class="small muted" style="margin:0">Ten rodzaj punktu nie ma głosowania, chyba że powiążesz je powyżej.</p>' : ''}`;
       }
       case 'blok': {
@@ -2358,6 +2378,18 @@ function scrPrint(s, items, big) {
   const w = fr.contentWindow; w.document.open(); w.document.write(doc); w.document.close();
   setTimeout(() => { try { w.focus(); w.print(); } catch (e) { toast('Nie udało się otworzyć drukowania.', 'err'); } setTimeout(() => fr.remove(), 60000); }, 250);
 }
+function poprEditor(it, i, vOpts) {
+  const ps = it.popr || [], A = (j, k, label, val, ph = '') => `<label class="f"><span>${label}</span><input data-spi="${i}" data-spj="${j}" data-spk="${k}" value="${esc(val || '')}" placeholder="${esc(ph)}"></label>`;
+  const SL = (j, k, label, opts, val) => `<label class="f"><span>${label}</span><select data-spi="${i}" data-spj="${j}" data-spk="${k}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(val || '') === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+  return `<fieldset class="scr-poprs"><legend>Poprawki – głosowane przed całością projektu (${ps.length})</legend>
+    ${ps.map((p, j) => `<div class="scr-popr"><div class="btns" style="justify-content:space-between;margin-bottom:4px"><b class="small">Poprawka nr ${j + 1}</b><span class="btns"><button class="btn small" data-act="poprMove" data-i="${i}" data-j="${j}" data-v="-1" ${j ? '' : 'disabled'}>↑</button><button class="btn small" data-act="poprMove" data-i="${i}" data-j="${j}" data-v="1" ${j < ps.length - 1 ? '' : 'disabled'}>↓</button><button class="btn small danger" data-act="poprDel" data-i="${i}" data-j="${j}">✕</button></span></div>
+      ${A(j, 'opis', 'Treść poprawki – czytana na sali', p.opis, 'np. do art. 5 – wnioskodawcy proponują skreślić ust. 2')}
+      <div class="frow">${A(j, 'wn', 'Wnioskodawca (opcjonalnie)', p.wn, 'np. Klub Parlamentarny …')}${SL(j, 'rekom', 'Rekomendacja', Object.entries(POPR_REKOM), p.rekom)}${SL(j, 'voteId', 'Głosowanie nad poprawką', vOpts, p.voteId)}</div>
+      ${A(j, 'uw', 'Uwaga dla prowadzącego (opcjonalnie)', p.uw, 'np. przyjęcie tej poprawki wyklucza głosowanie nad poprawką nr 3')}</div>`).join('')}
+    <div class="btns"><button class="btn small" data-act="poprAdd" data-i="${i}">+ Dodaj poprawkę</button>${ps.some(p => !p.voteId) ? `<button class="btn small" data-act="poprVotes" data-i="${i}" title="Tworzy na tym posiedzeniu głosowania dla poprawek, które jeszcze ich nie mają, i od razu je podpina">Utwórz głosowania dla poprawek</button>` : ''}</div>
+    <p class="small muted" style="margin-bottom:0">Poprawki są głosowane w podanej kolejności, przed głosowaniem nad całością – także w bloku głosowań. Wyniki wstawiają się same po zamknięciu podpiętych głosowań.</p></fieldset>`;
+}
+function scrDirty() { if (!S.scr.dirty) { S.scr.dirty = true; const b = $('#scrState'); if (b) { b.className = 'badge b-q'; b.textContent = 'niezapisane zmiany'; } } }
 function scrLive() { const s = S.d.sittings.find(x => x.id === S.scr?.sid), p = $('#scrPrev'); if (s && p) p.innerHTML = scrHtml(scrBuild(s, S.scr.items)); }
 
 /* ============================ DZIENNIK USTAW I MONITOR POLSKI ============================ */
@@ -2536,6 +2568,19 @@ const ACT = {
   scrOpen: () => { if (!need(isStaff())) return; S.scriptOpen = true; S.scr = null; render(); scrollTo(0, 0); },
   scrClose: () => { if (S.scr?.dirty && !confirm('Masz niezapisane zmiany w scenariuszu. Wyjść bez zapisywania?')) return; S.scriptOpen = false; S.scr = null; render(); },
   scrSave: async () => { if (!need(isStaff())) return; try { await DB.update('sittings', S.scr.sid, { script: { items: JSON.parse(JSON.stringify(S.scr.items)), updatedAt: Date.now() } }); S.scr.dirty = false; toast('Zapisano scenariusz.'); render(); } catch (e) { toast(errMsg(e), 'err'); } },
+  poprAdd: d => { const it = S.scr.items[+d.i]; (it.popr ||= []).push({ id: pid(), opis: '', wn: '', rekom: '', voteId: '', uw: '' }); S.scr.dirty = true; render(); },
+  poprDel: d => { S.scr.items[+d.i].popr.splice(+d.j, 1); S.scr.dirty = true; render(); },
+  poprMove: d => { const a = S.scr.items[+d.i].popr, i = +d.j, j = i + +d.v; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; S.scr.dirty = true; render(); },
+  poprVotes: async d => {
+    if (!need(isStaff())) return;
+    const it = S.scr.items[+d.i], s = S.d.sittings.find(x => x.id === S.scr.sid), todo = (it.popr || []).map((p, j) => [p, j]).filter(([p]) => !p.voteId);
+    let n = Math.max(0, ...S.d.votes.filter(v => v.sittingId === s.id).map(v => num(v.number)));
+    try {
+      for (const [p, j] of todo) p.voteId = await DB.add('votes', { kind: 'plenary', termId: s.termId, sittingId: s.id, chamber: s.chamber, number: ++n, title: `Poprawka nr ${j + 1}${it.tytul ? ` do ${it.tytul}` : ''}`, desc: p.opis || '', majority: 'zwykla', status: 'otwarte', results: {}, gameDate: s.date || gameDate(), createdAt: Date.now() });
+      await DB.update('sittings', s.id, { script: { items: JSON.parse(JSON.stringify(S.scr.items)), updatedAt: Date.now() } }); S.scr.dirty = false;
+      toast(`Utworzono ${todo.length} głosowań nad poprawkami i zapisano scenariusz.`); render();
+    } catch (e) { toast(errMsg(e), 'err'); }
+  },
   scrAdd: () => {
     const ty = $('#scrAddType').value, its = S.scr.items, it = scrNew(ty), bi = its.findIndex(x => x.type === 'blok'), zi = its.findIndex(x => x.type === 'zamkniecie');
     const at = ['punkt', 'oswiadczenia'].includes(ty) && bi >= 0 ? bi : ty !== 'zamkniecie' && zi >= 0 ? zi : its.length;
@@ -2763,6 +2808,9 @@ document.addEventListener('input', e => {
   else if (t.dataset.sblk !== undefined && S.scr) {
     const b = S.scr.items[+t.dataset.sblk]; if (!b) return; const set = new Set(b.pkts || []); t.checked ? set.add(t.dataset.pid) : set.delete(t.dataset.pid);
     b.pkts = [...set]; S.scr.dirty = true; render();
+  }
+  else if (t.dataset.spi !== undefined && S.scr) {
+    const p = S.scr.items[+t.dataset.spi]?.popr?.[+t.dataset.spj]; if (!p) return; p[t.dataset.spk] = t.value; scrDirty(); scrLive();
   }
   else if (t.dataset.si !== undefined && S.scr) {
     const it = S.scr.items[+t.dataset.si]; if (!it) return; it[t.dataset.sk] = t.type === 'checkbox' ? t.checked : t.value;
