@@ -240,11 +240,11 @@ body[data-theme="y2000"] .mhead{background:var(--head);color:#fff}
 .dtile .pc{height:4px;background:rgba(255,255,255,.15);margin-top:3px}.dtile .pc i{display:block;height:100%;background:#f5a623}
 .tvverdict{margin-top:12px;padding:10px 14px;border-radius:6px;background:rgba(245,166,35,.16);border:1px solid #f5a623;font-size:19px;font-weight:bold;text-align:center}
 .t90verd{margin:10px 0 4px;padding:6px 10px;border:2px solid #ffff55;color:#ffff55;font-weight:bold;font-size:18px;text-align:center;letter-spacing:.06em}
-#ticker{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#c8102e;color:#fff;font:bold 15px Tahoma,sans-serif;overflow:hidden;white-space:nowrap;height:32px;line-height:32px;display:none;box-shadow:0 -2px 8px rgba(0,0,0,.3)}
+#ticker,#bcTicker{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#c8102e;color:#fff;font:bold 15px Tahoma,sans-serif;overflow:hidden;white-space:nowrap;height:32px;line-height:32px;display:none;box-shadow:0 -2px 8px rgba(0,0,0,.3)}
 #ticker.on{display:block}
 body.ticker-on main{padding-bottom:70px}
-#ticker .lab{position:absolute;left:0;top:0;bottom:0;background:#fff;color:#c8102e;padding:0 14px;z-index:1;letter-spacing:.1em}
-#ticker .run{display:inline-block;padding-left:100%;animation:tick linear infinite}
+#ticker .lab,#bcTicker .lab{position:absolute;left:0;top:0;bottom:0;background:#fff;color:#c8102e;padding:0 14px;z-index:1;letter-spacing:.1em}
+#ticker .run,#bcTicker .run{display:inline-block;padding-left:100%;animation:tick linear infinite}
 @keyframes tick{to{transform:translateX(-100%)}}
 /* WIECZÓR WYBORCZY – '90 (plansza telewizyjna) */
 .tv90{background:#0a1f8f;background-image:repeating-linear-gradient(rgba(0,0,0,.13) 0 1px,transparent 1px 3px);color:#fff;font-family:"Courier New",Courier,monospace;padding:18px 24px 22px;border:14px solid #1e1e1e;border-radius:22px;box-shadow:inset 0 0 70px rgba(0,0,0,.65),0 0 0 3px #555;max-width:1000px;margin:0 auto;text-shadow:0 0 3px rgba(255,255,255,.45)}
@@ -256,8 +256,15 @@ body.ticker-on main{padding-bottom:70px}
 .t90cols{columns:2;column-gap:30px;font-size:14px;white-space:pre;font-weight:bold}
 .t90big{text-align:center;font-size:30px;font-weight:bold;color:#ffff55;padding:40px 0 14px;letter-spacing:.12em}
 .t90kom{border:2px solid #ffff55;padding:6px 10px;margin-top:16px;color:#ffff55;font-weight:bold}
-#broadcast:fullscreen{overflow:auto;background:#000;padding:20px}
-#broadcast:fullscreen .tv90,#broadcast:fullscreen .tv2k{min-height:calc(100vh - 40px)}
+#broadcast{position:relative}
+#broadcast .bc-exit{display:none}
+#broadcast:fullscreen,#broadcast.bc-fake{overflow:auto;background:#000;padding:20px}
+#broadcast.bc-fake{position:fixed;inset:0;z-index:100}
+#broadcast:fullscreen .tv90,#broadcast:fullscreen .tv2k,#broadcast.bc-fake .tv90,#broadcast.bc-fake .tv2k{min-height:calc(100vh - 40px)}
+#broadcast:fullscreen .bc-exit,#broadcast.bc-fake .bc-exit{display:block;position:fixed;top:10px;right:12px;z-index:5;opacity:.3}
+#broadcast .bc-exit:hover{opacity:1}
+#broadcast:fullscreen.has-ticker,#broadcast.bc-fake.has-ticker{padding-bottom:52px}
+#broadcast:fullscreen #bcTicker.on,#broadcast.bc-fake #bcTicker.on{display:block;z-index:4}
 @media (max-width:640px){.t90cols{columns:1}.hb{grid-template-columns:70px 1fr 60px}}
 /* SCENARIUSZ POSIEDZENIA */
 .scr-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
@@ -645,7 +652,7 @@ function render() {
   $('#dl-users').innerHTML = S.d.users.map(u => `<option value="${esc(u.nick)}">`).join('');
   const V = { centrum: viewCentrum, posiedzenia: viewSittings, komisje: viewCommittees, glosowania: viewVotes, kluby: viewClubs, dziennik: viewJournal, pkw: viewPKW, wieczor: viewNight, kadencje: viewTerms, admin: viewAdmin }[S.tab];
   $('#view').innerHTML = V();
-  renderTicker(); syncNightTimer();
+  renderTicker(); syncNightTimer(); updateBroadcast();
 }
 const noTerm = () => `<section class="panel"><div class="empty">Nie utworzono jeszcze żadnej kadencji.${isPrez() ? `<br><br><button class="btn primary" data-act="newTerm">+ Utwórz pierwszą kadencję</button>` : ' Kadencję tworzy Prezydent.'}</div></section>`;
 // nazwa i barwy klubu z danego dnia (z historii zmian nazwy)
@@ -2033,7 +2040,7 @@ function nightControl(n) {
   const CHL = { sejm: 'Sejm', senat: 'Senat', prez: 'Prezydent' };
   const fin = ch === 'senat' ? senWinnersN(n, nightDist(n, 'senat', 'final')).per : null;
   const allDone = ['sejm', 'senat', 'prez'].every(k => !n[k] || n[k].districts.every(d => fl(n.counted?.[k]?.[d.nr]) >= 100));
-  return `<section class="panel"><div class="ph"><h2>Reżyserka wieczoru wyborczego</h2><div class="btns"><button class="btn small" data-act="nightFull">⛶ Transmisja na pełnym ekranie</button><button class="btn small danger" data-act="nightEnd">Zakończ wieczór</button></div></div><div class="pb">
+  return `<section class="panel"><div class="ph"><h2>Reżyserka wieczoru wyborczego</h2><div class="btns"><button class="btn small" data-act="bcFull">⛶ Transmisja na pełnym ekranie</button><button class="btn small danger" data-act="nightEnd">Zakończ wieczór</button></div></div><div class="pb">
     <div class="btns"><b class="small">Etap:</b>${ph('przed', '1. Głosowanie trwa')}${ph('exit', '2. Exit poll')}${ph('late', '3. Late poll')}${ph('liczenie', '4. Liczenie głosów')}${ph('koniec', '5. Wyniki oficjalne')}</div>
     <div class="btns" style="margin-top:10px"><b class="small">Godzina na ekranie:</b><input type="time" data-nclock value="${esc(n.clock || '')}" style="width:120px">
       <button class="btn small" data-act="nightClock" data-v="-5">−5 min</button><button class="btn small" data-act="nightClock" data-v="5">+5 min</button><button class="btn small" data-act="nightClock" data-v="15">+15 min</button><button class="btn small" data-act="nightClock" data-v="60">+1 godz.</button>
@@ -2060,9 +2067,39 @@ function nightControl(n) {
 function viewNight() {
   const n = night(), ctrl = isPrez() ? nightControl(n) : '';
   if (!n?.active) return ctrl || '<section class="panel"><div class="empty">Wieczór wyborczy teraz nie trwa.</div></section>';
-  const M = nightModel(n);
-  return ctrl + `<div id="broadcast">${theme() === 'y90' ? night90(n, M) : night2k(n, M)}</div>`;
+  return ctrl + `<div class="btns" style="margin-bottom:8px"><button class="btn" data-act="bcFull">⛶ Oglądaj na pełnym ekranie</button><span class="small muted">Ekran aktualizuje się na żywo i nie wychodzi z trybu pełnoekranowego przy zmianach.</span></div><div id="bcSlot"></div>`;
 }
+// Transmisja to jeden stały element: przy aktualizacjach zmienia się tylko jego treść,
+// dzięki czemu tryb pełnoekranowy nie wyłącza się po każdej zmianie danych.
+const BC = (() => { const d = document.createElement('div'); d.id = 'broadcast'; d.innerHTML = '<button class="btn small bc-exit" data-act="bcExit">✕ Zamknij pełny ekran</button><div id="bcInner"></div><div id="bcTicker"></div>'; return d; })();
+let bcHtml = '', bcTick = '';
+const bcIsFull = () => document.fullscreenElement === BC || document.webkitFullscreenElement === BC || BC.classList.contains('bc-fake');
+function updateBroadcast() {
+  const n = night(), full = bcIsFull();
+  if (!n?.active) { if (full) bcLeave(); BC.remove(); bcHtml = ''; return; }
+  const html = theme() === 'y90' ? night90(n, nightModel(n)) : night2k(n, nightModel(n));
+  if (html !== bcHtml) { BC.querySelector('#bcInner').innerHTML = html; bcHtml = html; }
+  const tk = BC.querySelector('#bcTicker'), on = theme() !== 'y90' && (n.ticker || []).length, txt = on ? n.ticker.join('   •   ') : '';
+  tk.classList.toggle('on', !!on); BC.classList.toggle('has-ticker', !!on);
+  if (txt !== bcTick) { bcTick = txt; tk.innerHTML = on ? `<span class="lab">PILNE</span><span class="run" style="animation-duration:${Math.max(12, txt.length / 6)}s">${esc(txt)}</span>` : ''; }
+  if (full) return;                       // na pełnym ekranie element zostaje tam, gdzie jest
+  const slot = $('#bcSlot');
+  if (slot) { if (BC.parentElement !== slot) slot.append(BC); } else BC.remove();
+}
+function bcEnter() {
+  if (!night()?.active) { toast('Wieczór wyborczy teraz nie trwa.', 'err'); return; }
+  document.body.append(BC);                // poza #view – przerysowanie strony go nie usunie
+  const fake = () => { BC.classList.add('bc-fake'); document.body.style.overflow = 'hidden'; updateBroadcast(); };
+  const req = BC.requestFullscreen || BC.webkitRequestFullscreen;
+  if (!req) return fake();
+  try { const r = req.call(BC); r && r.catch ? r.then(updateBroadcast).catch(fake) : updateBroadcast(); } catch { fake(); }
+}
+function bcLeave() {
+  BC.classList.remove('bc-fake'); document.body.style.overflow = '';
+  if (document.fullscreenElement === BC) document.exitFullscreen().catch(() => {}); else if (document.webkitFullscreenElement === BC) document.webkitExitFullscreen?.();
+  render();
+}
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if (!bcIsFull()) render(); }));
 // pasek z komunikatami (poza #view, żeby animacja nie restartowała się przy każdej aktualizacji)
 function renderTicker() {
   const el = $('#ticker'), n = night(), on = S.tab === 'wieczor' && n?.active && theme() !== 'y90' && (n.ticker || []).length;
@@ -2711,7 +2748,8 @@ const ACT = {
   nightCh: d => { S.nightCh = d.v; render(); },
   nightMsg: (d, el) => { if (!need(isPrez())) return; const i = el.closest('.btns').querySelector('[name=nt_msg]'), t = i.value.trim(); if (!t) return; nset({ ticker: [...(night().ticker || []), t] }); i.value = ''; },
   nightMsgDel: d => { if (!need(isPrez())) return; const t = [...(night().ticker || [])]; t.splice(+d.i, 1); nset({ ticker: t }); },
-  nightFull: () => { const b = $('#broadcast'); b?.requestFullscreen ? b.requestFullscreen().catch(() => toast('Przeglądarka nie pozwoliła na pełny ekran.', 'err')) : toast('Najpierw przejdź do etapu z transmisją.', 'err'); },
+  bcFull: () => bcEnter(),
+  bcExit: () => bcLeave(),
   nightEnd: () => need(isPrez()) && confirmDo('Zakończyć wieczór wyborczy? Transmisja zniknie u widzów.', () => DB.set('settings', 'night', { active: false, auto: false }, false), 'Zakończono wieczór wyborczy.'),
   nightObw: () => need(isPrez()) && nightToObw(),
   scalcAdd: () => { S.scalc.parties.push({ id: pid(), name: '', short: '', color: '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0'), pct: '', list: '', gosp: 0, swiat: 0, hist: 0, urb: 0 }); saveScalc(); render(); },
@@ -2821,7 +2859,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'jq') { S.jf.q = e.target.value; clearTimeout(S._jt); S._jt = setTimeout(() => { render(); const i = $('#jq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); } });
 document.addEventListener('input', e => { if (e.target.id === 'vq') { S.vf.q = e.target.value; clearTimeout(S._qt); S._qt = setTimeout(() => { render(); const i = $('#vq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#modal').hidden) closeModal(); else if (BC.classList.contains('bc-fake')) bcLeave(); });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== S.tab) { S.tab = h; S.sittingId = S.committeeId = null; render(); } });
 
 /* ============================ START ============================ */
