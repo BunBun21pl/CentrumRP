@@ -667,7 +667,7 @@ const person = (o, withClub = true, at = '') => {
 function viewCentrum() {
   const t = curTerm(); if (!t) return noTerm();
   const of = t.offices || {};
-  const office = (lab, o, cls = '') => `<div class="card office ${cls}"><div class="lab">${lab}</div><div class="who">${esc(o?.postac || '—')}</div><div class="pl">${o?.gracz ? 'Gracz: ' + esc(o.gracz) : o?.postac ? '' : 'nie obsadzono'}${o?.club && clubById(o.club) ? ' · ' + esc(clubById(o.club).short) : ''}</div></div>`;
+  const office = (lab, o, cls = '', note = '') => `<div class="card office ${cls}"><div class="lab">${lab}${note ? ` <span class="muted">(${note})</span>` : ''}</div><div class="who">${esc(o?.postac || '—')}</div><div class="pl">${o?.gracz ? 'Gracz: ' + esc(o.gracz) : o?.postac ? '' : 'nie obsadzono'}${o?.club && clubById(o.club) ? ' · ' + esc(clubById(o.club).short) : ''}</div></div>`;
   const cl = tclubs(t);
   const recent = S.d.votes.filter(v => v.termId === t.id && v.status === 'zamknięte').sort((a, b) => (b.closedAt || 0) - (a.closedAt || 0)).slice(0, 6);
   const live = S.d.votes.filter(v => v.termId === t.id && v.status === 'otwarte');
@@ -677,19 +677,15 @@ function viewCentrum() {
     <div class="muted">${fmtDate(t.from)} – ${t.to ? fmtDate(t.to) : 'obecnie'} · Sejm: ${chamberTotal(t, 'sejm')} posłów · Senat: ${chamberTotal(t, 'senat')} senatorów</div></div>
     <div class="pb grid g4">
       ${office('Prezydent Rzeczypospolitej Polskiej', curPres(t), 'pr')}
-      ${office('Marszałek Sejmu', of.marszalekSejmu)}
-      ${office('Marszałek Senatu', of.marszalekSenatu)}
+      ${office('Marszałek Sejmu', przOne(t, 'mSejm') || przOne(t, 'sSejm'), '', przOne(t, 'mSejm') ? '' : przOne(t, 'sSejm') ? 'Marszałek Senior' : '')}
+      ${office('Marszałek Senatu', przOne(t, 'mSenat') || przOne(t, 'sSenat'), '', przOne(t, 'mSenat') ? '' : przOne(t, 'sSenat') ? 'Marszałek Senior' : '')}
       ${office('Prezes Rady Ministrów', curGov(t)?.premier)}
     </div>
   </section>
   ${live.length ? `<section class="panel"><div class="ph"><h2>Trwające głosowania</h2></div><div class="pb">${live.map(v => `<div class="vcard"><div class="vh"><h4>${esc(v.title)}</h4><span>${esc(voteWhere(v))} ${outBadge(v)}</span></div></div>`).join('')}</div></section>` : ''}
   <div class="grid g2">
     ${presPanel(t)}
-    <section class="panel"><div class="ph"><h2>Prezydium Sejmu</h2></div><div class="pb">
-      <table class="tbl"><tr><th>Funkcja</th><th>Postać</th></tr>
-      <tr><td>Marszałek Sejmu</td><td>${person(of.marszalekSejmu)}</td></tr>
-      ${(of.wicemarszalkowie || []).map(w => `<tr><td>Wicemarszałek Sejmu</td><td>${person(w)}</td></tr>`).join('') || '<tr><td>Wicemarszałkowie</td><td class="muted">— brak —</td></tr>'}
-      </table></div></section>
+    ${przPanel(t)}
   </div>
   ${govPanel(t)}
   <div class="grid g2">
@@ -887,7 +883,7 @@ function viewTerms() {
   return `<section class="panel"><div class="ph"><h2>Kadencje</h2>${isPrez() ? `<button class="btn primary" data-act="newTerm">+ Nowa kadencja</button>` : ''}</div>
   ${ts.length ? `<table class="tbl"><tr><th>Nr</th><th>Nazwa</th><th>Okres</th><th class="num">Sejm</th><th class="num">Senat</th><th>Status</th><th></th></tr>
   ${ts.map(t => `<tr><td>${esc(t.number)}</td><td><b>${esc(t.name)}</b></td><td>${fmtDate(t.from)} – ${t.to ? fmtDate(t.to) : '…'}</td><td class="num">${chamberTotal(t, 'sejm')}</td><td class="num">${chamberTotal(t, 'senat')}</td><td>${t.active ? '<span class="badge b-ok">bieżąca</span>' : ''}</td>
-  <td><div class="btns"><button class="btn small" data-act="pickTerm" data-id="${t.id}">Pokaż</button>${isStaff() ? `<button class="btn small" data-act="offices" data-id="${t.id}">Skład władz</button>` : ''}${isPrez() ? `<button class="btn small" data-act="editTerm" data-id="${t.id}">Edytuj</button>${!t.active ? `<button class="btn small" data-act="activeTerm" data-id="${t.id}">Ustaw jako bieżącą</button>` : ''}<button class="btn small danger" data-act="delTerm" data-id="${t.id}">Usuń</button>` : ''}</div></td></tr>`).join('')}</table>` : '<div class="empty">Brak kadencji.</div>'}</section>`;
+  <td><div class="btns"><button class="btn small" data-act="pickTerm" data-id="${t.id}">Pokaż</button>${isStaff() ? `<button class="btn small" data-act="offices" data-id="${t.id}">Prezydium</button>` : ''}${isPrez() ? `<button class="btn small" data-act="editTerm" data-id="${t.id}">Edytuj</button>${!t.active ? `<button class="btn small" data-act="activeTerm" data-id="${t.id}">Ustaw jako bieżącą</button>` : ''}<button class="btn small danger" data-act="delTerm" data-id="${t.id}">Usuń</button>` : ''}</div></td></tr>`).join('')}</table>` : '<div class="empty">Brak kadencji.</div>'}</section>`;
 }
 
 /* ---------- ADMINISTRACJA ---------- */
@@ -991,20 +987,79 @@ function termModal(t) {
   });
 }
 const roman = n => { const m = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let r = ''; for (const [v, s] of m) while (n >= v) { r += s; n -= v; } return r; };
-function officesModal(t) {
-  const of = t.offices || {}, co = clubOpts(t);
-  const one = (lab, k, withClub = true) => `<fieldset><legend>${lab}</legend><div class="frow">${field('Postać', k + '_postac', of[k]?.postac)}${field('Gracz', k + '_gracz', of[k]?.gracz, 'list="dl-users"')}${withClub ? selectF('Klub', k + '_club', [['', '—'], ...co], of[k]?.club) : ''}</div></fieldset>`;
-  const pc = [{ k: 'postac', label: 'Postać' }, { k: 'gracz', label: 'Gracz', list: true }, { k: 'club', label: '— klub —', options: co }];
+/* ---------- PREZYDIUM SEJMU I SENATU: marszałkowie, wicemarszałkowie, marszałkowie seniorzy (historia w kadencji) ---------- */
+const PRZ = {
+  sSejm: { ch: 'sejm', lab: 'Marszałek Senior Sejmu', one: true }, mSejm: { ch: 'sejm', lab: 'Marszałek Sejmu', one: true }, wSejm: { ch: 'sejm', lab: 'Wicemarszałek Sejmu' },
+  sSenat: { ch: 'senat', lab: 'Marszałek Senior Senatu', one: true }, mSenat: { ch: 'senat', lab: 'Marszałek Senatu', one: true }, wSenat: { ch: 'senat', lab: 'Wicemarszałek Senatu' }
+};
+const PRZ_END = ['odwołanie', 'rezygnacja', 'śmierć', 'wygaśnięcie mandatu', 'wybór Marszałka (koniec funkcji seniora)', 'upływ kadencji', 'inne'];
+function presidium(t) {
+  if (Array.isArray(t?.presidium)) return t.presidium;
+  const of = t?.offices || {}, out = [], f = t?.from || '';   // zgodność ze starszym zapisem (offices.*)
+  const add = (fn, o) => { if (o?.postac) out.push({ id: 'l' + out.length, fn, postac: o.postac, gracz: o.gracz || '', club: o.club || '', from: o.from || f, to: '', powod: '' }); };
+  add('sSejm', of.seniorSejm); add('mSejm', of.marszalekSejmu); (of.wicemarszalkowie || []).forEach(w => add('wSejm', w));
+  add('sSenat', of.seniorSenatu); add('mSenat', of.marszalekSenatu); (of.wicemarszalkowieSenatu || []).forEach(w => add('wSenat', w));
+  return out;
+}
+const przCur = (t, fn) => presidium(t).filter(p => p.fn === fn && !p.to);
+// marszałek senior: pokazywany jako ostatni zapisany (także po zakończeniu funkcji), gdy nie ma innego
+const przOne = (t, fn) => { const c = przCur(t, fn); return c[c.length - 1] || null; };
+const przSenior = (t, fn) => { const l = presidium(t).filter(p => p.fn === fn); return l[l.length - 1] || null; };
+async function savePrz(t, list) {
+  list = [...list].sort((a, b) => (a.from || '').localeCompare(b.from || ''));
+  const cur = fn => list.filter(p => p.fn === fn && !p.to), o = p => p ? { postac: p.postac, gracz: p.gracz || '', club: p.club || '' } : {};
+  const last = fn => o(cur(fn)[cur(fn).length - 1]);
+  await DB.update('terms', t.id, { presidium: list, offices: { ...(t.offices || {}), seniorSejm: last('sSejm'), marszalekSejmu: last('mSejm'), wicemarszalkowie: cur('wSejm').map(o), seniorSenatu: last('sSenat'), marszalekSenatu: last('mSenat'), wicemarszalkowieSenatu: cur('wSenat').map(o) } });
+}
+function przPanel(t) {
+  const st = isStaff(), all = presidium(t), past = all.filter(p => p.to && !p.fn.startsWith('s')).sort((a, b) => (b.to || '').localeCompare(a.to || ''));
+  const row = (lab, p, extra = '') => `<tr><td>${lab}</td><td>${p ? person(p, true, p.from) : '<span class="muted">— nie obsadzono —</span>'}</td><td class="small muted">${p ? (extra || 'od ' + fmtDate(p.from)) : ''}</td></tr>`;
+  const chamber = (ch, title) => {
+    const m = przOne(t, ch === 'sejm' ? 'mSejm' : 'mSenat'), w = przCur(t, ch === 'sejm' ? 'wSejm' : 'wSenat'), sn = przSenior(t, ch === 'sejm' ? 'sSejm' : 'sSenat');
+    return `<tr><th colspan="3">${title}</th></tr>${row('Marszałek', m)}${w.length ? w.map(x => row('Wicemarszałek', x)).join('') : '<tr><td>Wicemarszałkowie</td><td class="muted" colspan="2">— brak —</td></tr>'}${sn ? row('Marszałek Senior', sn, `${fmtDate(sn.from)}${sn.to ? ' – ' + fmtDate(sn.to) : ''}`) : ''}`;
+  };
+  return `<section class="panel"><div class="ph"><h2>Prezydium Sejmu i Senatu</h2>${st ? `<div class="btns"><button class="btn small primary" data-act="przChange">Zmiana w Prezydium</button><button class="btn small" data-act="offices" data-id="${t.id}">Edytuj historię</button></div>` : ''}</div><div class="pb">
+    <table class="tbl"><tr><th>Funkcja</th><th>Postać</th><th></th></tr>${chamber('sejm', 'Sejm')}${chamber('senat', 'Senat')}</table>
+    ${past.length ? `<details style="margin-top:10px"><summary class="small"><b>Byli członkowie Prezydium w tej kadencji (${past.length})</b></summary><table class="tbl small"><tr><th>Funkcja</th><th>Postać</th><th>Okres</th><th>Powód</th></tr>${past.map(p => `<tr><td>${esc(PRZ[p.fn]?.lab || p.fn)}</td><td>${person(p, true, p.to)}</td><td>${period(p.from, p.to)}</td><td>${esc(p.powod || '—')}</td></tr>`).join('')}</table></details>` : ''}
+  </div></section>`;
+}
+function przChangeModal(t, fn0 = 'mSejm') {
+  const co = clubOpts(t);
+  const holders = fn => przCur(t, fn).map(p => [p.id, p.postac + (p.gracz ? ` (${p.gracz})` : '')]);
+  const repOpts = fn => PRZ[fn].one ? (holders(fn).length ? holders(fn) : [['', '— urząd nieobsadzony —']]) : [['', '— nikogo (dodatkowy wicemarszałek) —'], ...holders(fn)];
   openModal({
-    title: 'Skład władz – ' + t.name, wide: true,
-    body: `<p class="small muted">Prezydenta RP zmieniasz w Centrum → panel „Prezydent Rzeczypospolitej Polskiej” (nowy prezydent, historia).</p>` + one('Marszałek Sejmu', 'marszalekSejmu') +
-      `<fieldset><legend>Wicemarszałkowie Sejmu</legend>${rowsEditor('wice', pc, of.wicemarszalkowie || [])}</fieldset>` +
-      one('Marszałek Senatu', 'marszalekSenatu') +
-      `<p class="small muted">Premiera i ministrów zmieniasz w Centrum → panel „Rada Ministrów” (nowy rząd, zmiana ministra, historia).</p>`,
+    title: 'Zmiana w Prezydium', submit: 'Zapisz',
+    body: `<div class="frow">${selectF('Funkcja', 'fn', Object.entries(PRZ).map(([k, v]) => [k, v.lab]), fn0)}${selectF('Kogo dotyczy zmiana (ustępujący)', 'rep', repOpts(fn0), '')}</div>
+    <fieldset><legend>Nowa osoba – zostaw puste, jeśli to tylko odwołanie / rezygnacja</legend><div class="frow">${field('Postać', 'postac', '')}${field('Gracz', 'gracz', '', 'list="dl-users"')}${selectF('Klub', 'club', [['', '—'], ...co], '')}</div></fieldset>
+    <div class="frow">${field('Data (w grze)', 'date', today(), 'type="date" required')}${selectF('Powód zakończenia funkcji przez ustępującego', 'powod', PRZ_END.map(x => [x, x]), 'odwołanie')}</div>
+    <p class="small muted">Marszałek Senior prowadzi pierwsze posiedzenie do wyboru Marszałka. Gdy wybierasz Marszałka, funkcja seniora tej izby zostanie automatycznie zakończona tą samą datą.</p>`,
+    onMount(f) {
+      const upd = () => { const fn = f.elements.fn.value; f.elements.rep.innerHTML = repOpts(fn).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''); };
+      f.elements.fn.addEventListener('change', upd);
+    },
     async onSubmit(f) {
-      const g = k => ({ postac: fv(f, k + '_postac'), gracz: fv(f, k + '_gracz'), club: fv(f, k + '_club') });
-      await DB.update('terms', t.id, { offices: { ...of, marszalekSejmu: g('marszalekSejmu'), marszalekSenatu: g('marszalekSenatu'), wicemarszalkowie: readRows(f, 'wice') } });
-      toast('Zapisano skład władz.');
+      const fn = fv(f, 'fn'), rep = fv(f, 'rep'), postac = fv(f, 'postac'), d = fv(f, 'date'), powod = fv(f, 'powod');
+      if (!d) { toast('Podaj datę (w grze).', 'err'); return false; }
+      if (!postac && !rep) { toast('Podaj nową osobę albo wybierz ustępującego.', 'err'); return false; }
+      let list = presidium(t).map(p => ({ ...p }));
+      const close = (pred, why) => list.forEach(p => { if (!p.to && pred(p)) { p.to = d; p.powod = why; } });
+      close(p => p.id === rep, powod);
+      if (postac && PRZ[fn].one) close(p => p.fn === fn, powod);   // jeden Marszałek / jeden Senior naraz
+      if (postac && (fn === 'mSejm' || fn === 'mSenat')) close(p => p.fn === (fn === 'mSejm' ? 'sSejm' : 'sSenat'), 'wybór Marszałka (koniec funkcji seniora)');
+      if (postac) list.push({ id: pid(), fn, postac, gracz: fv(f, 'gracz'), club: fv(f, 'club'), from: d, to: '', powod: '' });
+      await savePrz(t, list); toast('Zapisano zmianę w Prezydium.');
+    }
+  });
+}
+function officesModal(t) {
+  const cols = [{ k: 'fn', label: '— funkcja —', options: Object.entries(PRZ).map(([k, v]) => [k, v.lab]) }, { k: 'postac', label: 'Postać' }, { k: 'gracz', label: 'Gracz', list: true }, { k: 'club', label: '— klub —', options: clubOpts(t) }, { k: 'from', label: 'Od', type: 'date' }, { k: 'to', label: 'Do', type: 'date' }, { k: 'powod', label: 'Powód zakończenia' }];
+  openModal({
+    title: 'Prezydium – historia – ' + t.name, wide: true,
+    body: `<p class="small muted">Pełna edycja do poprawiania pomyłek. Osoba bez daty „do” pełni funkcję obecnie. Na co dzień używaj przycisku „Zmiana w Prezydium”, który sam zapisuje historię.<br>Prezydenta RP zmieniasz w panelu „Prezydent Rzeczypospolitej Polskiej” (urząd wspólny dla wszystkich kadencji), premiera i ministrów – w panelu „Rada Ministrów”.</p>${rowsEditor('prz', cols, presidium(t))}`,
+    async onSubmit(f) {
+      const old = presidium(t), rows = readRows(f, 'prz');
+      if (rows.some(r => !r.fn)) { toast('Wybierz funkcję w każdym wierszu.', 'err'); return false; }
+      await savePrz(t, rows.map((r, i) => ({ id: old[i]?.id || pid(), ...r }))); toast('Zapisano historię Prezydium.');
     }
   });
 }
@@ -1102,24 +1157,39 @@ function govEditModal(t, id) {
 }
 
 
-/* ---------- PREZYDENT RP: historia urzędu w kadencji ---------- */
+/* ---------- PREZYDENT RP: urząd niezależny od kadencji parlamentu ---------- */
+// Historia prezydentów jest wspólna dla wszystkich kadencji (settings/presidency) i przechodzi na każdą nową kadencję.
 const PRES_END = ['upływ kadencji', 'rezygnacja', 'śmierć', 'złożenie z urzędu', 'stwierdzenie trwałej niezdolności do sprawowania urzędu', 'inne'];
-function pres(t) {
+function presLegacy(t) {
   if (Array.isArray(t?.presidents)) return t.presidents;
   const p = t?.offices?.prezydent;   // zgodność ze starszym zapisem (offices.prezydent)
-  return p?.postac ? [{ id: 'p0', postac: p.postac, gracz: p.gracz || '', club: p.club || '', from: t.from || '', to: '', powod: '' }] : [];
+  return p?.postac ? [{ id: 'p0' + (t.id || ''), postac: p.postac, gracz: p.gracz || '', club: p.club || '', from: t.from || '', to: '', powod: '' }] : [];
 }
-const curPres = t => [...pres(t)].reverse().find(p => !p.to) || null;
-const savePres = (t, list) => DB.update('terms', t.id, { presidents: list });
+function pres() {
+  const g = S.d.settings.find(x => x.id === 'presidency');
+  if (Array.isArray(g?.list)) return g.list;
+  // migracja: zbiera prezydentów zapisanych dawniej osobno w każdej kadencji
+  const all = [...S.d.terms].sort((a, b) => (a.from || '').localeCompare(b.from || '')).flatMap(presLegacy).sort((a, b) => (a.from || '').localeCompare(b.from || ''));
+  const out = [];
+  for (const p of all) {
+    const last = out[out.length - 1];
+    if (last && last.postac === p.postac && (!last.to || last.to >= p.from)) { if (p.to && (!last.to || p.to > last.to)) last.to = p.to; else if (!p.to) last.to = ''; continue; }
+    out.push({ ...p });
+  }
+  return out;
+}
+const curPres = () => [...pres()].reverse().find(p => !p.to) || null;
+const savePres = (t, list) => DB.set('settings', 'presidency', { list });
+const clubOptsAll = () => [...S.d.clubs].sort((a, b) => (a.short || a.name || '').localeCompare(b.short || b.name || '')).map(c => { const t = S.d.terms.find(x => x.id === c.termId); return [c.id, (c.short || c.name) + (t ? ` (${t.number ? roman(+t.number) : t.name} kad.)` : '')]; });
 function presPanel(t) {
   const all = pres(t), cur = curPres(t), past = all.filter(p => p.id !== cur?.id).reverse(), st = isStaff();
   return `<section class="panel"><div class="ph"><h2>Prezydent Rzeczypospolitej Polskiej</h2>${st ? `<div class="btns"><button class="btn small primary" data-act="presNew">+ Nowy Prezydent RP</button>${all.length ? '<button class="btn small" data-act="presEdit">Edytuj historię</button>' : ''}</div>` : ''}</div><div class="pb">
-    ${cur ? `<div style="font-size:17px">${person(cur)}</div><div class="small muted">urzęduje od ${fmtDate(cur.from)}</div>` : '<div class="empty" style="padding:8px">Urząd nie jest obsadzony.</div>'}
-    ${past.length ? `<details style="margin-top:10px" open><summary class="small"><b>Poprzedni prezydenci w tej kadencji (${past.length})</b></summary><table class="tbl small"><tr><th>Postać</th><th>Okres</th><th>Koniec urzędu</th></tr>${past.map(p => `<tr><td>${person(p, true, p.to)}</td><td>${period(p.from, p.to)}</td><td>${esc(p.powod || '—')}</td></tr>`).join('')}</table></details>` : ''}
+    ${cur ? `<div style="font-size:17px">${person(cur, true, cur.from)}</div><div class="small muted">urzęduje od ${fmtDate(cur.from)} · urząd niezależny od kadencji parlamentu</div>` : '<div class="empty" style="padding:8px">Urząd nie jest obsadzony.</div>'}
+    ${past.length ? `<details style="margin-top:10px" open><summary class="small"><b>Poprzedni prezydenci (${past.length})</b></summary><table class="tbl small"><tr><th>Postać</th><th>Okres</th><th>Koniec urzędu</th></tr>${past.map(p => `<tr><td>${person(p, true, p.to)}</td><td>${period(p.from, p.to)}</td><td>${esc(p.powod || '—')}</td></tr>`).join('')}</table></details>` : ''}
   </div></section>`;
 }
 function presNewModal(t) {
-  const cur = curPres(t), co = clubOpts(t);
+  const cur = curPres(t), co = clubOptsAll();
   openModal({
     title: 'Nowy Prezydent Rzeczypospolitej Polskiej', submit: 'Zapisz',
     body: `${cur ? `<p class="small">Obecny prezydent (<b>${esc(cur.postac)}</b>) zakończy urzędowanie w dniu objęcia urzędu przez następcę i zostanie zapisany w historii kadencji.</p>${selectF('Powód zakończenia urzędu przez poprzednika', 'powod', PRES_END.map(x => [x, x]), 'upływ kadencji')}` : ''}
@@ -1129,20 +1199,20 @@ function presNewModal(t) {
       const postac = fv(f, 'postac'), d = fv(f, 'from');
       if (!postac) { toast('Podaj nowego prezydenta.', 'err'); return false; }
       if (!d) { toast('Podaj datę objęcia urzędu (w grze).', 'err'); return false; }
-      const list = pres(t).map(p => p.id === cur?.id ? { ...p, to: d, powod: fv(f, 'powod') } : p);
+      const list = pres().map(p => p.id === cur?.id ? { ...p, to: d, powod: fv(f, 'powod') } : p);
       list.push({ id: pid(), postac, gracz: fv(f, 'gracz'), club: fv(f, 'club'), from: d, to: '', powod: '' });
       await savePres(t, list); toast('Zapisano nowego Prezydenta RP.');
     }
   });
 }
 function presEditModal(t) {
-  const cols = [{ k: 'postac', label: 'Postać' }, { k: 'gracz', label: 'Gracz', list: true }, { k: 'club', label: '— klub —', options: clubOpts(t) }, { k: 'from', label: 'Od', type: 'date' }, { k: 'to', label: 'Do', type: 'date' }, { k: 'powod', label: 'Powód zakończenia urzędu' }];
+  const cols = [{ k: 'postac', label: 'Postać' }, { k: 'gracz', label: 'Gracz', list: true }, { k: 'club', label: '— klub —', options: clubOptsAll() }, { k: 'from', label: 'Od', type: 'date' }, { k: 'to', label: 'Do', type: 'date' }, { k: 'powod', label: 'Powód zakończenia urzędu' }];
   openModal({
     title: 'Historia urzędu Prezydenta RP', wide: true,
-    body: `<p class="small muted">Prezydent bez daty „do” jest obecnym prezydentem. Kolejność: od najstarszego.</p>${rowsEditor('pres', cols, pres(t))}`,
+    body: `<p class="small muted">Historia jest wspólna dla wszystkich kadencji. Prezydent bez daty „do” jest obecnym prezydentem. Kolejność: od najstarszego.</p>${rowsEditor('pres', cols, pres())}`,
     async onSubmit(f) {
-      const old = pres(t);
-      await savePres(t, readRows(f, 'pres').map((r, i) => ({ id: old[i]?.id || pid(), ...r }))); toast('Zapisano historię urzędu.');
+      const old = pres();
+      await savePres(t, readRows(f, 'pres').map((r, i) => ({ id: old[i]?.id || pid(), ...r })).sort((a, b) => (a.from || '').localeCompare(b.from || ''))); toast('Zapisano historię urzędu.');
     }
   });
 }
@@ -2584,6 +2654,7 @@ const ACT = {
   restoreClub: d => need(isStaff()) && DB.update('clubs', d.id, { dissolved: false, dissolvedAt: '' }).then(() => toast('Przywrócono klub.')).catch(e => toast(errMsg(e), 'err')),
   purgeClub: d => { const c = clubById(d.id); need(isStaff()) && confirmDo(`Usunąć ${c.name} na stałe? Głosowania z utrwalonym składem zachowają jego nazwę.`, () => DB.remove('clubs', c.id), 'Usunięto klub.'); },
   presNew: () => need(isStaff()) && presNewModal(curTerm()),
+  przChange: () => need(isStaff()) && przChangeModal(curTerm()),
   setGameDate: () => need(isPrez()) && openModal({ title: 'Data w grze', body: `${field('Aktualna data w grze', 'gd', gameDate(), 'type="date" required')}<p class="small muted">Podpowiada się we wszystkich formularzach zamiast prawdziwej daty.</p>`, async onSubmit(f) { if (!fv(f, 'gd')) { toast('Podaj datę.', 'err'); return false; } await DB.set('settings', 'global', { gameDate: fv(f, 'gd') }); toast('Zapisano datę w grze.'); } }),
   saveGameDate: () => { if (!need(isPrez())) return; const v = $('#gdInput')?.value; if (!v) { toast('Podaj datę.', 'err'); return; } DB.set('settings', 'global', { gameDate: v }).then(() => toast('Zapisano datę w grze.')).catch(e => toast(errMsg(e), 'err')); },
   joinReq: d => { const c = clubById(d.id); need(c && canClub(c)) && joinReqModal(c); },

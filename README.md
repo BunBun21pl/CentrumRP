@@ -47,7 +47,8 @@ Prezydent ustawia „datę w grze” (nagłówek strony albo Administracja). Ta 
 Zakładka „Dz.U. i M.P.” – rejestr ogłoszonych aktów. Prezydent i Marszałek dodają pozycje: rodzaj aktu, organ, data aktu i ogłoszenia, przedmiot oraz link do tekstu w Google Docs. Tytuł składa się sam („Ustawa z dnia 8 marca 1990 r. o …”), a numeracja jest automatyczna w formacie „Dz.U. z 1990 r. Nr 16, poz. 95” / „M.P. z 1990 r. Nr 5, poz. 12”: pozycje rosną kolejno w danym roku i dzienniku, a nowy numer dziennika zaczyna się przy nowej dacie ogłoszenia (można to poprawić ręcznie). Ustawy i rozporządzenia domyślnie trafiają do Dziennika Ustaw, a uchwały, zarządzenia, postanowienia i obwieszczenia – do Monitora Polskiego. Przy przyjętym głosowaniu jest przycisk „Opublikuj w Dz.U. / M.P.”, a karta głosowania pokazuje potem jego publikator. Okno nowej pozycji podsuwa wzór dokumentu (linki w stałej `WZORY` w index.html). Wymaga wgrania zaktualizowanych `firestore.rules` (kolekcja `journal`).
 
 ## Historia urzędów i klubów
-- **Prezydent RP** – w Centrum panel „Prezydent Rzeczypospolitej Polskiej”: „Nowy Prezydent RP” kończy urzędowanie poprzednika (z datą i powodem: upływ kadencji, rezygnacja, śmierć…) i zapisuje go w historii kadencji; „Edytuj historię” pozwala poprawić daty. Tak samo działa Rada Ministrów (nowy rząd, zmiana ministra).
+- **Prezydent RP** – urząd niezależny od parlamentu: historia prezydentów jest wspólna dla wszystkich kadencji (`settings/presidency`) i sama przechodzi na każdą nową kadencję. W Centrum panel „Prezydent Rzeczypospolitej Polskiej”: „Nowy Prezydent RP” kończy urzędowanie poprzednika (z datą i powodem) i zapisuje go w historii; „Edytuj historię” pozwala poprawić daty. Stare zapisy z kadencji są przenoszone automatycznie.
+- **Prezydium Sejmu i Senatu** – panel w Centrum: Marszałek, wicemarszałkowie i Marszałek Senior każdej izby. „Zmiana w Prezydium” wybiera nowego marszałka / wicemarszałka / seniora, odwołuje lub zastępuje dotychczasowego (data w grze i powód) i zapisuje go wśród byłych członków Prezydium. Wybór Marszałka automatycznie kończy funkcję seniora. „Edytuj historię” (także przycisk „Prezydium” w zakładce Kadencje) służy do poprawek.
 - **Kluby** – zmiana nazwy, skrótu lub barw zapisuje poprzednią wersję w historii klubu (z datą w grze). Rozwiązany klub trafia do archiwum zamiast znikać (można go przywrócić albo usunąć na stałe).
 - **Głosowania i kworum** zapisują skład klubów z chwili głosowania (nazwy, barwy, liczba miejsc), więc późniejsza zmiana nazwy czy rozwiązanie klubu nie zmienia starych wyników. Dla głosowań sprzed tej wersji jest przycisk w Administracji: „Utrwal skład klubów w dotychczasowych głosowaniach” – kliknij go przed pierwszą zmianą nazwy klubu.
 - Byli prezydenci, premierzy i ministrowie są pokazywani z nazwą klubu, jaką klub miał w czasie ich urzędowania.
@@ -66,7 +67,7 @@ Zakładka dla Prezydenta (reżyserka) i dla wszystkich widzów, gdy wieczór trw
 
 ## Struktura danych (Firestore)
 - `users/{uid}` – nick, postac, role
-- `terms` – kadencje (liczba posłów/senatorów, `offices`: prezydent, marszałkowie, wicemarszałkowie, premier, rząd)
+- `terms` – kadencje (liczba posłów/senatorów, `presidium`: historia Prezydium, `offices`: bieżący skład, `governments`: rządy); `settings/presidency` – historia Prezydentów RP
 - `clubs` – kluby/koła (kadencja, mandaty w Sejmie/Senacie, właściciel, przewodniczący, postacie)
 - `sittings` – posiedzenia (izba, status, wynik kworum)
 - `votes` – głosowania: `kind: plenary` (głosy wpisywane per klub) lub `kind: committee` (imienne głosy członków komisji)

@@ -19,10 +19,11 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Motyw ('90 / 2000) – zmienia tylko Prezydent.
+    // Ustawienia (motyw, data w grze, wieczór wyborczy) – zmienia tylko Prezydent.
+    // presidency = historia Prezydentów RP (wspólna dla wszystkich kadencji) – edytuje też Marszałek.
     match /settings/{id} {
       allow read: if true;
-      allow write: if isPrez();
+      allow write: if isPrez() || (id == 'presidency' && isStaff());
     }
 
     // Profile graczy. Rolę zmienia tylko Prezydent.
