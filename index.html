@@ -664,12 +664,16 @@ const board = v => isKand(v) ? (theme() === 'y90' ? protoK90(v) : boardK2k(v)) :
 const K_PAL = ['#1f5fbf', '#c8102e', '#2f8a3a', '#e08a00', '#7b3fa0', '#0f8b8d', '#8a5a2b', '#d6336c'];
 const kColor = (c, i) => (c.club && clubById(c.club)?.color) || K_PAL[i % K_PAL.length];
 const kCands = v => (v.cands || []).map((c, i) => ({ ...c, color: kColor(c, i) }));
+const kN = v => Math.max(1, num(v.mandaty) || 1);   // liczba miejsc do obsadzenia
+const plMiejsc = n => n === 1 ? 'miejsce' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'miejsca' : 'miejsc';
+const kList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' i ' + a.at(-1) : (a[0] || '');
 function tallyK(v) {
   const cs = kCands(v), t = { za: 0, przeciw: 0, wstrz: 0, niew: 0, c: {} };
   cs.forEach(c => t.c[c.id] = 0);
-  Object.values(v.results || {}).forEach(r => { cs.forEach(c => t.c[c.id] += num(r.k?.[c.id])); t.wstrz += num(r.wstrz); t.niew += num(r.niew); });
+  const N = kN(v); t.voting = 0;
+  Object.values(v.results || {}).forEach(r => { let cz = 0; cs.forEach(c => { const n = num(r.k?.[c.id]); t.c[c.id] += n; cz += n; }); t.wstrz += num(r.wstrz); t.niew += num(r.niew); t.voting += N > 1 ? num(r.glos) : cz + num(r.wstrz); });
   t.za = cs.reduce((a, c) => a + t.c[c.id], 0);
-  t.voting = t.za + t.wstrz; t.cast = t.voting + t.niew;
+  t.cast = t.voting + t.niew;
   t.seats = chamberTotal(S.d.terms.find(x => x.id === v.termId), v.chamber); t.quorum = Math.ceil(t.seats / 2);
   t.absent = Math.max(0, t.seats - t.cast);
   return t;
@@ -677,17 +681,20 @@ function tallyK(v) {
 function outcomeK(v) {
   const t = tallyK(v), rank = kCands(v).map(c => ({ ...c, n: t.c[c.id] || 0 })).sort((a, b) => b.n - a.n);
   const req = { bezwzgl: Math.floor(t.voting / 2) + 1, ustawowa: Math.floor(t.seats / 2) + 1, trzy5: Math.ceil(t.voting * 3 / 5), dwie3: Math.ceil(t.voting * 2 / 3) }[v.majority] || 1;
-  const top = rank[0], tie = rank[1] && top && rank[1].n === top.n;
-  if (v.status !== 'zamknięte') return { code: 'live', label: 'Głosowanie trwa', t, req, rank };
-  if (t.cast < t.quorum) return { code: 'q', label: 'Brak kworum', t, req, rank };
-  const ok = top && top.n > 0 && top.n >= req && !tie;
-  return { code: ok ? 'ok' : 'no', label: ok ? 'Wybrano: ' + top.name : 'Nie dokonano wyboru', t, req, rank, win: ok ? top : null, tie };
+  const N = kN(v), elig = rank.filter(c => c.n > 0 && c.n >= req);
+  let wins = elig.slice(0, N), tie = false;
+  if (elig.length > N && elig[N].n === elig[N - 1].n) { const cut = elig[N - 1].n; wins = wins.filter(c => c.n > cut); tie = true; }   // remis na ostatnim miejscu – nikt z remisujących nie jest wybrany
+  if (v.status !== 'zamknięte') return { code: 'live', label: 'Głosowanie trwa', t, req, rank, wins: [], N };
+  if (t.cast < t.quorum) return { code: 'q', label: 'Brak kworum', t, req, rank, wins: [], N };
+  const ok = wins.length > 0, names = wins.map(c => c.name);
+  const label = !ok ? 'Nie dokonano wyboru' : N === 1 ? 'Wybrano: ' + names[0] : wins.length < N ? `Wybrano ${wins.length} z ${N}: ${names.join(', ')}` : 'Wybrano: ' + names.join(', ');
+  return { code: ok ? 'ok' : 'no', label, t, req, rank, win: wins[0] || null, wins, tie, N, full: wins.length === N };
 }
 const kMaj = v => v.majority === 'zwykla' || !MAJ[v.majority] ? 'większość względna (najwięcej głosów)' : MAJ[v.majority];
 function kbar(v) {
-  const o = outcomeK(v), t = o.t, s = t.seats || 1, p = n => (100 * n / s).toFixed(2) + '%';
-  return `<div class="tbar">${o.rank.map(c => `<i class="tk" style="width:${p(c.n)};background:${esc(c.color)}" title="${esc(c.name)}"></i>`).join('')}<i class="tw" style="width:${p(t.wstrz)}"></i><i class="ta" style="width:${p(t.absent + t.niew)}"></i></div>
-  <div class="tline">${o.rank.map(c => `<span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}: <b>${c.n}</b>`).join(' · ')} · Wstrz.: <b>${t.wstrz}</b>${t.niew ? ` · Nieważne: <b>${t.niew}</b>` : ''} · Nie głos.: <b>${t.absent}</b></div>`;
+  const o = outcomeK(v), t = o.t, s = t.seats || 1, N = kN(v), p = n => (100 * n / s).toFixed(2) + '%';
+  return `<div class="tbar">${N > 1 ? o.rank.map(c => `<i class="tk" style="width:${(100 * c.n / (s * N)).toFixed(2)}%;background:${esc(c.color)}" title="${esc(c.name)}"></i>`).join('') : o.rank.map(c => `<i class="tk" style="width:${p(c.n)};background:${esc(c.color)}" title="${esc(c.name)}"></i>`).join('') + `<i class="tw" style="width:${p(t.wstrz)}"></i><i class="ta" style="width:${p(t.absent + t.niew)}"></i>`}</div>
+  <div class="tline">${N > 1 ? `<b>${N}</b> ${plMiejsc(N)} · ` : ''}${o.rank.map(c => `<span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}: <b>${c.n}</b>${o.wins.some(w => w.id === c.id) ? ' ✔' : ''}`).join(' · ')} · Wstrz.: <b>${t.wstrz}</b>${t.niew ? ` · Nieważne: <b>${t.niew}</b>` : ''} · Nie głos.: <b>${t.absent}</b></div>`;
 }
 const voteBar = v => isKand(v) ? kbar(v) : tbar(tally(v));
 function protoK90(v) {
@@ -695,7 +702,8 @@ function protoK90(v) {
   const IZ = sen ? 'Senatu' : 'Sejmu', MP = sen ? 'senatorów' : 'posłów', SEK = sen ? 'sekretarze senatorowie' : 'sekretarze posłowie', P1 = sen ? 'senatora' : 'posła';
   const mm = term ? przOne(term, sen ? 'mSenat' : 'mSejm') : null, marsz = mm || (term ? przOne(term, sen ? 'sSenat' : 'sSejm') : null);
   const d = voteDate(v), cs = kCands(v), alpha = [...cs].sort((a, b) => surname(a.name).localeCompare(surname(b.name), 'pl'));
-  const verdict = { ok: `Wymaganą większość głosów uzyskał(a) ${o.win?.name}. ${sen ? 'Senat' : 'Sejm'} dokonał wyboru.`, no: o.tie ? 'Kandydaci uzyskali równą liczbę głosów. Wyboru nie dokonano.' : 'Żaden z kandydatów nie uzyskał wymaganej większości głosów. Wyboru nie dokonano.', q: 'Wobec braku kworum głosowanie jest nieważne.', live: 'Trwa zbieranie i liczenie kart wyborczych.' }[o.code];
+  const N = kN(v), wn = o.wins.map(c => c.name);
+  const verdict = { ok: N === 1 ? `Wymaganą większość głosów uzyskał(a) ${wn[0]}. ${sen ? 'Senat' : 'Sejm'} dokonał wyboru.` : `Wybrani zostali: ${kList(wn)}.${o.wins.length < N ? ` Nieobsadzonych miejsc: ${N - o.wins.length}${o.tie ? ' (równa liczba głosów na ostatnim miejscu)' : ''}.` : ''}`, no: o.tie ? 'Kandydaci uzyskali równą liczbę głosów. Wyboru nie dokonano.' : 'Żaden z kandydatów nie uzyskał wymaganej większości głosów. Wyboru nie dokonano.', q: 'Wobec braku kworum głosowanie jest nieważne.', live: 'Trwa zbieranie i liczenie kart wyborczych.' }[o.code];
   const gs = voteGroups(v).filter(g => { const r = (v.results || {})[g.id] || {}; return cs.some(c => num(r.k?.[c.id])) || num(r.wstrz) || num(r.niew); });
   return `<div class="proto90">
     <div class="ph1">${sen ? 'SENAT' : 'SEJM'} RZECZYPOSPOLITEJ POLSKIEJ</div>
@@ -704,11 +712,11 @@ function protoK90(v) {
     <div class="pc">z głosowania nr ${esc(v.number || '…')} przy użyciu imiennych kart wyborczych<br>przeprowadzonego na ${esc(sit?.number || '…')}. posiedzeniu ${IZ}${d ? ` w dniu ${fmtDate(d)} r.` : ''}</div>
     <div class="pw"><b>w sprawie:</b> ${esc(v.title)}${v.desc ? ` (${esc(v.desc)})` : ''}</div>
     <div class="pw"><b>Zgłoszone kandydatury:</b> ${alpha.map(c => `${esc(c.name)}${c.club && clubById(c.club) ? ` (zgł. ${esc(clubById(c.club).short)})` : ''}`).join(', ') || '—'}.</div>
-    <div class="pw">Głosowanie przeprowadzono przy użyciu imiennych kart wyborczych, opatrzonych imieniem i nazwiskiem ${P1}, zawierających nazwiska kandydatów w porządku alfabetycznym. Głosujący stawiał znak „X” w kratce obok nazwiska jednego kandydata albo w kratce „wstrzymuję się od głosu”. Karty z więcej niż jednym znakiem „X” lub bez znaku uznano za nieważne. Karty zebrali i przeliczyli ${SEK}.</div>
-    <div class="ballot"><div class="bh">KARTA WYBORCZA</div><div class="bs">${sen ? 'Senat' : 'Sejm'} Rzeczypospolitej Polskiej · ${esc(v.title)}</div>
+    <div class="pw">Głosowanie przeprowadzono przy użyciu imiennych kart wyborczych, opatrzonych imieniem i nazwiskiem ${P1}, zawierających nazwiska kandydatów w porządku alfabetycznym. ${N > 1 ? `Do obsadzenia ${N === 1 ? 'było' : 'były'} ${N} ${plMiejsc(N)}. Głosujący stawiał znak „X” w kratkach obok nazwisk nie więcej niż ${N} kandydatów albo w kratce „wstrzymuję się od głosu”. Karty ze znakiem „X” przy więcej niż ${N} nazwiskach lub bez znaku uznano za nieważne.` : 'Głosujący stawiał znak „X” w kratce obok nazwiska jednego kandydata albo w kratce „wstrzymuję się od głosu”. Karty z więcej niż jednym znakiem „X” lub bez znaku uznano za nieważne.'} Karty zebrali i przeliczyli ${SEK}.</div>
+    <div class="ballot"><div class="bh">KARTA WYBORCZA</div><div class="bs">${sen ? 'Senat' : 'Sejm'} Rzeczypospolitej Polskiej · ${esc(v.title)}${N > 1 ? `<br><i>głosuje się na nie więcej niż ${N} kandydatów</i>` : ''}</div>
       ${alpha.map(c => `<div class="bo"><i></i>${esc(c.name)}</div>`).join('')}<div class="bo"><i></i>wstrzymuję się od głosu</div><div class="bn">imię i nazwisko ${P1}</div></div>
     <table class="pr">
-      <tr><td>Ustawowa liczba ${MP}</td><td class="n">${t.seats}</td></tr>
+      <tr><td>Ustawowa liczba ${MP}</td><td class="n">${t.seats}</td></tr>${N > 1 ? `<tr><td>Liczba miejsc do obsadzenia</td><td class="n">${N}</td></tr>` : ''}
       <tr><td>Oddano kart wyborczych</td><td class="n">${t.cast}</td></tr>
       <tr><td>Kart nieważnych</td><td class="n">${t.niew}</td></tr>
       <tr><td>Kart ważnych</td><td class="n">${t.voting}</td></tr>
@@ -717,7 +725,7 @@ function protoK90(v) {
       <tr><td>Wymagana większość: ${esc(kMaj(v))}</td><td class="n">${v.majority === 'zwykla' || !MAJ[v.majority] ? '—' : o.req}</td></tr>
     </table>
     <div class="pw"><b>Na poszczególnych kandydatów oddano głosów:</b></div>
-    ${o.rank.map(c => `<div class="lead"><span>${esc(c.name)}</span><span></span><b>${c.n}</b></div>`).join('')}
+    ${o.rank.map(c => `<div class="lead"><span>${esc(c.name)}${N > 1 && o.wins.some(w => w.id === c.id) ? ' – wybrany(-a)' : ''}</span><span></span><b>${c.n}</b></div>`).join('')}
     ${gs.length ? `<div class="pw" style="margin-top:12px"><b>Rozkład głosów według klubów:</b></div>
     <table class="kl"><tr><th>Klub / koło</th>${cs.map(c => `<th>${esc(surname(c.name))}</th>`).join('')}<th>Wstrz.</th><th>Nieważne</th></tr>
     ${gs.map(g => { const r = (v.results || {})[g.id] || {}; return `<tr><td>${esc(g.short)} (${g.seats})</td>${cs.map(c => `<td>${num(r.k?.[c.id])}</td>`).join('')}<td>${num(r.wstrz)}</td><td>${num(r.niew)}</td></tr>`; }).join('')}</table>` : ''}
@@ -727,44 +735,50 @@ function protoK90(v) {
 }
 function boardK2k(v) {
   const o = outcomeK(v), t = o.t, cs = kCands(v), s = t.seats || 1, p = n => (100 * n / s).toFixed(2) + '%', pv = n => t.voting ? (100 * n / t.voting).toFixed(1).replace('.', ',') + '%' : '—';
-  const rows = voteGroups(v).map(g => { const r = (v.results || {})[g.id] || {}; const sum = cs.reduce((a, c) => a + num(r.k?.[c.id]), 0) + num(r.wstrz) + num(r.niew); return `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)} <span style="opacity:.6">(${g.seats})</span></td>${cs.map(c => `<td>${num(r.k?.[c.id])}</td>`).join('')}<td>${num(r.wstrz)}</td><td>${Math.max(0, g.seats - sum)}</td></tr>`; }).join('');
+  const rows = voteGroups(v).map(g => { const r = (v.results || {})[g.id] || {}; const sum = kN(v) > 1 ? num(r.glos) + num(r.niew) : cs.reduce((a, c) => a + num(r.k?.[c.id]), 0) + num(r.wstrz) + num(r.niew); return `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)} <span style="opacity:.6">(${g.seats})</span></td>${cs.map(c => `<td>${num(r.k?.[c.id])}</td>`).join('')}<td>${num(r.wstrz)}</td><td>${Math.max(0, g.seats - sum)}</td></tr>`; }).join('');
   return `<div class="board b2k">
-    <div class="t"><span>${esc(boardHead(v))}</span><span>Głosowanie nr ${esc(v.number || '')} · wybór</span></div>
+    <div class="t"><span>${esc(boardHead(v))}</span><span>Głosowanie nr ${esc(v.number || '')} · wybór${kN(v) > 1 ? ` · ${kN(v)} ${plMiejsc(kN(v))}` : ''}</span></div>
     <div class="ti">${esc(v.title)}</div>
-    <div class="kt">${o.rank.map(c => `<div class="kc ${o.win?.id === c.id ? 'win' : ''}">${o.win?.id === c.id ? '<span class="wk">WYBRANY</span>' : ''}<div class="kn">${esc(c.name)}</div><div class="kb">${c.club && clubById(c.club) ? 'zgłoszony przez: ' + esc(clubById(c.club).short) : '&nbsp;'}</div><b>${c.n}</b><div class="kp">${pv(c.n)} ważnych głosów</div><div class="kbar"><i style="width:${t.voting ? 100 * c.n / t.voting : 0}%;background:${esc(c.color)}"></i></div></div>`).join('')}
+    <div class="kt">${o.rank.map(c => { const w = o.wins.some(x => x.id === c.id); return `<div class="kc ${w ? 'win' : ''}">${w ? '<span class="wk">WYBRANY</span>' : ''}<div class="kn">${esc(c.name)}</div><div class="kb">${c.club && clubById(c.club) ? 'zgłoszony przez: ' + esc(clubById(c.club).short) : '&nbsp;'}</div><b>${c.n}</b><div class="kp">${pv(c.n)} ${kN(v) > 1 ? 'ważnych kart' : 'ważnych głosów'}</div><div class="kbar"><i style="width:${t.voting ? 100 * c.n / t.voting : 0}%;background:${esc(c.color)}"></i></div></div>`; }).join('')}
       <div class="kc"><div class="kn">Wstrzymało się</div><div class="kb">&nbsp;</div><b>${t.wstrz}</b><div class="kp">nie głosowało: ${t.absent}</div></div></div>
-    <div class="tbar">${o.rank.map(c => `<i class="tk" style="width:${p(c.n)};background:${esc(c.color)}"></i>`).join('')}<i class="tw" style="width:${p(t.wstrz)}"></i><i class="ta" style="width:${p(t.absent + t.niew)}"></i></div>
+    <div class="tbar">${kN(v) > 1 ? o.rank.map(c => `<i class="tk" style="width:${(100 * c.n / (s * kN(v))).toFixed(2)}%;background:${esc(c.color)}"></i>`).join('') : o.rank.map(c => `<i class="tk" style="width:${p(c.n)};background:${esc(c.color)}"></i>`).join('') + `<i class="tw" style="width:${p(t.wstrz)}"></i><i class="ta" style="width:${p(t.absent + t.niew)}"></i>`}</div>
     <div class="sub"><span>Głosowało: <b>${t.cast}</b> / ${t.seats} · Kworum: ${t.quorum}</span><span>${esc(kMaj(v))}${v.majority === 'zwykla' || !MAJ[v.majority] ? '' : ` · wymagane: <b>${o.req}</b>`}</span></div>
     <table><tr><th>Klub / koło</th>${cs.map(c => `<th>${esc(surname(c.name))}</th>`).join('')}<th>Wstrz.</th><th>Nie głos.</th></tr>${rows}</table>
-    <div class="res ${o.code === 'ok' ? '' : o.code}">${o.code === 'live' ? 'GŁOSOWANIE TRWA' : o.code === 'ok' ? 'WYBRANO: ' + esc(o.win.name).toUpperCase() : o.label.toUpperCase()}</div>
+    <div class="res ${o.code === 'ok' ? '' : o.code}">${o.code === 'live' ? 'GŁOSOWANIE TRWA' : esc(o.label).toUpperCase()}</div>
   </div>`;
 }
 const surname = n => String(n || '').trim().split(/\s+/).pop();
 function resultsModalK(v) {
-  const gs = voteGroups(v), R = v.results || {}, cs = kCands(v), who = v.chamber === 'senat' ? 'senatorów' : 'posłów';
+  const gs = voteGroups(v), R = v.results || {}, cs = kCands(v), who = v.chamber === 'senat' ? 'senatorów' : 'posłów', N = kN(v);
   const inp = (g, k, val) => `<input type="number" min="0" max="${g.seats}" name="${k}_${g.id}" value="${num(val)}">`;
   openModal({
     title: 'Głosy klubów – ' + v.title, wide: true, submit: 'Zapisz wyniki',
-    body: `<p class="muted small">Wpisz, ilu ${who} z danego klubu głosowało na każdego kandydata, ilu wstrzymało się, a ile kart było nieważnych. Pozostali liczą się jako „nie głosował”.</p>
-    <table class="tbl entry"><tr><th>Klub / koło</th><th class="num">Mandaty</th>${cs.map(c => `<th class="num"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</th>`).join('')}<th class="num">Wstrz.</th><th class="num">Nieważne</th><th class="num">Nie głos.</th><th>Cały klub na</th></tr>
-    ${gs.map(g => `<tr data-g="${g.id}" data-s="${g.seats}"><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)}</td><td class="num">${g.seats}</td>${cs.map(c => `<td class="num">${inp(g, 'k' + c.id, R[g.id]?.k?.[c.id])}</td>`).join('')}<td class="num">${inp(g, 'wstrz', R[g.id]?.wstrz)}</td><td class="num">${inp(g, 'niew', R[g.id]?.niew)}</td><td class="num left">0</td>
+    body: `<p class="muted small">${N > 1 ? `Do obsadzenia: <b>${N} ${plMiejsc(N)}</b> – każdy może głosować na nie więcej niż ${N} kandydatów. Wpisz, ilu ${who} z klubu oddało ważne karty („Głosowało”), ile głosów z klubu dostał każdy kandydat, ilu wstrzymało się (wyłącznie „wstrzymuję się”) i ile kart było nieważnych.` : `Wpisz, ilu ${who} z danego klubu głosowało na każdego kandydata, ilu wstrzymało się, a ile kart było nieważnych.`} Pozostali liczą się jako „nie głosował”.</p>
+    <table class="tbl entry"><tr><th>Klub / koło</th><th class="num">Mandaty</th>${N > 1 ? '<th class="num">Głosowało<br>(karty ważne)</th>' : ''}${cs.map(c => `<th class="num"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</th>`).join('')}<th class="num">Wstrz.</th><th class="num">Nieważne</th><th class="num">Nie głos.</th><th>Cały klub na</th></tr>
+    ${gs.map(g => `<tr data-g="${g.id}" data-s="${g.seats}"><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)}</td><td class="num">${g.seats}</td>${N > 1 ? `<td class="num">${inp(g, 'glos', R[g.id]?.glos)}</td>` : ''}${cs.map(c => `<td class="num">${inp(g, 'k' + c.id, R[g.id]?.k?.[c.id])}</td>`).join('')}<td class="num">${inp(g, 'wstrz', R[g.id]?.wstrz)}</td><td class="num">${inp(g, 'niew', R[g.id]?.niew)}</td><td class="num left">0</td>
     <td><div class="btns">${cs.map(c => `<button type="button" class="btn small" data-act="allToK" data-v="k${c.id}" title="${esc(c.name)}">${esc(surname(c.name))}</button>`).join('')}<button type="button" class="btn small wst" data-act="allToK" data-v="wstrz">Wst.</button><button type="button" class="btn small" data-act="allToK" data-v="">0</button></div></td></tr>`).join('')}</table>
     <div id="rprev" style="margin-top:10px"></div>`,
     onMount(f) {
-      f._keys = [...cs.map(c => 'k' + c.id), 'wstrz', 'niew'];
+      f._keys = [...cs.map(c => 'k' + c.id), 'wstrz', 'niew']; f._multi = N > 1;
       const upd = () => {
-        f.querySelectorAll('tr[data-g]').forEach(tr => { const id = tr.dataset.g, s0 = +tr.dataset.s; const used = f._keys.reduce((a, k) => a + num(f.elements[k + '_' + id].value), 0); const c = tr.querySelector('.left'); c.textContent = s0 - used; c.className = 'num left' + (s0 - used < 0 ? ' bad' : ''); });
+        f.querySelectorAll('tr[data-g]').forEach(tr => {
+          const id = tr.dataset.g, s0 = +tr.dataset.s, val = k => num(f.elements[k + '_' + id].value);
+          let left, bad = false;
+          if (N > 1) { const gl = val('glos'), vals = cs.map(c => val('k' + c.id)); left = s0 - gl - val('niew'); bad = left < 0 || vals.some(x => x > gl) || vals.reduce((a, b) => a + b, 0) > gl * N || val('wstrz') > gl; }
+          else { left = s0 - f._keys.reduce((a, k) => a + val(k), 0); bad = left < 0; }
+          const c = tr.querySelector('.left'); c.textContent = left; c.className = 'num left' + (bad ? ' bad' : '');
+        });
         const o = outcomeK({ ...v, status: 'zamknięte', results: readRes(f) });
         $('#rprev').innerHTML = `Podgląd wyniku: <span class="badge ${{ ok: 'b-ok', no: 'b-no', q: 'b-q' }[o.code]}">${esc(o.label)}</span> <span class="muted small">(${esc(kMaj(v))}${v.majority === 'zwykla' || !MAJ[v.majority] ? '' : `, wymagane ${o.req} głosów`}, kworum ${o.t.quorum})</span>`;
       };
       f._upd = upd; f.addEventListener('input', upd); upd();
     },
     async onSubmit(f) {
-      if (f.querySelector('.left.bad')) { toast('Suma głosów w klubie przekracza liczbę mandatów.', 'err'); return false; }
+      if (f.querySelector('.left.bad')) { toast(N > 1 ? 'Sprawdź klub zaznaczony na czerwono: karty ważne i nieważne nie mogą przekroczyć mandatów, kandydat nie może mieć więcej głosów niż karty ważne, a suma głosów – więcej niż karty × liczba miejsc.' : 'Suma głosów w klubie przekracza liczbę mandatów.', 'err'); return false; }
       await DB.update('votes', v.id, { results: readRes(f), groups: snapG(gs) }); toast('Zapisano głosy.');
     }
   });
-  function readRes(f) { const r = {}; gs.forEach(g => { r[g.id] = { k: {}, wstrz: num(f.elements['wstrz_' + g.id].value), niew: num(f.elements['niew_' + g.id].value) }; cs.forEach(c => r[g.id].k[c.id] = num(f.elements['k' + c.id + '_' + g.id].value)); }); return r; }
+  function readRes(f) { const r = {}; gs.forEach(g => { r[g.id] = { k: {}, wstrz: num(f.elements['wstrz_' + g.id].value), niew: num(f.elements['niew_' + g.id].value) }; if (N > 1) r[g.id].glos = num(f.elements['glos_' + g.id].value); cs.forEach(c => r[g.id].k[c.id] = num(f.elements['k' + c.id + '_' + g.id].value)); }); return r; }
 }
 
 /* ---------- HEMICYKL ---------- */
@@ -1492,7 +1506,7 @@ function voteModal(ctx, v) {
     body: `${field('Przedmiot głosowania', 'title', v?.title, 'required')}${field('Opis / uwagi (opcjonalnie)', 'desc', v?.desc)}
       <div class="frow">${field('Numer', 'number', v?.number ?? n, 'type="number" min="1"')}${selectF('Wymagana większość', 'majority', Object.entries(MAJ), v?.majority || 'zwykla')}${field('Data głosowania (w grze)', 'gameDate', v?.gameDate ?? (ctx.sitting?.date || gameDate()), 'type="date"')}</div>
       ${ctx.kind !== 'committee' ? `${selectF('Rodzaj głosowania', 'mode', [['', 'Za / przeciw / wstrzymuję się'], ['kand', 'Nad kandydaturami – wybór jednej z kilku osób (imienne karty wyborcze / urządzenie)']], v?.mode || '')}
-      <fieldset id="candBox"><legend>Kandydatury (w kolejności zgłoszenia)</legend>${rowsEditor('cand', [{ k: 'name', label: 'Imię i nazwisko kandydata' }, { k: 'club', label: '— zgłaszający klub —', options: clubOpts(t) }], v?.cands || [{}, {}])}<p class="small muted">Przy wyborze kandydata zwykle wybierz większość bezwzględną. „Zwykła większość” oznacza tu większość względną – wygrywa kandydat z największą liczbą głosów.</p></fieldset>` : ''}`,
+      <fieldset id="candBox"><legend>Kandydatury (w kolejności zgłoszenia)</legend>${field('Liczba miejsc do obsadzenia (ilu kandydatów zostanie wybranych)', 'mandaty', v?.mandaty || 1, 'type="number" min="1"')}${rowsEditor('cand', [{ k: 'name', label: 'Imię i nazwisko kandydata' }, { k: 'club', label: '— zgłaszający klub —', options: clubOpts(t) }], v?.cands || [{}, {}])}<p class="small muted">Przy wyborze kandydata zwykle wybierz większość bezwzględną. „Zwykła większość” oznacza tu większość względną – wygrywa kandydat z największą liczbą głosów.</p></fieldset>` : ''}`,
     onMount(f) { const box = f.querySelector('#candBox'); if (!box) return; const upd = () => box.hidden = f.elements.mode.value !== 'kand'; f.elements.mode.addEventListener('change', upd); upd(); },
     async onSubmit(f) {
       const d = { title: fv(f, 'title'), desc: fv(f, 'desc'), number: num(fv(f, 'number')), majority: fv(f, 'majority'), gameDate: fv(f, 'gameDate') };
@@ -1501,6 +1515,8 @@ function voteModal(ctx, v) {
         if (d.mode === 'kand') {
           const old = v?.cands || [], rows = readRows(f, 'cand').filter(r => r.name);
           if (rows.length < 1) { toast('Podaj co najmniej jedną kandydaturę.', 'err'); return false; }
+          d.mandaty = Math.max(1, num(fv(f, 'mandaty')) || 1);
+          if (d.mandaty > rows.length) { toast('Miejsc do obsadzenia nie może być więcej niż kandydatów.', 'err'); return false; }
           d.cands = rows.map((r, i) => ({ id: old.find(o => o.name === r.name)?.id || old[i]?.id || pid(), name: r.name, club: r.club || '' }));
         }
       }
@@ -2457,19 +2473,21 @@ function scrVoteK(L, W, x, v, phrase) {
   const lista = names.length > 1 ? names.slice(0, -1).join(', ') + ' i ' + names.at(-1) : (names[0] || '…');
   L.push(['say', `Przystępujemy do głosowania ${phrase}.`]);
   L.push(['say', names.length > 1 ? `Zgłoszone zostały kandydatury: ${lista}.` : `Zgłoszona została kandydatura: ${lista}.`]);
+  const N = kN(v);
+  if (N > 1) L.push(['say', `Do obsadzenia ${[2, 3, 4].includes(N % 10) && ![12, 13, 14].includes(N % 100) ? 'są' : 'jest'} ${N} ${plMiejsc(N)}. Wybrani zostaną kandydaci, którzy uzyskają wymaganą większość i największą liczbę głosów.`]);
   if (theme() === 'y90') {
-    L.push(['say', `Głosowanie przeprowadzimy przy użyciu imiennych kart wyborczych. Na karcie znajdują się nazwiska kandydatów w porządku alfabetycznym. Głosujemy, stawiając znak „X” w kratce obok nazwiska jednego kandydata albo w kratce „wstrzymuję się od głosu”. Karta, na której postawiono znak „X” przy więcej niż jednym nazwisku albo nie postawiono go wcale, jest nieważna.`]);
+    L.push(['say', N > 1 ? `Głosowanie przeprowadzimy przy użyciu imiennych kart wyborczych. Na karcie znajdują się nazwiska kandydatów w porządku alfabetycznym. Głosujemy, stawiając znak „X” w kratkach obok nazwisk nie więcej niż ${N} kandydatów albo w kratce „wstrzymuję się od głosu”. Karta, na której postawiono znak „X” przy więcej niż ${N} nazwiskach albo nie postawiono go wcale, jest nieważna.` : `Głosowanie przeprowadzimy przy użyciu imiennych kart wyborczych. Na karcie znajdują się nazwiska kandydatów w porządku alfabetycznym. Głosujemy, stawiając znak „X” w kratce obok nazwiska jednego kandydata albo w kratce „wstrzymuję się od głosu”. Karta, na której postawiono znak „X” przy więcej niż jednym nazwisku albo nie postawiono go wcale, jest nieważna.`]);
     L.push(['say', `Proszę ${sen ? 'panów senatorów sekretarzy' : 'panów posłów sekretarzy'} o rozdanie kart wyborczych.`], ['note', 'sekretarze rozdają imienne karty wyborcze']);
     L.push(['say', `Proszę ${sen ? 'panów senatorów sekretarzy' : 'panów posłów sekretarzy'} o zebranie kart.`], ['say', 'Zarządzam przerwę do czasu przeliczenia głosów.'], ['note', 'po przeliczeniu: odczytaj protokół głosowania']);
   } else {
-    L.push(['say', `Głosowanie przeprowadzimy przy użyciu urządzenia do głosowania. Na monitorach wyświetlone są nazwiska kandydatów. Proszę nacisnąć przycisk przy nazwisku jednego kandydata albo przycisk „wstrzymuję się”.`], ['say', 'Proszę o oddanie głosu.'], ['note', 'po zamknięciu głosowania wyniki pojawią się na tablicy']);
+    L.push(['say', `Głosowanie przeprowadzimy przy użyciu urządzenia do głosowania. Na monitorach wyświetlone są nazwiska kandydatów. ${N > 1 ? `Proszę nacisnąć przyciski przy nazwiskach nie więcej niż ${N} kandydatów albo przycisk „wstrzymuję się”.` : 'Proszę nacisnąć przycisk przy nazwisku jednego kandydata albo przycisk „wstrzymuję się”.'}`], ['say', 'Proszę o oddanie głosu.'], ['note', 'po zamknięciu głosowania wyniki pojawią się na tablicy']);
   }
   const o = v.status === 'zamknięte' ? outcomeK(v) : null;
   const maj = v.majority === 'zwykla' || !MAJ[v.majority] ? '' : ` ${MAJ[v.majority]} wynosi ${o ? o.req : '…'}.`;
   if (!o) { L.push(['say', `Głosowało … ${W.M}.${maj} Oddane głosy: ${alpha.map(c => `${c.name} – …`).join(', ')}; wstrzymało się … .`], ['note', 'wyniki wstawią się same po zamknięciu powiązanego głosowania'], ['say', `Stwierdzam, że ${W.N} wybrał … / Żaden z kandydatów nie uzyskał wymaganej większości.`]); if (x.post) L.push(['note', x.post]); return; }
   const t = o.t;
   L.push(['say', `Głosowało ${t.cast} ${W.M}${t.niew ? ` (kart nieważnych: ${t.niew})` : ''}.${maj} Oddane głosy: ${o.rank.map(c => `${c.name} – ${c.n}`).join(', ')}; wstrzymało się ${t.wstrz}.`]);
-  L.push(['say', o.code === 'q' ? 'Stwierdzam brak kworum. Głosowanie jest nieważne.' : o.code === 'ok' ? `Stwierdzam, że ${W.N} wybrał ${o.win.name}${x.tytul && x.tytul !== '…' ? ' ' + x.tytul : ''}.` : o.tie ? `Kandydaci uzyskali równą liczbę głosów. ${W.N} wyboru nie dokonał.` : `Żaden z kandydatów nie uzyskał wymaganej większości głosów. ${W.N} wyboru nie dokonał.`]);
+  L.push(['say', o.code === 'q' ? 'Stwierdzam brak kworum. Głosowanie jest nieważne.' : o.code === 'ok' ? `Stwierdzam, że ${W.N} dokonał wyboru${x.tytul && x.tytul !== '…' ? ' ' + x.tytul : ''}. ${N > 1 ? `Wybrani zostali: ${kList(o.wins.map(c => c.name))}.` : `Wymaganą większość głosów uzyskał(a) ${o.wins[0].name}.`}${o.wins.length < N ? ` Pozostaje nieobsadzonych miejsc: ${N - o.wins.length}.` : ''}` : o.tie ? `Kandydaci uzyskali równą liczbę głosów. ${W.N} wyboru nie dokonał.` : `Żaden z kandydatów nie uzyskał wymaganej większości głosów. ${W.N} wyboru nie dokonał.`]);
   if (x.post) L.push(['note', x.post]);
 }
 function scrVerdict(W, x, ok) {
@@ -2913,7 +2931,14 @@ const ACT = {
   },
   delVote: d => { const v = voteBy(d.id); const com = v.committeeId && S.d.committees.find(c => c.id === v.committeeId); need(v.kind === 'committee' ? canCom(com) : isStaff()) && confirmDo('Usunąć głosowanie?', () => DB.remove('votes', v.id), 'Usunięto.'); },
   board: d => showBoard(d.id),
-  allToK: (d, el) => { const tr = el.closest('tr'), f = el.closest('form'), id = tr.dataset.g, s0 = +tr.dataset.s; f._keys.forEach(k => f.elements[k + '_' + id].value = (k === d.v ? s0 : 0)); f._upd && f._upd(); },
+  allToK: (d, el) => {
+    const tr = el.closest('tr'), f = el.closest('form'), id = tr.dataset.g, s0 = +tr.dataset.s, E = k => f.elements[k + '_' + id];
+    if (f._multi) {   // wiele miejsc: cały klub głosuje także na tego kandydata (inne głosy zostają)
+      if (!d.v) { f._keys.forEach(k => E(k).value = 0); E('glos').value = 0; }
+      else { if (!num(E('glos').value)) E('glos').value = s0 - num(E('niew').value); E(d.v).value = num(E('glos').value); }
+    } else f._keys.forEach(k => E(k).value = (k === d.v ? s0 : 0));
+    f._upd && f._upd();
+  },
   // Dziennik Ustaw i Monitor Polski
   jNew: () => need(isStaff()) && journalModal(),
   jOpen: d => { const e = S.d.journal.find(x => x.id === d.id); e && journalView(e); },
