@@ -194,6 +194,51 @@ body[data-theme="y2000"] .hero{background:linear-gradient(90deg,#fff 0%,#eef4fc 
 .b2k .res.live{background:#334c7a;animation:blink 1.2s infinite}
 .b2k .sub{font-size:12px;color:#c4d6f5;margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
 
+/* GŁOSOWANIE IMIENNE – protokół (karty imienne, lata '90) */
+.proto90{background:#f6f1e2;color:#1b1b1b;font-family:"Courier New",Courier,monospace;font-size:13px;line-height:1.45;max-width:720px;padding:26px 32px;border:1px solid #b9ae8e;box-shadow:0 2px 10px rgba(0,0,0,.25);background-image:repeating-linear-gradient(180deg,transparent 0 23px,rgba(120,100,60,.06) 23px 24px)}
+.proto90 .ph1{text-align:center;font-weight:bold;letter-spacing:.12em}
+.proto90 .ph2{text-align:center;margin-top:2px}
+.proto90 .pt{text-align:center;font-weight:bold;letter-spacing:.3em;font-size:16px;margin:16px 0 2px}
+.proto90 .pc{text-align:center;margin-bottom:12px}
+.proto90 .pw{margin:8px 0;text-align:justify}
+.proto90 .cards{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 10px;font-size:12px}
+.proto90 .kc{display:inline-flex;align-items:center;gap:5px}
+.proto90 .kc i{display:inline-block;width:16px;height:22px;border:1px solid #555}
+.proto90 table.pr{border-collapse:collapse;margin:8px 0 12px}
+.proto90 table.pr td{padding:1px 10px 1px 0}
+.proto90 table.pr td.n{text-align:right;font-weight:bold;min-width:40px}
+.proto90 .pkl{margin-top:10px;font-weight:bold;text-transform:uppercase;border-bottom:1px dashed #777}
+.proto90 .pk{margin:2px 0 2px 14px}
+.proto90 .pk b{font-weight:bold}
+.proto90 .pv{margin:14px 0 4px;font-weight:bold;text-align:center;letter-spacing:.08em}
+.proto90 .sig{display:flex;justify-content:space-between;gap:20px;margin-top:26px;font-size:12px}
+.proto90 .sig div{text-align:center;min-width:200px}
+.proto90 .sig .ln{border-top:1px dotted #333;margin-top:28px;padding-top:2px}
+/* GŁOSOWANIE NAD KANDYDATURAMI */
+.proto90 .ballot{border:1.5px solid #333;background:#fff;max-width:330px;margin:10px auto;padding:10px 14px;font-size:12px;box-shadow:2px 2px 0 #bbb}
+.proto90 .ballot .bh{text-align:center;font-weight:bold;letter-spacing:.1em}
+.proto90 .ballot .bs{text-align:center;font-size:11px;margin-bottom:6px}
+.proto90 .ballot .bo{display:flex;align-items:center;gap:8px;margin:4px 0}
+.proto90 .ballot .bo i{display:inline-block;width:14px;height:14px;border:1.5px solid #333;flex:none}
+.proto90 .ballot .bn{border-top:1px dotted #333;margin-top:16px;padding-top:2px;text-align:center;font-size:10px}
+.proto90 .lead{display:flex;gap:6px;margin:2px 0 2px 14px}
+.proto90 .lead span:nth-child(2){flex:1;border-bottom:1px dotted #555;margin-bottom:4px}
+.proto90 .lead b{min-width:40px;text-align:right}
+.proto90 table.kl{border-collapse:collapse;margin:6px 0 4px;font-size:12px;width:100%}
+.proto90 table.kl th,.proto90 table.kl td{border:1px solid #888;padding:2px 5px;text-align:right}
+.proto90 table.kl th:first-child,.proto90 table.kl td:first-child{text-align:left}
+.b2k .kt{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.b2k .kc{border-radius:8px;padding:8px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);position:relative}
+.b2k .kc.win{border:2px solid #ffd34d;background:rgba(255,211,77,.14)}
+.b2k .kc .kn{font-size:14px;font-weight:bold}
+.b2k .kc .kb{font-size:11px;opacity:.8}
+.b2k .kc b{display:block;font-size:32px;line-height:1.1;font-family:Verdana,sans-serif;margin-top:4px}
+.b2k .kc .kp{font-size:12px;opacity:.85}
+.b2k .kc .kbar{height:6px;border-radius:3px;margin-top:6px;background:rgba(255,255,255,.15);overflow:hidden}
+.b2k .kc .kbar i{display:block;height:100%}
+.b2k .kc .wk{position:absolute;top:6px;right:8px;font-size:10px;background:#ffd34d;color:#222;border-radius:3px;padding:1px 5px;font-weight:bold}
+.tbar i.tk{display:block;height:100%}
+
 /* MODAL, TOAST */
 #modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto}
 #modal[hidden]{display:none}
@@ -525,6 +570,7 @@ function liveGroups(v) { const com = v.kind === 'committee' ? comById(v.committe
 const voteGroups = v => Array.isArray(v.groups) && v.groups.length ? v.groups : liveGroups(v);
 const snapGroups = v => snapG(liveGroups(v));
 function tally(v) {
+  if (isKand(v)) return tallyK(v);
   const t = { za: 0, przeciw: 0, wstrz: 0 };
   const comC = v.kind === 'committee' ? comById(v.committeeId) : null;
   if (comC && comByClub(comC)) {
@@ -551,6 +597,7 @@ function required(v, t) {
   }
 }
 function outcome(v) {
+  if (isKand(v)) return outcomeK(v);
   const t = tally(v), req = required(v, t);
   if (v.status !== 'zamknięte') return { code: 'live', label: 'Głosowanie trwa', t, req };
   if (t.voting < t.quorum) return { code: 'q', label: 'Brak kworum', t, req };
@@ -609,7 +656,116 @@ function board2000(v) {
     <div class="res ${o.code === 'ok' ? '' : o.code}">${o.code === 'live' ? 'GŁOSOWANIE TRWA' : o.label.toUpperCase()}</div>
   </div>`;
 }
-const board = v => theme() === 'y90' ? board90(v) : board2000(v);
+const isKand = v => v?.mode === 'kand' && v.kind !== 'committee';
+const board = v => isKand(v) ? (theme() === 'y90' ? protoK90(v) : boardK2k(v)) : theme() === 'y90' ? board90(v) : board2000(v);
+
+/* ---------- GŁOSOWANIE NAD KANDYDATURAMI (wybór jednej z kilku osób) ---------- */
+// v.cands = [{ id, name, club }]; v.results[klub] = { k: { idKandydata: liczba }, wstrz, niew }
+const K_PAL = ['#1f5fbf', '#c8102e', '#2f8a3a', '#e08a00', '#7b3fa0', '#0f8b8d', '#8a5a2b', '#d6336c'];
+const kColor = (c, i) => (c.club && clubById(c.club)?.color) || K_PAL[i % K_PAL.length];
+const kCands = v => (v.cands || []).map((c, i) => ({ ...c, color: kColor(c, i) }));
+function tallyK(v) {
+  const cs = kCands(v), t = { za: 0, przeciw: 0, wstrz: 0, niew: 0, c: {} };
+  cs.forEach(c => t.c[c.id] = 0);
+  Object.values(v.results || {}).forEach(r => { cs.forEach(c => t.c[c.id] += num(r.k?.[c.id])); t.wstrz += num(r.wstrz); t.niew += num(r.niew); });
+  t.za = cs.reduce((a, c) => a + t.c[c.id], 0);
+  t.voting = t.za + t.wstrz; t.cast = t.voting + t.niew;
+  t.seats = chamberTotal(S.d.terms.find(x => x.id === v.termId), v.chamber); t.quorum = Math.ceil(t.seats / 2);
+  t.absent = Math.max(0, t.seats - t.cast);
+  return t;
+}
+function outcomeK(v) {
+  const t = tallyK(v), rank = kCands(v).map(c => ({ ...c, n: t.c[c.id] || 0 })).sort((a, b) => b.n - a.n);
+  const req = { bezwzgl: Math.floor(t.voting / 2) + 1, ustawowa: Math.floor(t.seats / 2) + 1, trzy5: Math.ceil(t.voting * 3 / 5), dwie3: Math.ceil(t.voting * 2 / 3) }[v.majority] || 1;
+  const top = rank[0], tie = rank[1] && top && rank[1].n === top.n;
+  if (v.status !== 'zamknięte') return { code: 'live', label: 'Głosowanie trwa', t, req, rank };
+  if (t.cast < t.quorum) return { code: 'q', label: 'Brak kworum', t, req, rank };
+  const ok = top && top.n > 0 && top.n >= req && !tie;
+  return { code: ok ? 'ok' : 'no', label: ok ? 'Wybrano: ' + top.name : 'Nie dokonano wyboru', t, req, rank, win: ok ? top : null, tie };
+}
+const kMaj = v => v.majority === 'zwykla' || !MAJ[v.majority] ? 'większość względna (najwięcej głosów)' : MAJ[v.majority];
+function kbar(v) {
+  const o = outcomeK(v), t = o.t, s = t.seats || 1, p = n => (100 * n / s).toFixed(2) + '%';
+  return `<div class="tbar">${o.rank.map(c => `<i class="tk" style="width:${p(c.n)};background:${esc(c.color)}" title="${esc(c.name)}"></i>`).join('')}<i class="tw" style="width:${p(t.wstrz)}"></i><i class="ta" style="width:${p(t.absent + t.niew)}"></i></div>
+  <div class="tline">${o.rank.map(c => `<span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}: <b>${c.n}</b>`).join(' · ')} · Wstrz.: <b>${t.wstrz}</b>${t.niew ? ` · Nieważne: <b>${t.niew}</b>` : ''} · Nie głos.: <b>${t.absent}</b></div>`;
+}
+const voteBar = v => isKand(v) ? kbar(v) : tbar(tally(v));
+function protoK90(v) {
+  const o = outcomeK(v), t = o.t, term = S.d.terms.find(x => x.id === v.termId), sit = S.d.sittings.find(x => x.id === v.sittingId), sen = v.chamber === 'senat';
+  const IZ = sen ? 'Senatu' : 'Sejmu', MP = sen ? 'senatorów' : 'posłów', SEK = sen ? 'sekretarze senatorowie' : 'sekretarze posłowie', P1 = sen ? 'senatora' : 'posła';
+  const mm = term ? przOne(term, sen ? 'mSenat' : 'mSejm') : null, marsz = mm || (term ? przOne(term, sen ? 'sSenat' : 'sSejm') : null);
+  const d = voteDate(v), cs = kCands(v), alpha = [...cs].sort((a, b) => surname(a.name).localeCompare(surname(b.name), 'pl'));
+  const verdict = { ok: `Wymaganą większość głosów uzyskał(a) ${o.win?.name}. ${sen ? 'Senat' : 'Sejm'} dokonał wyboru.`, no: o.tie ? 'Kandydaci uzyskali równą liczbę głosów. Wyboru nie dokonano.' : 'Żaden z kandydatów nie uzyskał wymaganej większości głosów. Wyboru nie dokonano.', q: 'Wobec braku kworum głosowanie jest nieważne.', live: 'Trwa zbieranie i liczenie kart wyborczych.' }[o.code];
+  const gs = voteGroups(v).filter(g => { const r = (v.results || {})[g.id] || {}; return cs.some(c => num(r.k?.[c.id])) || num(r.wstrz) || num(r.niew); });
+  return `<div class="proto90">
+    <div class="ph1">${sen ? 'SENAT' : 'SEJM'} RZECZYPOSPOLITEJ POLSKIEJ</div>
+    <div class="ph2">${esc(term?.name || '')}</div>
+    <div class="pt">PROTOKÓŁ</div>
+    <div class="pc">z głosowania nr ${esc(v.number || '…')} przy użyciu imiennych kart wyborczych<br>przeprowadzonego na ${esc(sit?.number || '…')}. posiedzeniu ${IZ}${d ? ` w dniu ${fmtDate(d)} r.` : ''}</div>
+    <div class="pw"><b>w sprawie:</b> ${esc(v.title)}${v.desc ? ` (${esc(v.desc)})` : ''}</div>
+    <div class="pw"><b>Zgłoszone kandydatury:</b> ${alpha.map(c => `${esc(c.name)}${c.club && clubById(c.club) ? ` (zgł. ${esc(clubById(c.club).short)})` : ''}`).join(', ') || '—'}.</div>
+    <div class="pw">Głosowanie przeprowadzono przy użyciu imiennych kart wyborczych, opatrzonych imieniem i nazwiskiem ${P1}, zawierających nazwiska kandydatów w porządku alfabetycznym. Głosujący stawiał znak „X” w kratce obok nazwiska jednego kandydata albo w kratce „wstrzymuję się od głosu”. Karty z więcej niż jednym znakiem „X” lub bez znaku uznano za nieważne. Karty zebrali i przeliczyli ${SEK}.</div>
+    <div class="ballot"><div class="bh">KARTA WYBORCZA</div><div class="bs">${sen ? 'Senat' : 'Sejm'} Rzeczypospolitej Polskiej · ${esc(v.title)}</div>
+      ${alpha.map(c => `<div class="bo"><i></i>${esc(c.name)}</div>`).join('')}<div class="bo"><i></i>wstrzymuję się od głosu</div><div class="bn">imię i nazwisko ${P1}</div></div>
+    <table class="pr">
+      <tr><td>Ustawowa liczba ${MP}</td><td class="n">${t.seats}</td></tr>
+      <tr><td>Oddano kart wyborczych</td><td class="n">${t.cast}</td></tr>
+      <tr><td>Kart nieważnych</td><td class="n">${t.niew}</td></tr>
+      <tr><td>Kart ważnych</td><td class="n">${t.voting}</td></tr>
+      <tr><td>&nbsp;&nbsp;w tym „wstrzymuję się od głosu”</td><td class="n">${t.wstrz}</td></tr>
+      <tr><td>Nie głosowało</td><td class="n">${t.absent}</td></tr>
+      <tr><td>Wymagana większość: ${esc(kMaj(v))}</td><td class="n">${v.majority === 'zwykla' || !MAJ[v.majority] ? '—' : o.req}</td></tr>
+    </table>
+    <div class="pw"><b>Na poszczególnych kandydatów oddano głosów:</b></div>
+    ${o.rank.map(c => `<div class="lead"><span>${esc(c.name)}</span><span></span><b>${c.n}</b></div>`).join('')}
+    ${gs.length ? `<div class="pw" style="margin-top:12px"><b>Rozkład głosów według klubów:</b></div>
+    <table class="kl"><tr><th>Klub / koło</th>${cs.map(c => `<th>${esc(surname(c.name))}</th>`).join('')}<th>Wstrz.</th><th>Nieważne</th></tr>
+    ${gs.map(g => { const r = (v.results || {})[g.id] || {}; return `<tr><td>${esc(g.short)} (${g.seats})</td>${cs.map(c => `<td>${num(r.k?.[c.id])}</td>`).join('')}<td>${num(r.wstrz)}</td><td>${num(r.niew)}</td></tr>`; }).join('')}</table>` : ''}
+    <div class="pv">${esc(verdict)}</div>
+    <div class="sig"><div><div class="ln">${SEK[0].toUpperCase() + SEK.slice(1)}</div></div><div>${marsz?.postac ? esc(marsz.postac) : ''}<div class="ln">${mm || !marsz ? 'Marszałek' : 'Marszałek Senior'} ${IZ}</div></div></div>
+  </div>`;
+}
+function boardK2k(v) {
+  const o = outcomeK(v), t = o.t, cs = kCands(v), s = t.seats || 1, p = n => (100 * n / s).toFixed(2) + '%', pv = n => t.voting ? (100 * n / t.voting).toFixed(1).replace('.', ',') + '%' : '—';
+  const rows = voteGroups(v).map(g => { const r = (v.results || {})[g.id] || {}; const sum = cs.reduce((a, c) => a + num(r.k?.[c.id]), 0) + num(r.wstrz) + num(r.niew); return `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)} <span style="opacity:.6">(${g.seats})</span></td>${cs.map(c => `<td>${num(r.k?.[c.id])}</td>`).join('')}<td>${num(r.wstrz)}</td><td>${Math.max(0, g.seats - sum)}</td></tr>`; }).join('');
+  return `<div class="board b2k">
+    <div class="t"><span>${esc(boardHead(v))}</span><span>Głosowanie nr ${esc(v.number || '')} · wybór</span></div>
+    <div class="ti">${esc(v.title)}</div>
+    <div class="kt">${o.rank.map(c => `<div class="kc ${o.win?.id === c.id ? 'win' : ''}">${o.win?.id === c.id ? '<span class="wk">WYBRANY</span>' : ''}<div class="kn">${esc(c.name)}</div><div class="kb">${c.club && clubById(c.club) ? 'zgłoszony przez: ' + esc(clubById(c.club).short) : '&nbsp;'}</div><b>${c.n}</b><div class="kp">${pv(c.n)} ważnych głosów</div><div class="kbar"><i style="width:${t.voting ? 100 * c.n / t.voting : 0}%;background:${esc(c.color)}"></i></div></div>`).join('')}
+      <div class="kc"><div class="kn">Wstrzymało się</div><div class="kb">&nbsp;</div><b>${t.wstrz}</b><div class="kp">nie głosowało: ${t.absent}</div></div></div>
+    <div class="tbar">${o.rank.map(c => `<i class="tk" style="width:${p(c.n)};background:${esc(c.color)}"></i>`).join('')}<i class="tw" style="width:${p(t.wstrz)}"></i><i class="ta" style="width:${p(t.absent + t.niew)}"></i></div>
+    <div class="sub"><span>Głosowało: <b>${t.cast}</b> / ${t.seats} · Kworum: ${t.quorum}</span><span>${esc(kMaj(v))}${v.majority === 'zwykla' || !MAJ[v.majority] ? '' : ` · wymagane: <b>${o.req}</b>`}</span></div>
+    <table><tr><th>Klub / koło</th>${cs.map(c => `<th>${esc(surname(c.name))}</th>`).join('')}<th>Wstrz.</th><th>Nie głos.</th></tr>${rows}</table>
+    <div class="res ${o.code === 'ok' ? '' : o.code}">${o.code === 'live' ? 'GŁOSOWANIE TRWA' : o.code === 'ok' ? 'WYBRANO: ' + esc(o.win.name).toUpperCase() : o.label.toUpperCase()}</div>
+  </div>`;
+}
+const surname = n => String(n || '').trim().split(/\s+/).pop();
+function resultsModalK(v) {
+  const gs = voteGroups(v), R = v.results || {}, cs = kCands(v), who = v.chamber === 'senat' ? 'senatorów' : 'posłów';
+  const inp = (g, k, val) => `<input type="number" min="0" max="${g.seats}" name="${k}_${g.id}" value="${num(val)}">`;
+  openModal({
+    title: 'Głosy klubów – ' + v.title, wide: true, submit: 'Zapisz wyniki',
+    body: `<p class="muted small">Wpisz, ilu ${who} z danego klubu głosowało na każdego kandydata, ilu wstrzymało się, a ile kart było nieważnych. Pozostali liczą się jako „nie głosował”.</p>
+    <table class="tbl entry"><tr><th>Klub / koło</th><th class="num">Mandaty</th>${cs.map(c => `<th class="num"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</th>`).join('')}<th class="num">Wstrz.</th><th class="num">Nieważne</th><th class="num">Nie głos.</th><th>Cały klub na</th></tr>
+    ${gs.map(g => `<tr data-g="${g.id}" data-s="${g.seats}"><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.short)}</td><td class="num">${g.seats}</td>${cs.map(c => `<td class="num">${inp(g, 'k' + c.id, R[g.id]?.k?.[c.id])}</td>`).join('')}<td class="num">${inp(g, 'wstrz', R[g.id]?.wstrz)}</td><td class="num">${inp(g, 'niew', R[g.id]?.niew)}</td><td class="num left">0</td>
+    <td><div class="btns">${cs.map(c => `<button type="button" class="btn small" data-act="allToK" data-v="k${c.id}" title="${esc(c.name)}">${esc(surname(c.name))}</button>`).join('')}<button type="button" class="btn small wst" data-act="allToK" data-v="wstrz">Wst.</button><button type="button" class="btn small" data-act="allToK" data-v="">0</button></div></td></tr>`).join('')}</table>
+    <div id="rprev" style="margin-top:10px"></div>`,
+    onMount(f) {
+      f._keys = [...cs.map(c => 'k' + c.id), 'wstrz', 'niew'];
+      const upd = () => {
+        f.querySelectorAll('tr[data-g]').forEach(tr => { const id = tr.dataset.g, s0 = +tr.dataset.s; const used = f._keys.reduce((a, k) => a + num(f.elements[k + '_' + id].value), 0); const c = tr.querySelector('.left'); c.textContent = s0 - used; c.className = 'num left' + (s0 - used < 0 ? ' bad' : ''); });
+        const o = outcomeK({ ...v, status: 'zamknięte', results: readRes(f) });
+        $('#rprev').innerHTML = `Podgląd wyniku: <span class="badge ${{ ok: 'b-ok', no: 'b-no', q: 'b-q' }[o.code]}">${esc(o.label)}</span> <span class="muted small">(${esc(kMaj(v))}${v.majority === 'zwykla' || !MAJ[v.majority] ? '' : `, wymagane ${o.req} głosów`}, kworum ${o.t.quorum})</span>`;
+      };
+      f._upd = upd; f.addEventListener('input', upd); upd();
+    },
+    async onSubmit(f) {
+      if (f.querySelector('.left.bad')) { toast('Suma głosów w klubie przekracza liczbę mandatów.', 'err'); return false; }
+      await DB.update('votes', v.id, { results: readRes(f), groups: snapG(gs) }); toast('Zapisano głosy.');
+    }
+  });
+  function readRes(f) { const r = {}; gs.forEach(g => { r[g.id] = { k: {}, wstrz: num(f.elements['wstrz_' + g.id].value), niew: num(f.elements['niew_' + g.id].value) }; cs.forEach(c => r[g.id].k[c.id] = num(f.elements['k' + c.id + '_' + g.id].value)); }); return r; }
+}
 
 /* ---------- HEMICYKL ---------- */
 function hemicycle(gs, total, label) {
@@ -697,7 +853,7 @@ function viewCentrum() {
     ${cl.map(c => `<tr><td><span class="dot" style="background:${esc(c.color)}"></span><b>${esc(c.short)}</b> ${esc(c.name)}</td><td class="num">${seatsOf(c, 'sejm')}</td><td class="num">${seatsOf(c, 'senat')}</td><td>${person(c.leader, false)}</td><td>${esc(mgrNames(c))}</td><td class="small">${(c.members || []).map(m => esc(m.postac) + (m.gracz ? ` <span class="muted">(${esc(m.gracz)})</span>` : '')).join(', ') || '—'}</td></tr>`).join('')}</table>` : '<div class="empty">Brak klubów w tej kadencji.</div>'}</div></section>
   <div class="grid g2">
     <section class="panel"><div class="ph"><h2>Ostatnie wyniki głosowań</h2><button class="btn small" data-act="tab" data-id="glosowania">Archiwum →</button></div><div class="pb">
-      ${recent.length ? recent.map(v => `<div class="vcard"><div class="vh"><h4>${esc(v.title)}</h4><span>${outBadge(v)}</span></div>${tbar(tally(v))}<div class="btns" style="margin-top:6px"><span class="muted small">${esc(voteWhere(v))}${voteDate(v) ? ' · ' + fmtDate(voteDate(v)) : ''}</span><button class="btn small" data-act="board" data-id="${v.id}">Tablica wyników</button></div></div>`).join('') : '<div class="empty">Brak zakończonych głosowań.</div>'}
+      ${recent.length ? recent.map(v => `<div class="vcard"><div class="vh"><h4>${esc(v.title)}</h4><span>${outBadge(v)}</span></div>${voteBar(v)}<div class="btns" style="margin-top:6px"><span class="muted small">${esc(voteWhere(v))}${voteDate(v) ? ' · ' + fmtDate(voteDate(v)) : ''}</span><button class="btn small" data-act="board" data-id="${v.id}">Tablica wyników</button></div></div>`).join('') : '<div class="empty">Brak zakończonych głosowań.</div>'}
     </div></section>
     <section class="panel"><div class="ph"><h2>Gracze i postacie</h2></div><div class="pb">
       ${players.length ? `<table class="tbl"><tr><th>Gracz</th><th>Postać</th><th>Profil</th></tr>${players.map(u => `<tr><td>${esc(u.nick)}</td><td>${esc(u.postac || '—')}</td><td><span class="badge role-${u.role}">${ROLES[u.role] || u.role}</span></td></tr>`).join('')}</table>` : '<div class="empty">Brak graczy.</div>'}
@@ -748,10 +904,10 @@ function viewSitting(s, t) {
 }
 function voteCard(v, manage) {
   const t = tally(v);
-  return `<div class="vcard"><div class="vh"><div><h4>Nr ${esc(v.number)}. ${esc(v.title)}</h4><div class="muted small">${esc(MAJ[v.majority])}${v.desc ? ' · ' + esc(v.desc) : ''}</div></div><span>${outBadge(v)}</span></div>
-  ${tbar(t)}
+  return `<div class="vcard"><div class="vh"><div><h4>Nr ${esc(v.number)}. ${esc(v.title)}${isKand(v) ? ' <span class="badge">kandydatury</span>' : ''}</h4><div class="muted small">${esc(MAJ[v.majority])}${v.desc ? ' · ' + esc(v.desc) : ''}</div></div><span>${outBadge(v)}</span></div>
+  ${voteBar(v)}
   <div class="btns" style="margin-top:6px">
-    <button class="btn small" data-act="board" data-id="${v.id}">Tablica wyników</button>
+    <button class="btn small" data-act="board" data-id="${v.id}">${isKand(v) && theme() === 'y90' ? 'Protokół głosowania' : 'Tablica wyników'}</button>
     <button class="btn small" data-act="dlBoard" data-id="${v.id}">⬇ PNG</button>
     ${journalFor(v).map(e => `<button class="btn small" data-act="jOpen" data-id="${e.id}">📕 ${esc(cite(e))}</button>`).join('')}
     ${manage && v.status === 'zamknięte' && outcome(v).code === 'ok' && !journalFor(v).length ? `<button class="btn small" data-act="jFromVote" data-id="${v.id}">📕 Opublikuj w Dz.U. / M.P.</button>` : ''}
@@ -822,7 +978,7 @@ function viewCommittee(c, t) {
     <section class="panel"><div class="ph"><h3>Skład komisji</h3>${byClub ? `<span class="badge">${comSeatsTotal(c)} członków</span>` : ''}</div><div class="pb">${byClub ? comComposition(c) : `<table class="tbl"><tr><th>Postać</th><th>Gracz</th><th>Funkcja</th></tr>
       ${(c.members || []).map(u => { const us = userById(u); return `<tr><td>${esc(us?.postac || '—')}</td><td>${esc(us?.nick || '(konto usunięte)')}</td><td>${u === c.chairUid ? '<b>przewodniczący</b>' : 'członek'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="muted">Brak członków.</td></tr>'}</table>`}</div></section>
     <section class="panel"><div class="ph"><h3>Głosowania komisji</h3></div><div class="pb">
-      ${vs.length ? vs.map(v => { const my = (v.ballots || {})[uid()]; return `<div class="vcard"><div class="vh"><div><h4>Nr ${esc(v.number)}. ${esc(v.title)}</h4><div class="muted small">${esc(MAJ[v.majority])} · kworum: 1/3 członków</div></div>${outBadge(v)}</div>${tbar(tally(v))}
+      ${vs.length ? vs.map(v => { const my = (v.ballots || {})[uid()]; return `<div class="vcard"><div class="vh"><div><h4>Nr ${esc(v.number)}. ${esc(v.title)}${isKand(v) ? ' <span class="badge">kandydatury</span>' : ''}</h4><div class="muted small">${esc(MAJ[v.majority])} · kworum: 1/3 członków</div></div>${outBadge(v)}</div>${tbar(tally(v))}
         ${!byClub && member && v.status === 'otwarte' ? `<div class="btns" style="margin-top:8px"><b class="small">Twój głos:</b>
           <button class="btn small za ${my === 'za' ? 'sel' : ''}" data-act="ballot" data-id="${v.id}" data-v="za">ZA</button>
           <button class="btn small prz ${my === 'przeciw' ? 'sel' : ''}" data-act="ballot" data-id="${v.id}" data-v="przeciw">PRZECIW</button>
@@ -855,7 +1011,7 @@ function viewVotes() {
   return `<section class="panel"><div class="ph"><h2>Wyniki głosowań – ${esc(t.name)}</h2>
     <div class="btns">${f('all', 'Wszystkie')}${f('sejm', 'Sejm')}${f('senat', 'Senat')}${f('kom', 'Komisje')}<input id="vq" placeholder="Szukaj…" value="${esc(S.vf.q)}" style="width:180px"></div></div>
   ${vs.length ? `<table class="tbl"><tr><th>Data</th><th>Gdzie</th><th>Nr</th><th>Przedmiot głosowania</th><th class="num">Za</th><th class="num">Przeciw</th><th class="num">Wstrz.</th><th>Wynik</th></tr>
-  ${vs.map(v => { const tt = tally(v); return `<tr class="click" data-act="board" data-id="${v.id}"><td>${voteDate(v) ? fmtDate(voteDate(v)) : '—'}</td><td>${esc(voteWhere(v))}</td><td>${esc(v.number)}</td><td><b>${esc(v.title)}</b><div class="muted small">${esc(MAJ[v.majority])}</div></td><td class="num">${tt.za}</td><td class="num">${tt.przeciw}</td><td class="num">${tt.wstrz}</td><td>${outBadge(v)}</td></tr>`; }).join('')}</table>` : '<div class="empty">Brak głosowań spełniających kryteria.</div>'}</section>`;
+  ${vs.map(v => { const tt = tally(v); return `<tr class="click" data-act="board" data-id="${v.id}"><td>${voteDate(v) ? fmtDate(voteDate(v)) : '—'}</td><td>${esc(voteWhere(v))}</td><td>${esc(v.number)}</td><td><b>${esc(v.title)}</b>${isKand(v) ? ' <span class="badge">kandydatury</span>' : ''}<div class="muted small">${esc(isKand(v) ? kMaj(v) : MAJ[v.majority])}</div></td>${isKand(v) ? `<td colspan="3" class="small">${outcomeK(v).rank.map(c => `${esc(c.name)} <b>${c.n}</b>`).join(' · ')} · wstrz. <b>${tt.wstrz}</b></td>` : `<td class="num">${tt.za}</td><td class="num">${tt.przeciw}</td><td class="num">${tt.wstrz}</td>`}<td>${outBadge(v)}</td></tr>`; }).join('')}</table>` : '<div class="empty">Brak głosowań spełniających kryteria.</div>'}</section>`;
 }
 
 /* ---------- KLUBY ---------- */
@@ -1334,9 +1490,20 @@ function voteModal(ctx, v) {
   openModal({
     title: v ? 'Edycja głosowania' : 'Nowe głosowanie',
     body: `${field('Przedmiot głosowania', 'title', v?.title, 'required')}${field('Opis / uwagi (opcjonalnie)', 'desc', v?.desc)}
-      <div class="frow">${field('Numer', 'number', v?.number ?? n, 'type="number" min="1"')}${selectF('Wymagana większość', 'majority', Object.entries(MAJ), v?.majority || 'zwykla')}${field('Data głosowania (w grze)', 'gameDate', v?.gameDate ?? (ctx.sitting?.date || gameDate()), 'type="date"')}</div>`,
+      <div class="frow">${field('Numer', 'number', v?.number ?? n, 'type="number" min="1"')}${selectF('Wymagana większość', 'majority', Object.entries(MAJ), v?.majority || 'zwykla')}${field('Data głosowania (w grze)', 'gameDate', v?.gameDate ?? (ctx.sitting?.date || gameDate()), 'type="date"')}</div>
+      ${ctx.kind !== 'committee' ? `${selectF('Rodzaj głosowania', 'mode', [['', 'Za / przeciw / wstrzymuję się'], ['kand', 'Nad kandydaturami – wybór jednej z kilku osób (imienne karty wyborcze / urządzenie)']], v?.mode || '')}
+      <fieldset id="candBox"><legend>Kandydatury (w kolejności zgłoszenia)</legend>${rowsEditor('cand', [{ k: 'name', label: 'Imię i nazwisko kandydata' }, { k: 'club', label: '— zgłaszający klub —', options: clubOpts(t) }], v?.cands || [{}, {}])}<p class="small muted">Przy wyborze kandydata zwykle wybierz większość bezwzględną. „Zwykła większość” oznacza tu większość względną – wygrywa kandydat z największą liczbą głosów.</p></fieldset>` : ''}`,
+    onMount(f) { const box = f.querySelector('#candBox'); if (!box) return; const upd = () => box.hidden = f.elements.mode.value !== 'kand'; f.elements.mode.addEventListener('change', upd); upd(); },
     async onSubmit(f) {
       const d = { title: fv(f, 'title'), desc: fv(f, 'desc'), number: num(fv(f, 'number')), majority: fv(f, 'majority'), gameDate: fv(f, 'gameDate') };
+      if (ctx.kind !== 'committee') {
+        d.mode = fv(f, 'mode');
+        if (d.mode === 'kand') {
+          const old = v?.cands || [], rows = readRows(f, 'cand').filter(r => r.name);
+          if (rows.length < 1) { toast('Podaj co najmniej jedną kandydaturę.', 'err'); return false; }
+          d.cands = rows.map((r, i) => ({ id: old.find(o => o.name === r.name)?.id || old[i]?.id || pid(), name: r.name, club: r.club || '' }));
+        }
+      }
       if (!d.title) { toast('Podaj przedmiot głosowania.', 'err'); return false; }
       if (v) await DB.update('votes', v.id, d);
       else if (ctx.kind === 'committee') await DB.add('votes', { ...d, kind: 'committee', termId: t.id, committeeId: ctx.committee.id, chamber: ctx.committee.chamber || 'sejm', status: 'otwarte', ballots: {}, createdAt: Date.now() });
@@ -1346,6 +1513,7 @@ function voteModal(ctx, v) {
   });
 }
 function resultsModal(v) {
+  if (isKand(v)) return resultsModalK(v);
   const t = S.d.terms.find(x => x.id === v.termId), com = v.kind === 'committee' ? comById(v.committeeId) : null;
   const gs = voteGroups(v), R = v.results || {};
   const who = com ? 'członków komisji' : v.chamber === 'senat' ? 'senatorów' : 'posłów';
@@ -2274,6 +2442,7 @@ function scrVote(L, W, x) {
   if (x.cond) L.push(['note', x.cond]);
   (x.intro || []).forEach(t => L.push(['say', t]));
   if (x.pre) L.push(['note', x.pre]);
+  if (isKand(v)) return scrVoteK(L, W, x, v, phrase);
   L.push(['say', `Przystępujemy do głosowania ${phrase}.`]);
   L.push(['say', `Kto z ${W.MP} jest za ${za}, zechce podnieść rękę i nacisnąć przycisk.`], ['say', 'Kto jest przeciw?'], ['say', 'Kto się wstrzymał?']);
   const o = v && v.status === 'zamknięte' ? outcome(v) : null;
@@ -2281,6 +2450,26 @@ function scrVote(L, W, x) {
   const t = o.t, maj = { bezwzgl: `Większość bezwzględna wynosi ${o.req}. `, ustawowa: `Bezwzględna większość ustawowej liczby ${W.M} wynosi ${o.req}. `, trzy5: `Większość 3/5 wynosi ${o.req}. `, dwie3: `Większość 2/3 wynosi ${o.req}. ` }[v.majority] || '';
   L.push(['say', `Głosowało ${t.voting} ${W.M}. ${maj}Za głosowało ${t.za}, przeciw – ${t.przeciw}, wstrzymało się ${t.wstrz}.`]);
   L.push(['say', o.code === 'q' ? 'Stwierdzam brak kworum. Głosowanie jest nieważne.' : scrVerdict(W, x, o.code === 'ok')]);
+  if (x.post) L.push(['note', x.post]);
+}
+function scrVoteK(L, W, x, v, phrase) {
+  const cs = kCands(v), alpha = [...cs].sort((a, b) => surname(a.name).localeCompare(surname(b.name), 'pl')), names = alpha.map(c => c.name), sen = W.N === 'Senat';
+  const lista = names.length > 1 ? names.slice(0, -1).join(', ') + ' i ' + names.at(-1) : (names[0] || '…');
+  L.push(['say', `Przystępujemy do głosowania ${phrase}.`]);
+  L.push(['say', names.length > 1 ? `Zgłoszone zostały kandydatury: ${lista}.` : `Zgłoszona została kandydatura: ${lista}.`]);
+  if (theme() === 'y90') {
+    L.push(['say', `Głosowanie przeprowadzimy przy użyciu imiennych kart wyborczych. Na karcie znajdują się nazwiska kandydatów w porządku alfabetycznym. Głosujemy, stawiając znak „X” w kratce obok nazwiska jednego kandydata albo w kratce „wstrzymuję się od głosu”. Karta, na której postawiono znak „X” przy więcej niż jednym nazwisku albo nie postawiono go wcale, jest nieważna.`]);
+    L.push(['say', `Proszę ${sen ? 'panów senatorów sekretarzy' : 'panów posłów sekretarzy'} o rozdanie kart wyborczych.`], ['note', 'sekretarze rozdają imienne karty wyborcze']);
+    L.push(['say', `Proszę ${sen ? 'panów senatorów sekretarzy' : 'panów posłów sekretarzy'} o zebranie kart.`], ['say', 'Zarządzam przerwę do czasu przeliczenia głosów.'], ['note', 'po przeliczeniu: odczytaj protokół głosowania']);
+  } else {
+    L.push(['say', `Głosowanie przeprowadzimy przy użyciu urządzenia do głosowania. Na monitorach wyświetlone są nazwiska kandydatów. Proszę nacisnąć przycisk przy nazwisku jednego kandydata albo przycisk „wstrzymuję się”.`], ['say', 'Proszę o oddanie głosu.'], ['note', 'po zamknięciu głosowania wyniki pojawią się na tablicy']);
+  }
+  const o = v.status === 'zamknięte' ? outcomeK(v) : null;
+  const maj = v.majority === 'zwykla' || !MAJ[v.majority] ? '' : ` ${MAJ[v.majority]} wynosi ${o ? o.req : '…'}.`;
+  if (!o) { L.push(['say', `Głosowało … ${W.M}.${maj} Oddane głosy: ${alpha.map(c => `${c.name} – …`).join(', ')}; wstrzymało się … .`], ['note', 'wyniki wstawią się same po zamknięciu powiązanego głosowania'], ['say', `Stwierdzam, że ${W.N} wybrał … / Żaden z kandydatów nie uzyskał wymaganej większości.`]); if (x.post) L.push(['note', x.post]); return; }
+  const t = o.t;
+  L.push(['say', `Głosowało ${t.cast} ${W.M}${t.niew ? ` (kart nieważnych: ${t.niew})` : ''}.${maj} Oddane głosy: ${o.rank.map(c => `${c.name} – ${c.n}`).join(', ')}; wstrzymało się ${t.wstrz}.`]);
+  L.push(['say', o.code === 'q' ? 'Stwierdzam brak kworum. Głosowanie jest nieważne.' : o.code === 'ok' ? `Stwierdzam, że ${W.N} wybrał ${o.win.name}${x.tytul && x.tytul !== '…' ? ' ' + x.tytul : ''}.` : o.tie ? `Kandydaci uzyskali równą liczbę głosów. ${W.N} wyboru nie dokonał.` : `Żaden z kandydatów nie uzyskał wymaganej większości głosów. ${W.N} wyboru nie dokonał.`]);
   if (x.post) L.push(['note', x.post]);
 }
 function scrVerdict(W, x, ok) {
@@ -2724,6 +2913,7 @@ const ACT = {
   },
   delVote: d => { const v = voteBy(d.id); const com = v.committeeId && S.d.committees.find(c => c.id === v.committeeId); need(v.kind === 'committee' ? canCom(com) : isStaff()) && confirmDo('Usunąć głosowanie?', () => DB.remove('votes', v.id), 'Usunięto.'); },
   board: d => showBoard(d.id),
+  allToK: (d, el) => { const tr = el.closest('tr'), f = el.closest('form'), id = tr.dataset.g, s0 = +tr.dataset.s; f._keys.forEach(k => f.elements[k + '_' + id].value = (k === d.v ? s0 : 0)); f._upd && f._upd(); },
   // Dziennik Ustaw i Monitor Polski
   jNew: () => need(isStaff()) && journalModal(),
   jOpen: d => { const e = S.d.journal.find(x => x.id === d.id); e && journalView(e); },
@@ -2851,7 +3041,7 @@ const ACT = {
 };
 function showBoard(id) {
   const v = voteBy(id); if (!v) return;
-  openModal({ title: `Wynik głosowania – ${voteWhere(v)}`, wide: true, body: board(v) + `<div class="btns" style="margin-top:10px;justify-content:space-between"><span class="muted small">${esc(MAJ[v.majority])}${v.desc ? ' · ' + esc(v.desc) : ''}</span><button type="button" class="btn primary" data-act="dlBoard" data-id="${v.id}">⬇ Pobierz tablicę (PNG)</button></div>` });
+  openModal({ title: `${isKand(v) ? (theme() === 'y90' ? 'Protokół głosowania nad kandydaturami' : 'Wynik głosowania nad kandydaturami') : 'Wynik głosowania'} – ${voteWhere(v)}`, wide: true, body: board(v) + `<div class="btns" style="margin-top:10px;justify-content:space-between"><span class="muted small">${esc(isKand(v) ? kMaj(v) : MAJ[v.majority])}${v.desc ? ' · ' + esc(v.desc) : ''}</span><button type="button" class="btn primary" data-act="dlBoard" data-id="${v.id}">⬇ Pobierz ${isKand(v) && theme() === 'y90' ? 'protokół' : 'tablicę'} (PNG)</button></div>` });
 }
 /* ---------- POBIERANIE TABLICY JAKO PNG ---------- */
 let h2cPromise;
@@ -2883,7 +3073,8 @@ async function downloadHtml(html, width, bg, filename, btn) {
 }
 function downloadBoard(id, btn) {
   const v = voteBy(id); if (!v) return;
-  return downloadHtml(board(v), theme() === 'y90' ? 680 : 860, theme() === 'y90' ? '#e6dfcb' : '#dce6f3', `glosowanie-${v.number || ''}-${slug(v.title) || 'wynik'}.png`, btn);
+  const p90 = theme() === 'y90' && isKand(v);
+  return downloadHtml(board(v), p90 ? 780 : theme() === 'y90' ? 680 : 860, p90 ? '#cfc6ad' : theme() === 'y90' ? '#e6dfcb' : '#dce6f3', `glosowanie-${v.number || ''}-${slug(v.title) || 'wynik'}.png`, btn);
 }
 document.addEventListener('click', e => {
   if (e.target.closest('a[href]:not([data-act])')) return;
