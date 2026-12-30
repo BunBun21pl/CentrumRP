@@ -564,6 +564,9 @@ function comGroups(c) {
   return g;
 }
 const comById = id => S.d.committees.find(c => c.id === id);
+// Komisje Zgromadzenia Narodowego: osobno posłowie (seatsSejm) i senatorowie (seatsSenat); seats = suma
+const comCh = c => c?.chamber === 'zn' ? 'Zgromadzenie Narodowe' : (CH[c?.chamber] || 'Sejm');
+const comSum = o => Object.values(o || {}).reduce((a, b) => a + num(b), 0);
 // skład klubów utrwalony w głosowaniu (nazwy, kolory, liczba miejsc z chwili głosowania)
 const snapG = gs => gs.map(g => ({ id: g.id, name: g.name, short: g.short, color: g.color, seats: g.seats }));
 function liveGroups(v) { const com = v.kind === 'committee' ? comById(v.committeeId) : null; return com ? comGroups(com) : groups(S.d.terms.find(x => x.id === v.termId), v.chamber); }
@@ -614,7 +617,7 @@ const voteWhere = v => v.kind === 'committee' ? (S.d.committees.find(c => c.id =
 
 /* ---------- TABLICE WYNIKÓW (motyw '90 i 2000) ---------- */
 function boardHead(v) {
-  if (v.kind === 'committee') return 'KOMISJA · ' + (S.d.committees.find(c => c.id === v.committeeId)?.name || '').toUpperCase();
+  if (v.kind === 'committee') { const c = S.d.committees.find(x => x.id === v.committeeId); return (c?.chamber === 'zn' ? 'ZGROMADZENIE NARODOWE · ' : 'KOMISJA · ') + (c?.name || '').toUpperCase(); }
   return (v.chamber === 'senat' ? 'SENAT' : 'SEJM') + ' RZECZYPOSPOLITEJ POLSKIEJ';
 }
 function board90(v) {
@@ -977,13 +980,13 @@ function viewCommittees() {
   const list = S.d.committees.filter(c => c.termId === t.id).sort((a, b) => a.name.localeCompare(b.name, 'pl'));
   return `<section class="panel"><div class="ph"><h2>Prace komisyjne – ${esc(t.name)}</h2>${isStaff() ? `<button class="btn primary" data-act="newCommittee">+ Nowa komisja</button>` : ''}</div>
   ${list.length ? `<table class="tbl"><tr><th>Komisja</th><th>Izba</th><th>Przewodniczący</th><th class="num">Członków</th><th class="num">Otwarte głosowania</th></tr>
-  ${list.map(c => `<tr class="click" data-act="openCommittee" data-id="${c.id}"><td><b>${esc(c.name)}</b> <span class="muted small">${esc(c.short || '')}</span></td><td>${CH[c.chamber] || 'Sejm'}</td><td>${esc(c.chairName || userById(c.chairUid)?.postac || userById(c.chairUid)?.nick || '—')}</td><td class="num">${comByClub(c) ? comSeatsTotal(c) : (c.members || []).length}</td><td class="num">${S.d.votes.filter(v => v.committeeId === c.id && v.status === 'otwarte').length}</td></tr>`).join('')}</table>` : '<div class="empty">Brak komisji.</div>'}</section>`;
+  ${list.map(c => `<tr class="click" data-act="openCommittee" data-id="${c.id}"><td><b>${esc(c.name)}</b> <span class="muted small">${esc(c.short || '')}</span></td><td>${esc(comCh(c))}</td><td>${esc(c.chairName || userById(c.chairUid)?.postac || userById(c.chairUid)?.nick || '—')}</td><td class="num">${comByClub(c) ? comSeatsTotal(c) : (c.members || []).length}</td><td class="num">${S.d.votes.filter(v => v.committeeId === c.id && v.status === 'otwarte').length}</td></tr>`).join('')}</table>` : '<div class="empty">Brak komisji.</div>'}</section>`;
 }
 function viewCommittee(c, t) {
   const mg = canCom(c), byClub = comByClub(c), member = !byClub && (c.members || []).includes(uid());
   const vs = S.d.votes.filter(v => v.committeeId === c.id).sort((a, b) => (b.number || 0) - (a.number || 0));
   return `<div class="btns" style="margin-bottom:10px"><button class="btn" data-act="closeCommittee">← Lista komisji</button></div>
-  <section class="panel"><div class="ph"><h2>${esc(c.name)}</h2><span class="badge">${CH[c.chamber] || 'Sejm'}</span></div><div class="pb">
+  <section class="panel"><div class="ph"><h2>${esc(c.name)}</h2><span class="badge">${esc(comCh(c))}</span>${c.chamber === 'zn' ? ` <span class="badge">${comSum(c.seatsSejm)} posłów · ${comSum(c.seatsSenat)} senatorów</span>` : ''}</div><div class="pb">
     ${c.desc ? `<p style="margin-top:0">${esc(c.desc)}</p>` : ''}
     ${byClub ? '' : member ? '<p><span class="badge b-ok">Jesteś członkiem tej komisji – możesz głosować.</span></p>' : S.user ? '<p class="muted small">Ta komisja nie ma jeszcze składu według klubów – głosują w niej imiennie wybrani gracze. Wpisz skład w „Edytuj skład”, aby wprowadzać głosy klubami.</p>' : ''}
     ${mg ? `<div class="btns"><button class="btn primary" data-act="newCVote">+ Nowe głosowanie w komisji</button>${isStaff() ? `<button class="btn" data-act="editCommittee">Edytuj skład</button><button class="btn danger" data-act="delCommittee">Usuń komisję</button>` : ''}</div>` : ''}
@@ -1004,10 +1007,11 @@ function viewCommittee(c, t) {
 }
 
 function comComposition(c) {
-  const gs = comGroups(c), tot = comSeatsTotal(c), cc = c.chairClub && clubById(c.chairClub);
-  return `<table class="tbl"><tr><th>Klub / koło</th><th class="num">Członków</th><th class="num">Udział</th></tr>
-    ${gs.map(g => `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</td><td class="num"><b>${g.seats}</b></td><td class="num">${fmtP(100 * g.seats / (tot || 1))}</td></tr>`).join('')}
-    <tr><td><b>Razem</b></td><td class="num"><b>${tot}</b></td><td></td></tr></table>
+  const gs = comGroups(c), tot = comSeatsTotal(c), cc = c.chairClub && clubById(c.chairClub), zn = c.chamber === 'zn';
+  const sj = id => num(c.seatsSejm?.[id]), sn = id => num(c.seatsSenat?.[id]);
+  return `<table class="tbl"><tr><th>Klub / koło</th>${zn ? '<th class="num">Posłów</th><th class="num">Senatorów</th>' : ''}<th class="num">${zn ? 'Razem' : 'Członków'}</th><th class="num">Udział</th></tr>
+    ${gs.map(g => `<tr><td><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</td>${zn ? `<td class="num">${sj(g.id)}</td><td class="num">${sn(g.id)}</td>` : ''}<td class="num"><b>${g.seats}</b></td><td class="num">${fmtP(100 * g.seats / (tot || 1))}</td></tr>`).join('')}
+    <tr><td><b>Razem</b></td>${zn ? `<td class="num"><b>${comSum(c.seatsSejm)}</b></td><td class="num"><b>${comSum(c.seatsSenat)}</b></td>` : ''}<td class="num"><b>${tot}</b></td><td></td></tr></table>
     ${hemicycle(gs, tot, 'członków')}
     <p class="small" style="margin-bottom:0">Przewodniczący: <b>${esc(c.chairName || '—')}</b>${cc ? ` <span class="badge"><span class="dot" style="background:${esc(cc.color)}"></span>${esc(cc.short)}</span>` : ''}${c.chairUid && userById(c.chairUid) ? ` <span class="muted">· głosowania prowadzi: ${esc(userById(c.chairUid).nick)}</span>` : ''}</p>`;
 }
@@ -1560,25 +1564,36 @@ function resultsModal(v) {
   function readRes(f) { const r = {}; gs.forEach(g => r[g.id] = { za: num(f.elements['za_' + g.id].value), przeciw: num(f.elements['przeciw_' + g.id].value), wstrz: num(f.elements['wstrz_' + g.id].value) }); return r; }
 }
 function committeeModal(c) {
-  const t = curTerm(), cl = tclubs(t), seats = c?.seats || {};
-  const ch = c?.chamber || 'sejm';
+  const t = curTerm(), cl = tclubs(t), ch = c?.chamber || 'sejm';
+  const seats = ch === 'zn' ? (c?.seatsSejm || {}) : (c?.seats || {}), seatsS = ch === 'zn' ? (c?.seatsSenat || {}) : {};
   const us = [...S.d.users].sort((a, b) => (a.role === 'obywatel') - (b.role === 'obywatel') || a.nick.localeCompare(b.nick, 'pl'));
   openModal({
     title: c ? 'Edycja komisji' : 'Nowa komisja', wide: true,
-    body: `<div class="frow">${field('Nazwa', 'name', c?.name, 'required')}${field('Skrót', 'short', c?.short)}${selectF('Izba', 'chamber', [['sejm', 'Sejm'], ['senat', 'Senat']], ch)}</div>
+    body: `<div class="frow">${field('Nazwa', 'name', c?.name, 'required')}${field('Skrót', 'short', c?.short)}${selectF('Izba', 'chamber', [['sejm', 'Sejm'], ['senat', 'Senat'], ['zn', 'Zgromadzenie Narodowe (posłowie i senatorowie)']], ch)}</div>
     ${field('Opis (opcjonalnie)', 'desc', c?.desc)}
     <fieldset><legend>Skład według klubów – razem: <b id="comSum">0</b> członków</legend>
-      <table class="tbl entry"><tr><th>Klub / koło</th><th class="num">Mandaty w izbie</th><th class="num">Członków w komisji</th></tr>
-      ${cl.map(k => `<tr data-cs="${k.id}" data-w="${seatsOf(k, ch) || 0}"><td><span class="dot" style="background:${esc(k.color)}"></span>${esc(k.name)}</td><td class="num muted">${seatsOf(k, 'sejm')} / ${seatsOf(k, 'senat')}</td><td class="num"><input type="number" min="0" name="s_${k.id}" value="${num(seats[k.id])}"></td></tr>`).join('')}
-      <tr data-cs="_niez" data-w="0"><td><span class="dot" style="background:#a5a5a5"></span>Niezrzeszeni</td><td class="num muted">—</td><td class="num"><input type="number" min="0" name="s__niez" value="${num(seats._niez)}"></td></tr></table>
-      <div class="btns" style="margin-top:8px">Rozdziel <input name="comN" type="number" min="1" value="${comSeatsTotal(c) || 15}" style="width:70px"> miejsc proporcjonalnie do siły klubów w izbie <button type="button" class="btn small" data-act="comSplit">Rozdziel</button></div>
-      <p class="small muted" style="margin-bottom:0">Mandaty w izbie: Sejm / Senat. Głosy w komisji wpisuje się potem dla każdego klubu – jak na posiedzeniu Sejmu.</p></fieldset>
+      <table class="tbl entry"><tr><th>Klub / koło</th><th class="num">Mandaty w izbie</th><th class="num" id="comH1">${ch === 'zn' ? 'Posłów w komisji' : 'Członków w komisji'}</th><th class="num zncol">Senatorów w komisji</th></tr>
+      ${cl.map(k => `<tr data-cs="${k.id}"><td><span class="dot" style="background:${esc(k.color)}"></span>${esc(k.name)}</td><td class="num muted">${seatsOf(k, 'sejm')} / ${seatsOf(k, 'senat')}</td><td class="num"><input type="number" min="0" name="s_${k.id}" value="${num(seats[k.id])}"></td><td class="num zncol"><input type="number" min="0" name="ss_${k.id}" value="${num(seatsS[k.id])}"></td></tr>`).join('')}
+      <tr data-cs="_niez"><td><span class="dot" style="background:#a5a5a5"></span>Niezrzeszeni</td><td class="num muted">—</td><td class="num"><input type="number" min="0" name="s__niez" value="${num(seats._niez)}"></td><td class="num zncol"><input type="number" min="0" name="ss__niez" value="${num(seatsS._niez)}"></td></tr></table>
+      <div class="btns" style="margin-top:8px">Rozdziel <input name="comN" type="number" min="0" value="${(ch === 'zn' ? comSum(seats) : comSeatsTotal(c)) || (ch === 'zn' ? 46 : 15)}" style="width:70px"> <span id="comNl">${ch === 'zn' ? 'posłów' : 'miejsc'}</span><span class="zncol"> i <input name="comNS" type="number" min="0" value="${comSum(seatsS) || 10}" style="width:70px"> senatorów</span> proporcjonalnie do siły klubów <button type="button" class="btn small" data-act="comSplit">Rozdziel</button></div>
+      <p class="small muted" style="margin-bottom:0">Mandaty w izbie: Sejm / Senat. Komisja Zgromadzenia Narodowego składa się z posłów i senatorów – wpisz osobno, ilu z każdej izby ma dany klub. Głosy w komisji wpisuje się potem dla każdego klubu – jak na posiedzeniu Sejmu.</p></fieldset>
     <fieldset><legend>Przewodniczący komisji</legend><div class="frow">${field('Postać', 'chairName', c?.chairName)}${selectF('Klub', 'chairClub', [['', '—'], ...cl.map(k => [k.id, k.short || k.name])], c?.chairClub)}
       ${selectF('Gracz prowadzący głosowania komisji (opcjonalnie)', 'chairUid', [['', '— tylko Prezydent i Marszałek —'], ...us.map(u => [u.id, u.nick + (u.postac ? ' – ' + u.postac : '')])], c?.chairUid)}</div></fieldset>`,
-    onMount(f) { const upd = () => { let s2 = 0; f.querySelectorAll('tr[data-cs] input').forEach(i => s2 += num(i.value)); $('#comSum').textContent = s2; }; f._upd = upd; f.addEventListener('input', upd); upd(); },
+    onMount(f) {
+      const zn = () => f.elements.chamber.value === 'zn';
+      const upd = () => {
+        const z = zn(); let a = 0, b = 0;
+        f.querySelectorAll('tr[data-cs]').forEach(tr => { a += num(f.elements['s_' + tr.dataset.cs].value); b += num(f.elements['ss_' + tr.dataset.cs].value); });
+        f.querySelectorAll('.zncol').forEach(e => e.style.display = z ? '' : 'none');
+        $('#comH1').textContent = z ? 'Posłów w komisji' : 'Członków w komisji'; $('#comNl').textContent = z ? 'posłów' : 'miejsc';
+        $('#comSum').textContent = z ? `${a + b} (${a} posłów, ${b} senatorów)` : a;
+      };
+      f._upd = upd; f.addEventListener('input', upd); f.elements.chamber.addEventListener('change', () => { const n = f.elements.comN; if (zn() && n.value === '15') n.value = 46; else if (!zn() && n.value === '46') n.value = 15; upd(); }); upd();
+    },
     async onSubmit(f) {
-      const st = {}; f.querySelectorAll('tr[data-cs]').forEach(tr => { const n = num(f.elements['s_' + tr.dataset.cs].value); if (n > 0) st[tr.dataset.cs] = n; });
-      const d = { name: fv(f, 'name'), short: fv(f, 'short'), chamber: fv(f, 'chamber'), desc: fv(f, 'desc'), seats: st, chairName: fv(f, 'chairName'), chairClub: fv(f, 'chairClub'), chairUid: fv(f, 'chairUid') };
+      const z = fv(f, 'chamber') === 'zn', st = {}, sj = {}, sn = {};
+      f.querySelectorAll('tr[data-cs]').forEach(tr => { const id = tr.dataset.cs, a = num(f.elements['s_' + id].value), b = z ? num(f.elements['ss_' + id].value) : 0; if (a > 0) sj[id] = a; if (b > 0) sn[id] = b; if (a + b > 0) st[id] = a + b; });
+      const d = { name: fv(f, 'name'), short: fv(f, 'short'), chamber: fv(f, 'chamber'), desc: fv(f, 'desc'), seats: st, seatsSejm: z ? sj : {}, seatsSenat: z ? sn : {}, chairName: fv(f, 'chairName'), chairClub: fv(f, 'chairClub'), chairUid: fv(f, 'chairUid') };
       if (!d.name) { toast('Podaj nazwę komisji.', 'err'); return false; }
       if (!Object.keys(st).length) { toast('Wpisz, ilu członków ma komisja z poszczególnych klubów.', 'err'); return false; }
       if (c) await DB.update('committees', c.id, d); else { const id = await DB.add('committees', { ...d, members: [], termId: t.id, createdAt: Date.now() }); S.committeeId = id; }
@@ -2918,10 +2933,15 @@ const ACT = {
   editVote: d => need(isStaff()) && voteModal({ kind: 'plenary', sitting: curSitting() }, voteBy(d.id)),
   enterResults: d => { const v = voteBy(d.id); need(v.kind === 'committee' ? canCom(comById(v.committeeId)) : isStaff()) && resultsModal(v); },
   comSplit: (d, el) => {
-    const f = el.closest('form'), ch = fv(f, 'chamber'), N = num(fv(f, 'comN')), w = {};
-    f.querySelectorAll('tr[data-cs]').forEach(tr => { const k = clubById(tr.dataset.cs); const x = k ? seatsOf(k, ch) : 0; if (x > 0) w[tr.dataset.cs] = x; });
-    if (!Object.keys(w).length) { toast('Kluby nie mają mandatów w tej izbie.', 'err'); return; }
-    const a = alloc(w, N, 'hare'); f.querySelectorAll('tr[data-cs]').forEach(tr => f.elements['s_' + tr.dataset.cs].value = a[tr.dataset.cs] || 0); f._upd && f._upd();
+    const f = el.closest('form'), ch = fv(f, 'chamber');
+    const split = (izba, N, pre) => {
+      const w = {}; f.querySelectorAll('tr[data-cs]').forEach(tr => { const k = clubById(tr.dataset.cs); const x = k ? seatsOf(k, izba) : 0; if (x > 0) w[tr.dataset.cs] = x; });
+      if (!Object.keys(w).length) { if (N > 0) toast(`Kluby nie mają mandatów w ${izba === 'senat' ? 'Senacie' : 'Sejmie'}.`, 'err'); return; }
+      const a = N > 0 ? alloc(w, N, 'hare') : {}; f.querySelectorAll('tr[data-cs]').forEach(tr => f.elements[pre + tr.dataset.cs].value = a[tr.dataset.cs] || 0);
+    };
+    if (ch === 'zn') { split('sejm', num(fv(f, 'comN')), 's_'); split('senat', num(fv(f, 'comNS')), 'ss_'); }
+    else split(ch, num(fv(f, 'comN')), 's_');
+    f._upd && f._upd();
   },
   allTo: (d, el) => { const tr = el.closest('tr'), f = el.closest('form'), id = tr.dataset.g, s = +tr.dataset.s; ['za', 'przeciw', 'wstrz'].forEach(k => f.elements[k + '_' + id].value = (k === d.v ? s : 0)); f._upd && f._upd(); },
   voteStatus: async d => {
